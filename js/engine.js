@@ -14,6 +14,7 @@ const state = {
   bossDefeated: false,
   inMission: false,
   paused: false,
+  seenBriefing: false,
   seenStageIntros: {},
   activeTimer: null,
   activeSubTimer: null,
@@ -130,6 +131,7 @@ function startNewMission(actId = 'act1') {
   state.stageResults = [];
   state.bossDefeated = false;
   state.inMission = true;
+  state.seenBriefing = false;
   state.seenStageIntros = {};
   state.seedStr = generateSeedCode();
   const seedFn = xmur3(state.seedStr);

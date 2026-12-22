@@ -57,9 +57,14 @@ function renderHome() {
         <button id="btn-start" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20">
           ▶ Avvia Atto 1: Marzo USA
         </button>
-        <button id="btn-replay-intro" class="w-full mt-2 py-2 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-slate-700/80 text-slate-300 font-mono text-[11px] font-bold uppercase tracking-wider transition">
-          📖 Rivedi Fumetto Intro
-        </button>
+        <div class="grid grid-cols-2 gap-2 mt-2">
+          <button id="btn-replay-intro" class="py-2 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-slate-700/80 text-slate-300 font-mono text-[10px] font-bold uppercase tracking-wider transition">
+            📖 Fumetto Intro
+          </button>
+          <button id="btn-replay-briefing" class="py-2 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 font-mono text-[10px] font-bold uppercase tracking-wider transition">
+            📟 Briefing
+          </button>
+        </div>
       </div>
 
       <!-- Lista Squadra (Anteprima) -->
@@ -95,6 +100,7 @@ function renderHome() {
 
   document.getElementById('btn-start').addEventListener('click', () => startNewMission('act1'));
   document.getElementById('btn-replay-intro').addEventListener('click', () => renderStory('intro', renderHome));
+  document.getElementById('btn-replay-briefing').addEventListener('click', () => renderBriefing(renderHome));
 }
 
 function renderStageSelect() {
@@ -103,6 +109,13 @@ function renderStageSelect() {
   const stage = act.stages[state.stageIndex];
   if (!stage) {
     renderSummary();
+    return;
+  }
+
+  // Mostra il BRIEFING operativo stile Mission: Impossible prima della Missione 1
+  if (state.stageIndex === 0 && !state.seenBriefing && typeof renderBriefing === 'function') {
+    state.seenBriefing = true;
+    renderBriefing(renderStageSelect);
     return;
   }
 

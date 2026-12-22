@@ -92,6 +92,20 @@ html, body {
   animation: cursorBlink 0.75s infinite;
 }
 
+/* Stile terminale segreto Mission: Impossible per il BRIEFING */
+.terminal-screen {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(16, 185, 129, 0.045) 0px,
+      rgba(16, 185, 129, 0.045) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.14) 0%, rgba(2, 6, 23, 0.98) 70%);
+  box-shadow: 0 0 28px rgba(16, 185, 129, 0.12), inset 0 0 24px rgba(0, 0, 0, 0.75);
+}
+
 /* Nasconde scrollbar ma mantiene lo scroll */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
