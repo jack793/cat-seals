@@ -1,0 +1,169 @@
+/*************************************************************************
+ * STORY — Intermezzi a fumetti (Intro prima apertura + Pre-Stage + Boss)
+ * Modifica liberamente le battute: ogni scena ha:
+ *   splash: percorso dell'immagine splash a fumetti (in assets/story/)
+ *   panels: array di vignette con:
+ *     speaker: 'gigio' | 'niko' | 'morga' | 'sami' | 'narrator' | 'trumper'
+ *     sfx: onomatopea fumetto opzionale (es. 'FSSSSSH!', 'BZZT!', 'CRUNCH!')
+ *     text: battuta nella nuvoletta
+ *************************************************************************/
+const STORY_SCENES = {
+  intro: {
+    chapter: 'PROLOGO • BASE SEGRETA CAT-SEALs',
+    title: 'Allarme Rosso: Operazione Anti-Ananas',
+    splash: 'assets/story/0-Intro.png',
+    ctaLabel: 'Alla Base Operativa ▶',
+    panels: [
+      {
+        speaker: 'narrator',
+        sfx: '🚨 BEEP! BEEP!',
+        text: 'Marzo. Una minaccia gialla e tropicale incombe: Brina (Rita) sta per partire per gli Stati Uniti tra lavoro e tornei di pallavolo...'
+      },
+      {
+        speaker: 'niko',
+        sfx: '⚡ ZOOOM!',
+        text: 'ALLARME! Ho intercettato i menu americani! Là mettono l’ANANAS sulla PIZZA! Ripeto: ANANAS! SULLA! PIZZA!'
+      },
+      {
+        speaker: 'gigio',
+        sfx: '💤 ZZZ... HM?',
+        text: 'Calma, recluta... stavo facendo il mio pisolino tattico. Se Brina cede al lato hawaiano, è finita. Attiviamo la squadra CAT-SEALs.'
+      },
+      {
+        speaker: 'morga',
+        sfx: '😈 FSSSSSH!',
+        text: 'Che seccatura. Non voglio nessuno intorno... MA nessuno osa rovinare una pizza sotto il mio naso. E guai a chi tocca il buffet!'
+      },
+      {
+        speaker: 'sami',
+        sfx: '🔥 CRUNCH!',
+        text: 'Basta chiacchiere! Se si muove lo mordo, se è giallo e pieno di spine lo DISINTEGRO! Andiamo negli USA!'
+      }
+    ]
+  },
+
+  s1: {
+    chapter: 'CAPITOLO 1 • GATE AEROPORTO',
+    title: 'Infiltrazione nel Borsone',
+    splash: 'assets/story/1_1-infiltration.png',
+    ctaLabel: 'Scegli l’Agente ▶',
+    panels: [
+      {
+        speaker: 'narrator',
+        sfx: '✈️ DING-DONG!',
+        text: 'Aeroporto, gate d’imbarco per gli USA. I 4 CAT-SEALs si sono intrufolati nel nastro bagagli prima del decollo...'
+      },
+      {
+        speaker: 'niko',
+        sfx: '🔍 BZZT!',
+        text: 'Scanner notturno acceso! Nel borsone da pallavolo di Brina c’è un segnale sospetto tra ginocchiere, passaporto e scatolette...'
+      },
+      {
+        speaker: 'gigio',
+        sfx: '🐾 TACTICAL',
+        text: 'Qualche sabotatore ha infilato un ananas di contrabbando. Abbiniamo gli oggetti e ripuliamo quel borsone prima dell’imbarco!'
+      }
+    ]
+  },
+
+  s2: {
+    chapter: 'CAPITOLO 2 • QUOTA 10.000 METRI',
+    title: 'Turbolenza Hawaiana',
+    splash: 'assets/story/1_2-turbolence.png',
+    ctaLabel: 'Tutti a Muro! ▶',
+    panels: [
+      {
+        speaker: 'narrator',
+        sfx: '🛫 WHOOOSH!',
+        text: 'Borsone bonificato! L’aereo è ormai sopra l’Oceano Atlantico, ma dal corridoio avanza lo steward con il carrello dei pasti...'
+      },
+      {
+        speaker: 'morga',
+        sfx: '😈 Grrr...',
+        text: 'Sento quell’odore dolceastro fin dalla cappelliera... stanno servendo pizza hawaiana a bordo! Che orrore!'
+      },
+      {
+        speaker: 'niko',
+        sfx: '🏐 SLAM!',
+        text: 'Brina è una pallavolista, no? Allora rispondiamo con una MURATA FELINA! Respingiamo quelle fette al volo!'
+      }
+    ]
+  },
+
+  s3: {
+    chapter: 'CAPITOLO 3 • PALESTRA USA',
+    title: 'Imboscata a Bordo Campo',
+    splash: 'assets/story/1_3-ambush.png',
+    ctaLabel: 'Difendi la Pizza! ▶',
+    panels: [
+      {
+        speaker: 'narrator',
+        sfx: '🇺🇸 FIIIII!',
+        text: 'Atterrati in America! Brina è in palestra per l’allenamento di volley, ma a bordo campo i colleghi USA preparano un’imboscata gastronomica...'
+      },
+      {
+        speaker: 'sami',
+        sfx: '💥 GNAM!',
+        text: 'PIOVONO FETTE DI ANANAS DAL SOFFITTO! Finalmente un po’ di azione vera! Lasciate fare ai miei dentini!'
+      },
+      {
+        speaker: 'gigio',
+        sfx: '🥩 ALT!',
+        text: 'Occhio però, furia: in mezzo alla pioggia ci sono anche i nostri croccantini. Colpisci solo gli ananas e salva le provviste!'
+      }
+    ]
+  },
+
+  s4: {
+    chapter: 'CAPITOLO 4 • PIZZERIA AMERICANA',
+    title: 'Il Morso Proibito',
+    splash: 'assets/story/1_4-pizza.png',
+    ctaLabel: 'Ultimo Assalto! ▶',
+    panels: [
+      {
+        speaker: 'narrator',
+        sfx: '🍕 DUN DUN DUN!',
+        text: 'Cena post-partita. Brina è stanchissima, guarda la scatola fumante di "Hawaiian Special" e sussurra: "Beh, magari un assaggino..."'
+      },
+      {
+        speaker: 'morga',
+        sfx: '⚡ FSSSSSH!!',
+        text: 'FERMI TUTTI! Sta alzando la fetta verso la bocca! È il momento della persuasione felina a massima potenza!'
+      },
+      {
+        speaker: 'sami',
+        sfx: '🚨 GO! GO!',
+        text: 'Non possiamo fallire adesso! Buttiamole giù quella fetta prima che l’onore della pizza italiana venga distrutto!'
+      }
+    ]
+  },
+
+  boss: {
+    chapter: 'CAPITOLO SEGRETO • CASA BIANCA',
+    title: 'Il Decreto Pay-per-Bite',
+    splash: 'assets/story/1_final-payperbite.png',
+    ctaLabel: 'Allo Studio Ovale! 🔥',
+    panels: [
+      {
+        speaker: 'narrator',
+        sfx: '📡 KZZZT!',
+        text: 'Brina è salva... ma le cuffie tattiche dei CAT-SEALs captano una trasmissione top secret direttamente dallo Studio Ovale!'
+      },
+      {
+        speaker: 'trumper',
+        sfx: '✍️ STAMP!',
+        text: 'Miao! È ora di fare i conti! Firmerò il decreto "PAY-PER-BITE": da domani ogni gatto pagherà i croccantini A CONSUMO! Geniale, no?'
+      },
+      {
+        speaker: 'morga',
+        sfx: '💢 KABOOM!',
+        text: 'PAGARE IN BASE A QUANTO MANGIO?! MA È PAZZO?! Io sono un pozzo senza fondo certificato! DISTRUGGIAMO QUEL DECRETO!'
+      },
+      {
+        speaker: 'gigio',
+        sfx: '🐾 ALL IN!',
+        text: 'Questa volta scendiamo in campo TUTTI E QUATTRO insieme. Squadra CAT-SEALs, formazione d’attacco!'
+      }
+    ]
+  }
+};

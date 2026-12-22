@@ -34,7 +34,7 @@ function renderHome() {
           Operazione <span class="text-emerald-400">Anti-Ananas</span>
         </h2>
         <p class="text-slate-300 text-sm leading-relaxed mb-4">
-          A marzo <strong class="text-white">Brina (Rita)</strong> vola in America per lavoro e pallavolo.
+          A marzo <strong class="text-white">Brina</strong> vola in America per lavoro e pallavolo.
           I 4 agenti <span class="font-mono text-emerald-300">CAT-SEALs</span> devono infiltrarsi e impedirle di cedere alla tentazione della <strong>pizza all’ananas</strong>!
         </p>
 
@@ -56,6 +56,9 @@ function renderHome() {
 
         <button id="btn-start" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20">
           ▶ Avvia Atto 1: Marzo USA
+        </button>
+        <button id="btn-replay-intro" class="w-full mt-2 py-2 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-slate-700/80 text-slate-300 font-mono text-[11px] font-bold uppercase tracking-wider transition">
+          📖 Rivedi Fumetto Intro
         </button>
       </div>
 
@@ -91,6 +94,7 @@ function renderHome() {
   `;
 
   document.getElementById('btn-start').addEventListener('click', () => startNewMission('act1'));
+  document.getElementById('btn-replay-intro').addEventListener('click', () => renderStory('intro', renderHome));
 }
 
 function renderStageSelect() {
@@ -99,6 +103,13 @@ function renderStageSelect() {
   const stage = act.stages[state.stageIndex];
   if (!stage) {
     renderSummary();
+    return;
+  }
+
+  // Mostra l'intermezzo a fumetti prima della scelta agente (una volta per stage)
+  if (typeof STORY_SCENES !== 'undefined' && STORY_SCENES[stage.id] && !state.seenStageIntros[stage.id]) {
+    state.seenStageIntros[stage.id] = true;
+    renderStory(stage.id, renderStageSelect);
     return;
   }
 

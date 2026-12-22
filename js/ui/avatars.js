@@ -3,7 +3,7 @@
  *************************************************************************/
 function renderAgentAvatar(agent, sizeClass = 'w-14 h-14') {
   if (agent.img) {
-    return `<img src="${agent.img}" alt="${agent.name}" class="${sizeClass} rounded-xl object-cover border-2 ${agent.borderClass} bg-slate-900" onerror="this.style.display='none'" />`;
+    return `<img src="${agent.img}" alt="${agent.name}" class="${sizeClass} pixel-art rounded-xl object-cover border-2 ${agent.borderClass} bg-slate-900 shrink-0" onerror="this.style.display='none'" />`;
   }
   // Mini badge SVG tattico personalizzato per ogni gatto
   const color = agent.accentHex;

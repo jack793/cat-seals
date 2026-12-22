@@ -8,7 +8,7 @@ const ROSTER = [
     id: 'gigio',
     name: 'Gigio',
     nickname: 'Pasticcio',
-    tag: 'GIGIO - BOSS',
+    tag: 'PASTISSO - BOSS',
     age: '15 anni',
     faction: 'Casa Genitori',
     factionColor: 'emerald',
@@ -24,7 +24,7 @@ const ROSTER = [
     traitName: 'Pisolino Tattico',
     traitDesc: 'Rallenta il tempo. +50% punti bonus se vince!',
     scoreMultiplier: 1.5,
-    img: null, // es. 'assets/agents/gigio.png'
+    img: 'assets/agents/gigio.jpeg',
     accentHex: '#10b981',
     svgEmoji: '🐱',
     quote: 'Non mi muovo senza croccantini... ma il piano è perfetto.',
@@ -40,7 +40,7 @@ const ROSTER = [
     id: 'niko',
     name: 'Niko',
     nickname: 'Nicottino / Nikolò',
-    tag: 'NIKO - ROOKIE',
+    tag: 'NIKOTTINO - ROOKIE',
     age: '6-7 mesi',
     faction: 'Casa Genitori',
     factionColor: 'sky',
@@ -56,7 +56,7 @@ const ROSTER = [
     traitName: "Scatto d'Energia",
     traitDesc: 'Riflessi fulminei, piccolo rischio distrazione.',
     scoreMultiplier: 1.0,
-    img: null, // es. 'assets/agents/niko.png'
+    img: 'assets/agents/niko.jpeg',
     accentHex: '#38bdf8',
     svgEmoji: '⚡',
     quote: 'Visore notturno attivo! Ho visto una fetta gialla a 10 metri!',
@@ -88,7 +88,7 @@ const ROSTER = [
     traitName: 'Soffio Intimidatorio',
     traitDesc: 'Congela e rallenta le minacce con un soffio feroce.',
     scoreMultiplier: 1.05,
-    img: null, // es. 'assets/agents/morga.png'
+    img: 'assets/agents/morga.jpeg',
     accentHex: '#a855f7',
     svgEmoji: '😈',
     quote: 'FSSSSSH! Nessuno si avvicini a me o al buffet!',
@@ -120,7 +120,7 @@ const ROSTER = [
     traitName: 'Furia Morsicatrice',
     traitDesc: 'Distrugge ananas in tempo record a forza di morsi.',
     scoreMultiplier: 1.1,
-    img: null, // es. 'assets/agents/sami.png'
+    img: 'assets/agents/sami.jpeg',
     accentHex: '#e11d48',
     svgEmoji: '🔥',
     quote: 'Se si muove lo mordo. Se è ananas lo disintegro.',

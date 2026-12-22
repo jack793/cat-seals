@@ -14,6 +14,7 @@ const state = {
   bossDefeated: false,
   inMission: false,
   paused: false,
+  seenStageIntros: {},
   activeTimer: null,
   activeSubTimer: null,
   activeRaf: null,
@@ -55,10 +56,10 @@ function generateSeedCode() {
 function loadSave() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { bestScore: 0, bestRank: 'Nessuno', secretCleared: false, plays: 0, unlockedActs: ['act1'] };
-    return JSON.parse(raw);
+    if (!raw) return { bestScore: 0, bestRank: 'Nessuno', secretCleared: false, plays: 0, unlockedActs: ['act1'], introSeen: false };
+    return { introSeen: false, ...JSON.parse(raw) };
   } catch {
-    return { bestScore: 0, bestRank: 'Nessuno', secretCleared: false, plays: 0, unlockedActs: ['act1'] };
+    return { bestScore: 0, bestRank: 'Nessuno', secretCleared: false, plays: 0, unlockedActs: ['act1'], introSeen: false };
   }
 }
 
@@ -129,6 +130,7 @@ function startNewMission(actId = 'act1') {
   state.stageResults = [];
   state.bossDefeated = false;
   state.inMission = true;
+  state.seenStageIntros = {};
   state.seedStr = generateSeedCode();
   const seedFn = xmur3(state.seedStr);
   state.rng = mulberry32(seedFn());

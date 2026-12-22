@@ -62,7 +62,7 @@ function renderSummary() {
   `;
 
   if (unlockedSecret) {
-    document.getElementById('btn-secret-boss').addEventListener('click', () => renderSecretBoss());
+    document.getElementById('btn-secret-boss').addEventListener('click', () => renderStory('boss', renderSecretBoss));
   } else {
     document.getElementById('btn-replay').addEventListener('click', () => startNewMission('act1'));
   }

@@ -25,4 +25,15 @@ document.getElementById('btn-home').addEventListener('click', () => {
   }
 });
 
-renderHome();
+// Alla prima apertura del gioco mostra subito il fumetto introduttivo
+const initialSave = loadSave();
+if (!initialSave.introSeen) {
+  renderStory('intro', () => {
+    const updated = loadSave();
+    updated.introSeen = true;
+    writeSave(updated);
+    renderHome();
+  });
+} else {
+  renderHome();
+}
