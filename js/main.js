@@ -25,15 +25,20 @@ document.getElementById('btn-home').addEventListener('click', () => {
   }
 });
 
-// Alla prima apertura del gioco mostra subito il fumetto introduttivo
-const initialSave = loadSave();
-if (!initialSave.introSeen) {
-  renderStory('intro', () => {
-    const updated = loadSave();
-    updated.introSeen = true;
-    writeSave(updated);
+// Alla prima apertura: mostra il fumetto intro, poi la registrazione del Capitano (se assente)
+function bootAfterIntro() {
+  if (!dbGetActiveCaptain()) {
+    renderCaptainSetup(renderHome);
+  } else {
     renderHome();
+  }
+}
+
+if (!dbIsIntroSeen()) {
+  renderStory('intro', () => {
+    dbMarkIntroSeen();
+    bootAfterIntro();
   });
 } else {
-  renderHome();
+  bootAfterIntro();
 }

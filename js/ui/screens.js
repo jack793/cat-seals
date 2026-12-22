@@ -21,8 +21,26 @@ function renderHome() {
   state.inMission = false;
   closeExitModal();
   const save = loadSave();
+  const captain = dbGetActiveCaptain();
   screenEl.innerHTML = `
-    <div class="flex-1 flex flex-col justify-between gap-4 pop-in">
+    <div class="flex-1 flex flex-col justify-between gap-3.5 pop-in">
+      <!-- Badge Capitano Attivo -->
+      <button id="btn-captain-profile" class="w-full text-left flex items-center justify-between gap-2 bg-cardDark/90 hover:bg-slate-800/90 border border-emerald-500/35 rounded-2xl px-3.5 py-2.5 transition shadow">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-400/50 flex items-center justify-center text-base shrink-0">🪪</div>
+          <div class="min-w-0">
+            <div class="font-mono text-[9px] text-emerald-400 uppercase tracking-widest">Capitano Squadra</div>
+            <div class="font-black text-xs text-white truncate">
+              ${captain ? captain.name : 'Non registrato'}
+              ${captain ? `<span class="font-mono font-bold text-[10px] text-amber-300 ml-1.5">${captain.code}</span>` : ''}
+            </div>
+          </div>
+        </div>
+        <span class="shrink-0 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 font-mono text-[10px] font-bold text-slate-300 uppercase">
+          ${captain ? 'Profilo ▾' : 'Registra ▶'}
+        </span>
+      </button>
+
       <!-- Hero Card -->
       <div class="bg-cardDark border border-emerald-500/30 rounded-3xl p-5 shadow-xl relative overflow-hidden">
         <div class="absolute -right-6 -top-6 text-7xl opacity-10 rotate-12 select-none">🍍</div>
@@ -98,6 +116,13 @@ function renderHome() {
     </div>
   `;
 
+  document.getElementById('btn-captain-profile').addEventListener('click', () => {
+    if (dbGetActiveCaptain()) {
+      renderCaptainManager(renderHome);
+    } else {
+      renderCaptainSetup(renderHome);
+    }
+  });
   document.getElementById('btn-start').addEventListener('click', () => startNewMission('act1'));
   document.getElementById('btn-replay-intro').addEventListener('click', () => renderStory('intro', renderHome));
   document.getElementById('btn-replay-briefing').addEventListener('click', () => renderBriefing(renderHome));

@@ -55,21 +55,42 @@ function generateSeedCode() {
 }
 
 function loadSave() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { bestScore: 0, bestRank: 'Nessuno', secretCleared: false, plays: 0, unlockedActs: ['act1'], introSeen: false };
-    return { introSeen: false, ...JSON.parse(raw) };
-  } catch {
-    return { bestScore: 0, bestRank: 'Nessuno', secretCleared: false, plays: 0, unlockedActs: ['act1'], introSeen: false };
+  const db = dbLoad();
+  const active = db.activeCaptainCode ? db.captains[db.activeCaptainCode] : null;
+  if (!active) {
+    return {
+      bestScore: 0,
+      bestRank: 'Nessuno',
+      secretCleared: false,
+      plays: 0,
+      unlockedActs: ['act1'],
+      introSeen: db.introSeen
+    };
   }
+  return {
+    bestScore: active.bestScore || 0,
+    bestRank: active.bestRank || 'Nessuno',
+    secretCleared: Boolean(active.secretCleared),
+    plays: active.plays || 0,
+    unlockedActs: active.unlockedActs || ['act1'],
+    introSeen: db.introSeen
+  };
 }
 
 function writeSave(data) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch {
-    // Ignora errori storage
+  const db = dbLoad();
+  if (typeof data.introSeen === 'boolean') {
+    db.introSeen = data.introSeen;
   }
+  if (db.activeCaptainCode && db.captains[db.activeCaptainCode]) {
+    const c = db.captains[db.activeCaptainCode];
+    c.bestScore = data.bestScore ?? c.bestScore;
+    c.bestRank = data.bestRank ?? c.bestRank;
+    c.secretCleared = data.secretCleared ?? c.secretCleared;
+    c.plays = data.plays ?? c.plays;
+    c.unlockedActs = data.unlockedActs ?? c.unlockedActs;
+  }
+  dbSave(db);
 }
 
 function getCurrentAct() {

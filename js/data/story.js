@@ -80,7 +80,7 @@ const STORY_SCENES = {
       {
         speaker: 'morga',
         sfx: '😈 Grrr...',
-        text: 'Sento quell’odore dolceastro fin dalla cappelliera... stanno servendo pizza hawaiana a bordo! Che orrore!'
+        text: 'Sento quell’odore dolciastro fin dalla cappelliera... stanno servendo pizza hawaiana a bordo! Che orrore!'
       },
       {
         speaker: 'niko',
