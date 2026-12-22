@@ -1,0 +1,137 @@
+/*************************************************************************
+ * ENGINE — PRNG con seed, stato partita, localStorage, utility
+ *************************************************************************/
+const STORAGE_KEY = 'cat_seals_save_v1';
+
+const state = {
+  actId: 'act1',
+  stageIndex: 0,
+  score: 0,
+  seedStr: '',
+  rng: Math.random,
+  selectedAgentId: null,
+  stageResults: [],
+  bossDefeated: false,
+  inMission: false,
+  paused: false,
+  activeTimer: null,
+  activeSubTimer: null,
+  activeRaf: null,
+  currentEvent: '',
+};
+
+// Hash stringa -> numero per PRNG deterministico basato sul Codice Missione
+function xmur3(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  return function() {
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return (h ^= h >>> 16) >>> 0;
+  };
+}
+
+function mulberry32(a) {
+  return function() {
+    let t = (a += 0x6d2b79f5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function generateSeedCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = 'CS-';
+  for (let i = 0; i < 6; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { bestScore: 0, bestRank: 'Nessuno', secretCleared: false, plays: 0, unlockedActs: ['act1'] };
+    return JSON.parse(raw);
+  } catch {
+    return { bestScore: 0, bestRank: 'Nessuno', secretCleared: false, plays: 0, unlockedActs: ['act1'] };
+  }
+}
+
+function writeSave(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignora errori storage
+  }
+}
+
+function getCurrentAct() {
+  return ACTS.find(a => a.id === state.actId) || ACTS[0];
+}
+
+function getAgent(id) {
+  return ROSTER.find(a => a.id === id) || ROSTER[0];
+}
+
+function clearLoops() {
+  state.paused = false;
+  if (state.activeTimer) {
+    clearInterval(state.activeTimer);
+    clearTimeout(state.activeTimer);
+    state.activeTimer = null;
+  }
+  if (state.activeSubTimer) {
+    clearInterval(state.activeSubTimer);
+    clearTimeout(state.activeSubTimer);
+    state.activeSubTimer = null;
+  }
+  if (state.activeRaf) {
+    cancelAnimationFrame(state.activeRaf);
+    state.activeRaf = null;
+  }
+}
+
+function showToast(msg, tone = 'emerald') {
+  const toast = document.getElementById('toast');
+  const inner = document.getElementById('toast-inner');
+  const border = tone === 'red' ? 'border-red-500/80 text-red-200'
+               : tone === 'gold' ? 'border-amber-400/80 text-amber-200'
+               : 'border-emerald-500/80 text-emerald-200';
+  inner.className = `bg-slate-900/95 border ${border} font-mono text-xs font-bold px-4 py-2.5 rounded-xl shadow-2xl text-center`;
+  inner.textContent = msg;
+  toast.style.opacity = '1';
+  setTimeout(() => { toast.style.opacity = '0'; }, 2000);
+}
+
+function updateHUD() {
+  document.getElementById('hud-score').textContent = state.score;
+}
+
+// Calcola il Bonus Rischio quando il giocatore sceglie un agente con stat bassa per lo stage
+function getRiskBonus(agent, stage) {
+  const statVal = agent.stats[stage.bestStat] || 3;
+  if (statVal <= 2) return 90;
+  if (statVal === 3) return 40;
+  return 0;
+}
+
+function startNewMission(actId = 'act1') {
+  clearLoops();
+  state.actId = actId;
+  state.stageIndex = 0;
+  state.score = 0;
+  state.selectedAgentId = null;
+  state.stageResults = [];
+  state.bossDefeated = false;
+  state.inMission = true;
+  state.seedStr = generateSeedCode();
+  const seedFn = xmur3(state.seedStr);
+  state.rng = mulberry32(seedFn());
+  updateHUD();
+  renderStageSelect();
+}
