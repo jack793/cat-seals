@@ -22,6 +22,7 @@ function renderTitleScreen(onEnter) {
   state.inMission = false;
   closeExitModal();
   const captain = dbGetActiveCaptain();
+  const alreadyUnlocked = typeof dbIsAct1Unlocked === 'function' && dbIsAct1Unlocked();
 
   screenEl.innerHTML = `
     <div class="flex-1 flex flex-col justify-between gap-4 pop-in">
@@ -42,7 +43,9 @@ function renderTitleScreen(onEnter) {
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             TASK FORCE 04 • ONLINE
           </span>
-          <span class="text-amber-300/90 font-bold">CLASSIFICATO</span>
+          <button id="btn-cod-secret-open" type="button" title="Codice Accesso" class="text-amber-300/90 hover:text-amber-200 font-bold">
+            ${alreadyUnlocked ? '✓ SBLOCCATO 🔐' : 'CLASSIFICATO'}
+          </button>
         </div>
 
         <!-- Titolo centrale stile Call of Duty -->
@@ -74,7 +77,7 @@ function renderTitleScreen(onEnter) {
         <div class="relative z-10 space-y-2.5">
           <button id="btn-cod-access" class="cod-btn w-full py-5 px-5 bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:from-emerald-400 hover:via-teal-300 hover:to-amber-300 transition text-slate-950 flex flex-col items-center justify-center border-2 border-white/25">
             <span class="font-mono text-[10px] font-black uppercase tracking-[0.28em] text-slate-950/75">
-              // AUTORIZZAZIONE RICHIESTA
+              ${alreadyUnlocked ? '// ATTO 1 AUTORIZZATO' : '// AUTORIZZAZIONE RICHIESTA'}
             </span>
             <span id="btn-cod-label" class="font-mono font-black text-xl sm:text-2xl uppercase tracking-[0.14em] mt-0.5">
               ▶ ACCESSO MISSIONE
@@ -125,6 +128,7 @@ function renderTitleScreen(onEnter) {
 
   const act1Password = (ACTS[0] && ACTS[0].accessPassword) || 'p4st1s0p4s0';
   const accessBtn = document.getElementById('btn-cod-access');
+  const labelEl = document.getElementById('btn-cod-label');
   const authPanel = document.getElementById('cod-auth-panel');
   const pwdInput = document.getElementById('cod-password-input');
   const togglePwdBtn = document.getElementById('btn-toggle-pwd');
@@ -133,11 +137,28 @@ function renderTitleScreen(onEnter) {
   const submitBtn = document.getElementById('btn-cod-submit');
   let entering = false;
 
-  accessBtn.addEventListener('click', () => {
+  function openAuthPanel() {
     accessBtn.classList.add('hidden');
     authPanel.classList.remove('hidden');
     errEl.classList.add('hidden');
     setTimeout(() => pwdInput && pwdInput.focus(), 60);
+  }
+
+  document.getElementById('btn-cod-secret-open').addEventListener('click', openAuthPanel);
+
+  accessBtn.addEventListener('click', () => {
+    if (entering) return;
+    if (alreadyUnlocked) {
+      entering = true;
+      accessBtn.disabled = true;
+      if (labelEl) labelEl.textContent = '✓ ACCESSO AUTORIZZATO';
+      state.activeSubTimer = setTimeout(() => {
+        clearLoops();
+        onEnter();
+      }, 280);
+      return;
+    }
+    openAuthPanel();
   });
 
   document.getElementById('btn-cod-cancel').addEventListener('click', () => {
@@ -178,6 +199,7 @@ function renderTitleScreen(onEnter) {
 
     if (entered === act1Password) {
       entering = true;
+      if (typeof dbMarkAct1Unlocked === 'function') dbMarkAct1Unlocked();
       errEl.classList.add('hidden');
       pwdInput.disabled = true;
       submitBtn.disabled = true;

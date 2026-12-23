@@ -126,16 +126,22 @@ function renderStory(sceneId, onComplete) {
         <div id="story-panel-content" class="flex flex-col gap-2.5 ${hasSplash ? '' : 'flex-1 justify-center gap-4'}"></div>
       </div>
 
-      <!-- Pulsante Avanti -->
-      <button id="btn-story-next" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20">
-        Avanti ▶
-      </button>
+      <!-- Pulsanti Indietro / Avanti -->
+      <div class="grid grid-cols-3 gap-2">
+        <button id="btn-story-prev" class="py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-mono font-extrabold text-xs uppercase tracking-wider transition disabled:opacity-35 disabled:cursor-not-allowed">
+          ◀ Indietro
+        </button>
+        <button id="btn-story-next" class="col-span-2 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20">
+          Avanti ▶
+        </button>
+      </div>
     </div>
   `;
 
   const stageEl = document.getElementById('story-stage');
   const counterEl = document.getElementById('story-counter');
   const panelContentEl = document.getElementById('story-panel-content');
+  const prevBtn = document.getElementById('btn-story-prev');
   const nextBtn = document.getElementById('btn-story-next');
   const skipBtn = document.getElementById('btn-story-skip');
   const splashImgEl = document.getElementById('story-splash-img');
@@ -174,6 +180,7 @@ function renderStory(sceneId, onComplete) {
     }
 
     counterEl.textContent = `${panelIndex + 1}/${scene.panels.length}`;
+    if (prevBtn) prevBtn.disabled = panelIndex === 0;
     nextBtn.textContent = isLast ? (scene.ctaLabel || 'Continua ▶') : 'Avanti ▶';
 
     panelContentEl.innerHTML = `
@@ -241,8 +248,35 @@ function renderStory(sceneId, onComplete) {
     }
   };
 
+  const goPrev = () => {
+    if (panelIndex > 0) {
+      panelIndex--;
+      renderPanel();
+    }
+  };
+
+  prevBtn.addEventListener('click', goPrev);
   nextBtn.addEventListener('click', advance);
   stageEl.addEventListener('click', advance);
+
+  // Swipe laterale mobile per sfogliare avanti/indietro le vignette storia
+  let stTouchX = 0;
+  let stTouchY = 0;
+  stageEl.addEventListener('touchstart', (e) => {
+    if (!e.touches.length) return;
+    stTouchX = e.touches[0].clientX;
+    stTouchY = e.touches[0].clientY;
+  }, { passive: true });
+  stageEl.addEventListener('touchend', (e) => {
+    if (!e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - stTouchX;
+    const dy = e.changedTouches[0].clientY - stTouchY;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0) advance();
+      else goPrev();
+    }
+  }, { passive: true });
+
   skipBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     clearLoops();

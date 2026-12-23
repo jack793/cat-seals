@@ -8,6 +8,7 @@ const LEGACY_SAVE_KEY = 'cat_seals_save_v1';
 function dbDefault() {
   return {
     introSeen: false,
+    pendingAct1Unlock: false,
     activeCaptainCode: null,
     captains: {}
   };
@@ -20,6 +21,7 @@ function dbLoad() {
       const parsed = JSON.parse(raw);
       return {
         introSeen: Boolean(parsed.introSeen),
+        pendingAct1Unlock: Boolean(parsed.pendingAct1Unlock),
         activeCaptainCode: parsed.activeCaptainCode || null,
         captains: parsed.captains && typeof parsed.captains === 'object' ? parsed.captains : {}
       };
@@ -87,13 +89,33 @@ function dbCreateCaptain(rawName) {
     bestRank: 'Nessuno',
     secretCleared: false,
     plays: 0,
+    act1Unlocked: Boolean(db.pendingAct1Unlock),
     unlockedActs: ['act1'],
     history: []
   };
+  db.pendingAct1Unlock = false;
   db.captains[code] = captain;
   db.activeCaptainCode = code;
   dbSave(db);
   return captain;
+}
+
+function dbIsAct1Unlocked() {
+  const db = dbLoad();
+  const active = db.activeCaptainCode ? db.captains[db.activeCaptainCode] : null;
+  if (active) return Boolean(active.act1Unlocked);
+  return Boolean(db.pendingAct1Unlock);
+}
+
+function dbMarkAct1Unlocked() {
+  const db = dbLoad();
+  const active = db.activeCaptainCode ? db.captains[db.activeCaptainCode] : null;
+  if (active) {
+    active.act1Unlocked = true;
+  } else {
+    db.pendingAct1Unlock = true;
+  }
+  dbSave(db);
 }
 
 function dbSelectCaptain(rawCode) {

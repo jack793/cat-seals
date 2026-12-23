@@ -43,6 +43,14 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   });
 }
 
+// Chiede conferma prima di un refresh/chiusura accidentale durante una missione
+window.addEventListener('beforeunload', (e) => {
+  if (state.inMission && !state.devMode) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
 document.getElementById('btn-exit-cancel').addEventListener('click', closeExitModal);
 document.getElementById('btn-exit-confirm').addEventListener('click', () => {
   closeExitModal();

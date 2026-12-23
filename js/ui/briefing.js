@@ -13,14 +13,14 @@ function renderBriefing(onComplete) {
   function miniAgentCard(agent, bonusText, malusText) {
     return `
       <div class="bg-slate-900/90 border ${agent.borderClass} rounded-xl p-2.5 flex flex-col gap-2">
-        <div class="flex items-center gap-2">
+        <div class="flex items-start gap-2">
           ${renderAgentAvatar(agent, 'w-11 h-11')}
           <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between gap-1">
               <span class="font-black text-xs text-white truncate">${agent.name}</span>
-              <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-amber-300 font-bold">×${agent.scoreMultiplier.toFixed(1)}</span>
+              <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-amber-300 font-bold shrink-0">×${agent.scoreMultiplier.toFixed(1)}</span>
             </div>
-            <div class="inline-block text-[8px] font-mono px-1.5 py-0.5 rounded border ${agent.badgeClass} mt-0.5 uppercase font-bold">${agent.tag}</div>
+            <div class="inline-block max-w-full truncate whitespace-nowrap text-[8px] font-mono px-1.5 py-0.5 rounded border ${agent.badgeClass} mt-1 uppercase font-bold">${agent.tag}</div>
           </div>
         </div>
         ${renderStatBars(agent.stats)}
@@ -93,9 +93,9 @@ function renderBriefing(onComplete) {
     },
     {
       code: 'FILE 03 // DOSSIER AGENTI (1/2)',
-      title: 'FAZIONE CASA GENITORI',
+      title: 'FAZIONE I GENI',
       prompt: '> DECODIFICA PROFILI: GIGIO & NIKO...',
-      text: 'Ecco i primi due operativi. Ogni gatto ha un Tratto Speciale, punti di forza e punti deboli: studiali bene prima di mandarli sul campo!',
+      text: 'Il cuore strategico di casa i Geni: Gigio è il Boss veterano, saggio e flemmatico, che rallenta il mondo con il suo pisolino tattico; Niko è la sua ombra fedele (SHADOW), sempre un passo dietro a Pastisso ma scattante come un fulmine!',
       cta: 'Scheda Squadra (2/2) ▶',
       visualHtml: `
         <div class="grid grid-cols-2 gap-2">
@@ -253,10 +253,15 @@ function renderBriefing(onComplete) {
         </div>
       </div>
 
-      <!-- Pulsante Avanti / Accetta Missione -->
-      <button id="btn-briefing-next" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20">
-        Avanti ▶
-      </button>
+      <!-- Pulsanti Indietro / Avanti -->
+      <div class="grid grid-cols-3 gap-2">
+        <button id="btn-briefing-prev" class="py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-mono font-extrabold text-xs uppercase tracking-wider transition disabled:opacity-35 disabled:cursor-not-allowed">
+          ◀ Indietro
+        </button>
+        <button id="btn-briefing-next" class="col-span-2 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20">
+          Avanti ▶
+        </button>
+      </div>
     </div>
   `;
 
@@ -270,6 +275,7 @@ function renderBriefing(onComplete) {
   const hintEl = document.getElementById('briefing-hint');
   const visualEl = document.getElementById('briefing-visual');
   const dotsEl = document.getElementById('briefing-dots');
+  const prevBtn = document.getElementById('btn-briefing-prev');
   const nextBtn = document.getElementById('btn-briefing-next');
   const skipBtn = document.getElementById('btn-briefing-skip');
 
@@ -299,11 +305,12 @@ function renderBriefing(onComplete) {
     visualEl.innerHTML = step.visualHtml;
     nextBtn.textContent = step.cta || 'Avanti ▶';
     nextBtn.disabled = false;
+    if (prevBtn) prevBtn.disabled = stepIndex === 0;
 
     if (step.isFinal) {
-      nextBtn.className = 'w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-400 active:scale-[0.98] transition text-white font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-red-600/30 border border-red-400/60';
+      nextBtn.className = 'col-span-2 py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-400 active:scale-[0.98] transition text-white font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-red-600/30 border border-red-400/60';
     } else {
-      nextBtn.className = 'w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20';
+      nextBtn.className = 'col-span-2 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20';
     }
 
     dotsEl.innerHTML = BRIEFING_STEPS.map((_, i) => `
@@ -326,8 +333,9 @@ function renderBriefing(onComplete) {
     isSelfDestructing = true;
     clearLoops();
 
+    if (prevBtn) prevBtn.disabled = true;
     nextBtn.disabled = true;
-    nextBtn.className = 'w-full py-3.5 rounded-2xl bg-red-950 border-2 border-red-500/70 text-red-300 font-mono font-extrabold text-sm uppercase tracking-wider cursor-not-allowed';
+    nextBtn.className = 'col-span-2 py-3.5 rounded-2xl bg-red-950 border-2 border-red-500/70 text-red-300 font-mono font-extrabold text-sm uppercase tracking-wider cursor-not-allowed';
     nextBtn.textContent = '💣 AUTODISTRUZIONE IN CORSO...';
 
     const timerEl = document.getElementById('briefing-destruct-timer');
@@ -346,6 +354,7 @@ function renderBriefing(onComplete) {
 
     if (timerEl) timerEl.textContent = 'AUTODISTRUZIONE TRA: 5.0s';
     if (subEl) subEl.textContent = 'Allontanarsi dal terminale...';
+    haptic('hit');
     triggerShake();
 
     state.activeTimer = setInterval(() => {
@@ -359,11 +368,13 @@ function renderBriefing(onComplete) {
 
       if (wholeSec < lastWholeSec && wholeSec > 0) {
         lastWholeSec = wholeSec;
+        haptic('hit');
         triggerShake();
       }
 
       if (remainingMs <= 0) {
         clearLoops();
+        haptic('heavy');
         if (iconEl) iconEl.textContent = '💥💨';
         if (timerEl) timerEl.textContent = 'BOOM! DOSSIER DISTRUTTO';
         if (subEl) subEl.textContent = 'Avvio Missione 1...';
@@ -376,6 +387,12 @@ function renderBriefing(onComplete) {
       }
     }, 100);
   }
+
+  const goPrev = () => {
+    if (isSelfDestructing || stepIndex <= 0) return;
+    stepIndex--;
+    renderStep();
+  };
 
   const advance = () => {
     if (isSelfDestructing) return;
@@ -392,8 +409,28 @@ function renderBriefing(onComplete) {
     }
   };
 
+  prevBtn.addEventListener('click', goPrev);
   nextBtn.addEventListener('click', advance);
   terminalEl.addEventListener('click', advance);
+
+  // Swipe laterale mobile per andare avanti/indietro nei file del Briefing
+  let brTouchX = 0;
+  let brTouchY = 0;
+  terminalEl.addEventListener('touchstart', (e) => {
+    if (!e.touches.length) return;
+    brTouchX = e.touches[0].clientX;
+    brTouchY = e.touches[0].clientY;
+  }, { passive: true });
+  terminalEl.addEventListener('touchend', (e) => {
+    if (!e.changedTouches.length || isSelfDestructing) return;
+    const dx = e.changedTouches[0].clientX - brTouchX;
+    const dy = e.changedTouches[0].clientY - brTouchY;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0) advance();
+      else goPrev();
+    }
+  }, { passive: true });
+
   skipBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     clearLoops();
