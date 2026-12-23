@@ -7,7 +7,7 @@ const ACTS = [
     title: 'Atto 1: Operazione Marzo USA',
     subtitle: 'Salva Brina dalla pizza all’ananas!',
     accessPassword: 'p4st1s0p4s0',
-    secretUnlockScore: 2000,
+    secretUnlockScore: 1500,
     unlockedByDefault: true,
     eventsPool: [
       'Un collega americano ha appena gridato "Let\'s order Hawaiian!"',

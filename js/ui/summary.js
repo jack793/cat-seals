@@ -31,12 +31,12 @@ function renderSummary(skipCalcScreen = false) {
     if (typeof unlockPremietto === 'function') {
       unlockPremietto('first_mission');
       if (save.plays >= 3) unlockPremietto('veteran_3');
-      if (state.score >= 1200) unlockPremietto('rank_agente');
-      if (state.score >= 2000) unlockPremietto('legend_2000');
+      if (state.score >= 1000) unlockPremietto('rank_agente');
+      if (state.score >= 1500) unlockPremietto('legend_2000');
       const uniqueAgents = new Set((state.stageResults || []).map(r => r.agent));
       if (uniqueAgents.size >= 4) unlockPremietto('all_four_squad');
       const allWon = state.stageResults && state.stageResults.length >= 4 && state.stageResults.every(r => r.success);
-      if (allWon && state.score >= 1700) unlockPremietto('rank_scelto_clean');
+      if (allWon && state.score >= 1300) unlockPremietto('rank_scelto_clean');
     }
 
     // Se sotto la soglia 2.000 pt, mostra prima lo schermo "Calcolo Missione -> Rientro in Base per Addestramento"
@@ -127,9 +127,14 @@ function renderSummary(skipCalcScreen = false) {
           <div class="bg-slate-900/70 border border-slate-700 rounded-2xl p-3.5 mb-4 text-xs text-slate-300">
             Raggiungi almeno <strong class="text-amber-300">${act.secretUnlockScore} punti</strong> per ottenere l'autorizzazione di livello massimo... gira voce che ci sia un segnale segreto dalla Casa Bianca 👀
           </div>
-          <button id="btn-replay" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-extrabold text-sm uppercase">
-            🔁 Rigioca con altro Seed
-          </button>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btn-replay" class="col-span-2 py-3.5 px-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-xs sm:text-sm uppercase">
+              🔁 Rientra in Missione
+            </button>
+            <button id="btn-summary-home" class="py-3.5 px-2 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] transition border border-slate-700 text-slate-200 font-mono font-extrabold text-xs sm:text-sm uppercase">
+              🏠 Home
+            </button>
+          </div>
         `}
       </div>
     </div>
@@ -139,6 +144,7 @@ function renderSummary(skipCalcScreen = false) {
     document.getElementById('btn-secret-boss').addEventListener('click', () => renderStory('boss', renderSecretBoss));
   } else {
     document.getElementById('btn-replay').addEventListener('click', () => startNewMission('act1'));
+    document.getElementById('btn-summary-home').addEventListener('click', () => renderHome());
   }
 }
 

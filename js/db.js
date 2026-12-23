@@ -189,19 +189,39 @@ function dbMarkIntroSeen() {
   dbSave(db);
 }
 
-// Esporta/Importa profilo Capitano come token compatto per trasferirlo tra dispositivi
+// Esporta/Importa profilo CATpitano completo (Record, Storico Partite, Premietti, Sblocchi)
 function dbExportCaptainToken(captain) {
   if (!captain) return '';
+  const compactAch = {};
+  if (captain.achievements && typeof captain.achievements === 'object') {
+    for (const [k, v] of Object.entries(captain.achievements)) {
+      if (v) compactAch[k] = [v.unlockedAt || '', v.redeemedAt || ''];
+    }
+  }
+  const compactHist = Array.isArray(captain.history)
+    ? captain.history.slice(0, 30).map(m => [
+        m.date || '',
+        m.score || 0,
+        m.rank || 'Recluta',
+        m.seed || '',
+        m.bossCleared ? 1 : 0,
+        Array.isArray(m.stages) ? m.stages.map(st => [st.stage || '', st.agent || '', st.points || 0, st.success ? 1 : 0]) : []
+      ])
+    : [];
+
   const payload = {
     c: captain.code,
     n: captain.name,
     b: captain.bestScore || 0,
     r: captain.bestRank || 'Nessuno',
     s: captain.secretCleared ? 1 : 0,
-    p: captain.plays || 0
+    p: captain.plays || 0,
+    u: captain.act1Unlocked ? 1 : 0,
+    a: compactAch,
+    h: compactHist
   };
   try {
-    return 'CSB1-' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    return 'CSB2-' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
   } catch {
     return captain.code;
   }
@@ -217,24 +237,66 @@ function dbImportCaptainToken(rawToken) {
     return { ok: true, captain: localFound, mode: 'local' };
   }
 
-  // 2. Altrimenti prova a decodificare un token di backup esportato (CSB1-...)
-  if (input.startsWith('CSB1-')) {
+  // 2. Decodifica token di backup completo (CSB2-...) o legacy (CSB1-...)
+  if (input.startsWith('CSB2-') || input.startsWith('CSB1-')) {
     try {
       const json = decodeURIComponent(escape(atob(input.slice(5))));
       const p = JSON.parse(json);
       if (!p.c || !p.n) throw new Error('invalid');
+      const code = String(p.c).toUpperCase();
       const db = dbLoad();
-      const existing = db.captains[p.c];
+      const existing = db.captains[code];
+
+      // Merge Premietti (unione di sblocchi + stato riscosso)
+      const mergedAch = { ...(existing?.achievements || {}) };
+      if (p.a && typeof p.a === 'object') {
+        for (const [k, v] of Object.entries(p.a)) {
+          const unlockedAt = Array.isArray(v) ? (v[0] || new Date().toISOString()) : (v?.unlockedAt || new Date().toISOString());
+          const redeemedAt = Array.isArray(v) ? (v[1] || null) : (v?.redeemedAt || null);
+          const prev = mergedAch[k];
+          mergedAch[k] = {
+            unlockedAt: prev?.unlockedAt || unlockedAt,
+            redeemedAt: prev?.redeemedAt || redeemedAt || null
+          };
+        }
+      }
+
+      // Merge Storico Partite (deduplicato per data+seed)
+      const importedHist = Array.isArray(p.h)
+        ? p.h.map(m => Array.isArray(m) ? ({
+            date: m[0] || '',
+            score: Number(m[1]) || 0,
+            rank: m[2] || 'Recluta',
+            seed: m[3] || '',
+            bossCleared: Boolean(m[4]),
+            stages: Array.isArray(m[5]) ? m[5].map(st => ({
+              stage: st[0] || '',
+              agent: st[1] || '',
+              points: Number(st[2]) || 0,
+              success: Boolean(st[3])
+            })) : []
+          }) : m)
+        : [];
+      const seenKey = new Set();
+      const mergedHist = [...importedHist, ...(existing?.history || [])].filter(m => {
+        const key = `${m.date}|${m.seed}|${m.score}`;
+        if (seenKey.has(key)) return false;
+        seenKey.add(key);
+        return true;
+      }).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 30);
+
       const captain = {
-        code: String(p.c).toUpperCase(),
+        code,
         name: String(p.n).slice(0, 20),
         createdAt: existing?.createdAt || new Date().toISOString(),
         bestScore: Math.max(Number(p.b) || 0, existing?.bestScore || 0),
         bestRank: (Number(p.b) || 0) >= (existing?.bestScore || 0) ? (p.r || 'Nessuno') : existing.bestRank,
         secretCleared: Boolean(p.s) || Boolean(existing?.secretCleared),
-        plays: Math.max(Number(p.p) || 0, existing?.plays || 0),
+        plays: Math.max(Number(p.p) || 0, existing?.plays || 0, mergedHist.length),
+        act1Unlocked: Boolean(p.u) || Boolean(existing?.act1Unlocked),
         unlockedActs: ['act1'],
-        history: existing?.history || []
+        history: mergedHist,
+        achievements: mergedAch
       };
       db.captains[captain.code] = captain;
       db.activeCaptainCode = captain.code;

@@ -15,7 +15,7 @@ const PREMIETTI = [
     id: 'rank_agente',
     icon: '😈',
     title: 'Mano di Ferro',
-    condition: 'Raggiungi almeno 1.200 punti (Grado Agente).',
+    condition: 'Raggiungi almeno 1.000 punti (Grado Agente).',
     reward: 'Buono per 1 carezza alla Morgatta... se riesci a non farti soffiare!',
     who: 'Con Morgatta'
   },
@@ -71,7 +71,7 @@ const PREMIETTI = [
     id: 'legend_2000',
     icon: '👑',
     title: 'Leggenda dell’Atto 1',
-    condition: 'Supera i 2.000 punti in una singola missione!',
+    condition: 'Raggiungi almeno 1.500 punti in una singola missione!',
     reward: 'Buono VIP: gelato o dolce a scelta offerto dal Dev (Fratello Jack)!',
     who: 'Con Fratello Jack'
   },
@@ -152,7 +152,7 @@ const PREMIETTI = [
     id: 'rank_scelto_clean',
     icon: '💎',
     title: 'Missione Purr-fetta',
-    condition: 'Vinci tutti e 4 gli stage di fila con almeno 1.700 punti totali!',
+    condition: 'Vinci tutti e 4 gli stage di fila con almeno 1.300 punti totali!',
     reward: 'Buono Aperitivo o Drink VIP offerto dal Dev (Fratello Jack)!',
     who: 'Con Fratello Jack'
   },

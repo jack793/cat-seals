@@ -3,19 +3,19 @@
  *************************************************************************/
 const STORAGE_KEY = 'cat_seals_save_v1';
 
-// Fasce di punteggio ufficiali dei Gradi CAT-SEALs (sblocco segreto a 2000 pt)
+// Fasce di punteggio ufficiali dei Gradi CAT-SEALs (sblocco segreto a 1500 pt)
 const RANKS = [
-  { id: 'recluta',  name: 'Recluta',          icon: '🐱', min: 0,    max: 1199, rangeLabel: '0 – 1.199 pt',     desc: 'Primo approccio alla vita da agente felino.' },
-  { id: 'agente',   name: 'Agente',           icon: '🐾', min: 1200, max: 1699, rangeLabel: '1.200 – 1.699 pt', desc: 'Operativo affidabile, la Margherita è al sicuro.' },
-  { id: 'scelto',   name: 'Agente Scelto',    icon: '⚡', min: 1700, max: 1999, rangeLabel: '1.700 – 1.999 pt', desc: 'Riflessi micio-diali, quasi al vertice della squadra!' },
-  { id: 'leggenda', name: 'Leggenda',         icon: '🏆', min: 2000, max: null, rangeLabel: '2.000+ pt',        desc: 'Livello massimo di autorizzazione operativa!' },
+  { id: 'recluta',  name: 'Recluta',          icon: '🐱', min: 0,    max: 999,  rangeLabel: '0 – 999 pt',       desc: 'Primo approccio alla vita da agente felino.' },
+  { id: 'agente',   name: 'Agente',           icon: '🐾', min: 1000, max: 1249, rangeLabel: '1.000 – 1.249 pt', desc: 'Operativo affidabile, la Margherita è al sicuro.' },
+  { id: 'scelto',   name: 'Agente Scelto',    icon: '⚡', min: 1250, max: 1499, rangeLabel: '1.250 – 1.499 pt', desc: 'Riflessi micio-diali, quasi al vertice della squadra!' },
+  { id: 'leggenda', name: 'Leggenda',         icon: '🏆', min: 1500, max: null, rangeLabel: '1.500+ pt',        desc: 'Livello massimo di autorizzazione operativa!' },
   { id: 'supremo',  name: 'Leggenda Supremo', icon: '👑', min: null, max: null, rangeLabel: 'Impresa Finale',   desc: 'Riservato a chi completa l’operazione più segreta di tutte.' }
 ];
 
 function getRankForScore(score) {
-  if (score >= 2000) return 'Leggenda';
-  if (score >= 1700) return 'Agente Scelto';
-  if (score >= 1200) return 'Agente';
+  if (score >= 1500) return 'Leggenda';
+  if (score >= 1250) return 'Agente Scelto';
+  if (score >= 1000) return 'Agente';
   return 'Recluta';
 }
 

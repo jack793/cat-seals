@@ -58,10 +58,10 @@ function renderBriefing(onComplete) {
           </div>
         </div>
         <div class="bg-slate-900/70 border border-slate-800 rounded-xl px-2.5 py-2 font-mono text-[9.5px] text-slate-300 flex flex-wrap items-center justify-between gap-1">
-          <span>Recluta: <strong class="text-slate-200">&lt;1200</strong></span>
-          <span>Agente: <strong class="text-emerald-300">1200+</strong></span>
-          <span>Scelto: <strong class="text-sky-300">1700+</strong></span>
-          <span>Leggenda: <strong class="text-amber-300">2000+</strong></span>
+          <span>Recluta: <strong class="text-slate-200">&lt;1000</strong></span>
+          <span>Agente: <strong class="text-emerald-300">1000+</strong></span>
+          <span>Scelto: <strong class="text-sky-300">1250+</strong></span>
+          <span>Leggenda: <strong class="text-amber-300">1500+</strong></span>
         </div>
       `
     },
