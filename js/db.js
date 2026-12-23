@@ -141,7 +141,7 @@ function dbExportCaptainToken(captain) {
 
 function dbImportCaptainToken(rawToken) {
   const input = (rawToken || '').trim();
-  if (!input) return { ok: false, error: 'Inserisci un codice Capitano valido.' };
+  if (!input) return { ok: false, error: 'Inserisci un codice CATpitano valido.' };
 
   // 1. Prima controlla se è un codice già presente nel DB locale (es. CPT-RITA-4K9M)
   const localFound = dbSelectCaptain(input);

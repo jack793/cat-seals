@@ -16,6 +16,95 @@ function closeExitModal() {
   state.paused = false;
 }
 
+// Schermata iniziale stile Call of Duty con grande bottone "ACCESSO MISSIONE"
+function renderTitleScreen(onEnter) {
+  clearLoops();
+  state.inMission = false;
+  closeExitModal();
+  const captain = dbGetActiveCaptain();
+
+  screenEl.innerHTML = `
+    <div class="flex-1 flex flex-col justify-between gap-4 pop-in">
+      <div class="flex-1 flex flex-col justify-between rounded-3xl border-2 border-emerald-500/40 bg-slate-950 relative overflow-hidden p-5 shadow-2xl">
+        <!-- Sfondo splash art sfumato stile schermata titolo CoD -->
+        <img src="assets/story/0-Intro.png" alt="CAT-SEALs" class="absolute inset-0 w-full h-full object-cover opacity-30 scale-105 pointer-events-none select-none" />
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-950/90 via-slate-950/55 to-slate-950/95 pointer-events-none"></div>
+
+        <!-- Angoli mirino HUD militare -->
+        <div class="absolute top-3 left-3 w-5 h-5 border-t-2 border-l-2 border-emerald-400/80 pointer-events-none"></div>
+        <div class="absolute top-3 right-3 w-5 h-5 border-t-2 border-r-2 border-emerald-400/80 pointer-events-none"></div>
+        <div class="absolute bottom-3 left-3 w-5 h-5 border-b-2 border-l-2 border-amber-400/80 pointer-events-none"></div>
+        <div class="absolute bottom-3 right-3 w-5 h-5 border-b-2 border-r-2 border-amber-400/80 pointer-events-none"></div>
+
+        <!-- Header classificato -->
+        <div class="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-widest">
+          <span class="inline-flex items-center gap-1.5 text-emerald-300 font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            TASK FORCE 04 • ONLINE
+          </span>
+          <span class="text-amber-300/90 font-bold">CLASSIFICATO</span>
+        </div>
+
+        <!-- Titolo centrale stile Call of Duty -->
+        <div class="relative z-10 text-center my-6">
+          <div class="inline-block px-3 py-1 rounded bg-amber-400/15 border border-amber-400/50 font-mono text-[10px] font-extrabold text-amber-300 uppercase tracking-[0.22em] mb-3">
+            SECRET SANTA • SPEC OPS
+          </div>
+          <h2 class="font-mono font-black text-4xl sm:text-5xl tracking-tight text-white drop-shadow-[0_4px_18px_rgba(16,185,129,0.35)]">
+            CAT-SEALs
+          </h2>
+          <div class="h-0.5 w-32 mx-auto my-3 bg-gradient-to-r from-transparent via-emerald-400 to-transparent"></div>
+          <p class="font-mono font-extrabold text-xs sm:text-sm text-emerald-300 uppercase tracking-[0.24em]">
+            Operazione Anti-Ananas
+          </p>
+          ${captain ? `
+            <div class="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/85 border border-emerald-500/40 font-mono text-[10px] text-slate-200">
+              <span>🪪 CATpitano:</span>
+              <strong class="text-amber-300">${captain.name}</strong>
+              <span class="text-slate-500">• ${captain.code}</span>
+            </div>
+          ` : `
+            <p class="mt-4 font-mono text-[11px] text-slate-300/90">
+              4 Agenti Felini • 1 Missione Critica • Marzo USA
+            </p>
+          `}
+        </div>
+
+        <!-- Grande bottone stile Call of Duty -->
+        <div class="relative z-10 space-y-2.5">
+          <button id="btn-cod-access" class="cod-btn w-full py-5 px-5 bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:from-emerald-400 hover:via-teal-300 hover:to-amber-300 transition text-slate-950 flex flex-col items-center justify-center border-2 border-white/25">
+            <span class="font-mono text-[10px] font-black uppercase tracking-[0.28em] text-slate-950/75">
+              // AUTORIZZAZIONE RICHIESTA
+            </span>
+            <span id="btn-cod-label" class="font-mono font-black text-xl sm:text-2xl uppercase tracking-[0.14em] mt-0.5">
+              ▶ ACCESSO MISSIONE
+            </span>
+          </button>
+          <div class="flex items-center justify-between font-mono text-[9px] text-slate-400 uppercase px-1">
+            <span>SAT-LINK: CONNESSO</span>
+            <span>TOCCA PER SCHIERARE LA SQUADRA</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const accessBtn = document.getElementById('btn-cod-access');
+  const labelEl = document.getElementById('btn-cod-label');
+  let entering = false;
+
+  accessBtn.addEventListener('click', () => {
+    if (entering) return;
+    entering = true;
+    accessBtn.disabled = true;
+    if (labelEl) labelEl.textContent = '✓ ACCESSO CONSENTITO';
+    state.activeSubTimer = setTimeout(() => {
+      clearLoops();
+      onEnter();
+    }, 320);
+  });
+}
+
 function renderHome() {
   clearLoops();
   state.inMission = false;
@@ -24,12 +113,12 @@ function renderHome() {
   const captain = dbGetActiveCaptain();
   screenEl.innerHTML = `
     <div class="flex-1 flex flex-col justify-between gap-3.5 pop-in">
-      <!-- Badge Capitano Attivo -->
+      <!-- Badge CATpitano Attivo -->
       <button id="btn-captain-profile" class="w-full text-left flex items-center justify-between gap-2 bg-cardDark/90 hover:bg-slate-800/90 border border-emerald-500/35 rounded-2xl px-3.5 py-2.5 transition shadow">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-400/50 flex items-center justify-center text-base shrink-0">🪪</div>
           <div class="min-w-0">
-            <div class="font-mono text-[9px] text-emerald-400 uppercase tracking-widest">Capitano Squadra</div>
+            <div class="font-mono text-[9px] text-emerald-400 uppercase tracking-widest">CATpitano Squadra</div>
             <div class="font-black text-xs text-white truncate">
               ${captain ? captain.name : 'Non registrato'}
               ${captain ? `<span class="font-mono font-bold text-[10px] text-amber-300 ml-1.5">${captain.code}</span>` : ''}
@@ -85,21 +174,22 @@ function renderHome() {
         </div>
       </div>
 
-      <!-- Lista Squadra (Anteprima) -->
+      <!-- Lista Squadra (Dossier cliccabili) -->
       <div class="bg-cardDark/80 border border-slate-800 rounded-2xl p-3.5">
         <div class="flex items-center justify-between mb-2.5">
           <span class="font-mono text-xs font-bold text-slate-300 uppercase tracking-wider">La Squadra CAT-SEALs</span>
-          <span class="text-[10px] font-mono text-slate-500">4 Agenti Pronti</span>
+          <span class="text-[10px] font-mono text-emerald-400/90">📂 Tocca per Dossier</span>
         </div>
         <div class="grid grid-cols-2 gap-2">
           ${ROSTER.map(a => `
-            <div class="flex items-center gap-2 bg-slate-900/70 border ${a.borderClass} rounded-xl p-2">
+            <button data-dossier-agent="${a.id}" class="text-left flex items-center gap-2 bg-slate-900/70 hover:bg-slate-800/90 active:scale-[0.98] transition border ${a.borderClass} rounded-xl p-2 group">
               ${renderAgentAvatar(a, 'w-10 h-10')}
-              <div class="min-w-0">
+              <div class="min-w-0 flex-1">
                 <div class="font-bold text-xs text-white truncate">${a.name}</div>
                 <div class="text-[9px] font-mono text-slate-400 truncate">${a.tag}</div>
               </div>
-            </div>
+              <span class="text-xs text-slate-500 group-hover:text-emerald-300 transition shrink-0">›</span>
+            </button>
           `).join('')}
         </div>
       </div>
@@ -126,6 +216,9 @@ function renderHome() {
   document.getElementById('btn-start').addEventListener('click', () => startNewMission('act1'));
   document.getElementById('btn-replay-intro').addEventListener('click', () => renderStory('intro', renderHome));
   document.getElementById('btn-replay-briefing').addEventListener('click', () => renderBriefing(renderHome));
+  document.querySelectorAll('[data-dossier-agent]').forEach(btn => {
+    btn.addEventListener('click', () => renderAgentDossier(btn.dataset.dossierAgent, renderHome));
+  });
 }
 
 function renderStageSelect() {

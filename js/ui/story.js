@@ -41,9 +41,32 @@ function renderStory(sceneId, onComplete) {
         badgeClass: 'bg-red-500/20 text-red-200 border-red-400/60',
         bubbleBorder: 'border-red-500/70',
         avatarHtml: `
-          <div class="${avatarSize} rounded-xl border-2 border-red-500/80 bg-red-950/70 flex flex-col items-center justify-center shrink-0 comic-panel">
-            <span class="${iconSize}">👱‍♂️🐱</span>
-            ${hasSplash ? '' : '<span class="text-[9px] font-mono text-red-300 mt-1 uppercase font-bold">DECRETO</span>'}
+          <div class="${avatarSize} rounded-xl border-2 border-red-500/80 bg-slate-950 overflow-hidden shrink-0 comic-panel">
+            <svg viewBox="0 0 64 64" class="w-full h-full block" aria-label="Cat-President Trumper">
+              <rect width="64" height="64" fill="#1e1b4b"/>
+              <!-- Bandiera / sfondo studio ovale -->
+              <rect x="0" y="0" width="64" height="6" fill="#dc2626" opacity="0.7"/>
+              <rect x="0" y="10" width="64" height="4" fill="#dc2626" opacity="0.45"/>
+              <!-- Orecchie da gatto -->
+              <polygon points="14,28 19,11 29,22" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/>
+              <polygon points="50,28 45,11 35,22" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/>
+              <!-- Testa gatto arancione -->
+              <rect x="14" y="20" width="36" height="27" rx="8" fill="#fb923c" stroke="#78350f" stroke-width="1.5"/>
+              <!-- Ciuffo biondo presidenziale -->
+              <path d="M12 22 C16 8, 42 7, 53 19 C44 18, 30 22, 12 22 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+              <!-- Sopracciglia aggrottate + occhi -->
+              <line x1="20" y1="29" x2="28" y2="32" stroke="#451a03" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="44" y1="29" x2="36" y2="32" stroke="#451a03" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="24" cy="34" r="2.6" fill="#0f172a"/>
+              <circle cx="40" cy="34" r="2.6" fill="#0f172a"/>
+              <!-- Musetto -->
+              <polygon points="29,38 35,38 32,41" fill="#f43f5e"/>
+              <path d="M27 43 Q32 40 37 43" fill="none" stroke="#451a03" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- Giacca blu + camicia bianca + cravatta rossa -->
+              <rect x="10" y="47" width="44" height="17" rx="4" fill="#1e3a8a" stroke="#ef4444" stroke-width="1.5"/>
+              <polygon points="25,47 39,47 32,57" fill="#f8fafc"/>
+              <polygon points="30,48 34,48 35,64 29,64" fill="#ef4444"/>
+            </svg>
           </div>
         `
       };

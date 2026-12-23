@@ -27,7 +27,7 @@ const STORY_SCENES = {
       {
         speaker: 'gigio',
         sfx: '💤 ZZZ... HM?',
-        text: 'Calma, recluta... stavo facendo il mio pisolino tattico. Se Brina cede al lato hawaiano, è finita. Attiviamo la squadra CAT-SEALs.'
+        text: 'Calma recluta... sei sempre attaccato a me anche durante il pisolino tattico. Se Brina cede al lato hawaiano, è finita. Attiviamo la squadra CAT-SEALs.'
       },
       {
         speaker: 'morga',

@@ -25,7 +25,7 @@ document.getElementById('btn-home').addEventListener('click', () => {
   }
 });
 
-// Alla prima apertura: mostra il fumetto intro, poi la registrazione del Capitano (se assente)
+// Avvio: schermata stile Call of Duty "ACCESSO MISSIONE" -> Intro (prima apertura) -> CATpitano -> Home
 function bootAfterIntro() {
   if (!dbGetActiveCaptain()) {
     renderCaptainSetup(renderHome);
@@ -34,11 +34,15 @@ function bootAfterIntro() {
   }
 }
 
-if (!dbIsIntroSeen()) {
-  renderStory('intro', () => {
-    dbMarkIntroSeen();
+function bootMissionAccess() {
+  if (!dbIsIntroSeen()) {
+    renderStory('intro', () => {
+      dbMarkIntroSeen();
+      bootAfterIntro();
+    });
+  } else {
     bootAfterIntro();
-  });
-} else {
-  bootAfterIntro();
+  }
 }
+
+renderTitleScreen(bootMissionAccess);

@@ -20,7 +20,7 @@ function renderCaptainSetup(onDone) {
     <div class="flex-1 flex flex-col justify-between gap-3 pop-in">
       <div class="flex items-center justify-between px-1">
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 font-mono text-[10px] font-extrabold uppercase tracking-wider">
-          🪪 REGISTRAZIONE CAPITANO
+          🪪 REGISTRAZIONE CATPITANO
         </div>
         <span class="font-mono text-[10px] text-slate-500">CAT-SEALs DB</span>
       </div>
@@ -29,18 +29,18 @@ function renderCaptainSetup(onDone) {
         <div class="text-center">
           <div class="text-4xl mb-2">🪪🐾</div>
           <h2 class="font-mono font-black text-lg text-white uppercase tracking-wide">
-            Identifica il Capitano
+            Identifica il CATpitano
           </h2>
           <p class="text-xs text-slate-300 leading-relaxed mt-1.5">
             Inserisci il tuo nome per guidare la squadra <span class="font-mono text-emerald-300">CAT-SEALs</span>.
-            Il sistema genererà il tuo <strong>Codice Capitano</strong> personale per salvare record e partite!
+            Il sistema genererà il tuo <strong>Codice CATpitano</strong> personale per salvare record e partite!
           </p>
         </div>
 
         <form id="form-new-captain" class="space-y-3">
           <div>
             <label for="input-captain-name" class="block font-mono text-[10px] text-emerald-300 uppercase font-bold mb-1">
-              Nome del Capitano
+              Nome del CATpitano
             </label>
             <input
               id="input-captain-name"
@@ -52,14 +52,14 @@ function renderCaptainSetup(onDone) {
             />
           </div>
           <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20">
-            🪪 Genera Codice Capitano
+            🪪 Genera Codice CATpitano
           </button>
         </form>
 
         <!-- Accesso alternativo se si ha già un codice -->
         <div class="border-t border-slate-800 pt-3">
           <button id="btn-toggle-existing" type="button" class="w-full text-center font-mono text-[11px] text-slate-400 hover:text-emerald-300 transition">
-            🔑 Hai già un Codice Capitano o Backup? Tocca qui
+            🔑 Hai già un Codice CATpitano o Backup? Tocca qui
           </button>
           <div id="existing-code-box" class="hidden mt-2.5 space-y-2">
             <input
@@ -85,7 +85,7 @@ function renderCaptainSetup(onDone) {
     e.preventDefault();
     const name = nameInput.value.trim();
     if (!name) {
-      showToast('Inserisci il nome del Capitano!', 'red');
+      showToast('Inserisci il nome del CATpitano!', 'red');
       nameInput.focus();
       return;
     }
@@ -106,12 +106,12 @@ function renderCaptainSetup(onDone) {
       showToast(res.error, 'red');
       return;
     }
-    showToast(`Bentornato, Capitano ${res.captain.name}!`, 'emerald');
+    showToast(`Bentornato, CATpitano ${res.captain.name}!`, 'emerald');
     onDone();
   });
 }
 
-// Schermata conferma tesserino con il Codice Capitano appena generato
+// Schermata conferma tesserino con il Codice CATpitano appena generato
 function renderCaptainBadgeConfirm(captain, onDone) {
   screenEl.innerHTML = `
     <div class="flex-1 flex flex-col justify-between gap-3 pop-in">
@@ -125,7 +125,7 @@ function renderCaptainBadgeConfirm(captain, onDone) {
       <div class="flex-1 flex flex-col justify-center gap-4 terminal-screen border-2 border-emerald-400/70 rounded-3xl p-5 text-center">
         <div class="text-4xl">🎖️🪪</div>
         <div>
-          <div class="font-mono text-[10px] text-emerald-400 uppercase tracking-widest">Capitano Registrato</div>
+          <div class="font-mono text-[10px] text-emerald-400 uppercase tracking-widest">CATpitano Registrato</div>
           <h2 class="font-black text-2xl text-white mt-0.5">${captain.name}</h2>
         </div>
 
@@ -169,7 +169,7 @@ function renderCaptainManager(onBack) {
     <div class="flex-1 flex flex-col gap-3 pop-in">
       <div class="flex items-center justify-between px-1">
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 font-mono text-[10px] font-extrabold uppercase tracking-wider">
-          🪪 DOSSIER CAPITANI
+          🪪 DOSSIER CATPITANI
         </div>
         <button id="btn-captain-back" class="px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-mono text-[10px] font-bold uppercase">
           ← Home
@@ -181,7 +181,7 @@ function renderCaptainManager(onBack) {
         <div class="terminal-screen border-2 border-emerald-500/50 rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="font-mono text-[9px] text-emerald-400 uppercase tracking-widest">Capitano Attivo</div>
+              <div class="font-mono text-[9px] text-emerald-400 uppercase tracking-widest">CATpitano Attivo</div>
               <div class="font-black text-lg text-white truncate">${active.name}</div>
               <div class="font-mono text-xs text-amber-300 font-bold mt-0.5 select-all">${active.code}</div>
             </div>
@@ -202,10 +202,10 @@ function renderCaptainManager(onBack) {
         </div>
       ` : ''}
 
-      <!-- Classifica locale Capitani -->
+      <!-- Classifica locale CATpitani -->
       <div class="bg-cardDark border border-slate-800 rounded-2xl p-3.5">
         <div class="flex items-center justify-between mb-2">
-          <span class="font-mono text-xs font-bold text-slate-300 uppercase">🏆 Capitani su questo dispositivo</span>
+          <span class="font-mono text-xs font-bold text-slate-300 uppercase">🏆 CATpitani su questo dispositivo</span>
           <span class="font-mono text-[10px] text-slate-500">${captains.length} profili</span>
         </div>
         <div class="space-y-1.5 max-h-44 overflow-y-auto no-scrollbar">
@@ -229,10 +229,10 @@ function renderCaptainManager(onBack) {
         </div>
       </div>
 
-      <!-- Crea nuovo Capitano o Accedi con Codice -->
+      <!-- Crea nuovo CATpitano o Accedi con Codice -->
       <div class="grid grid-cols-1 gap-2.5">
         <form id="form-add-captain" class="bg-cardDark border border-slate-800 rounded-2xl p-3 flex gap-2">
-          <input id="input-add-name" type="text" maxlength="20" autocomplete="off" placeholder="Nuovo Capitano..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-white font-mono text-xs" />
+          <input id="input-add-name" type="text" maxlength="20" autocomplete="off" placeholder="Nuovo CATpitano..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-white font-mono text-xs" />
           <button type="submit" class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-extrabold uppercase">
             + Crea
           </button>
@@ -264,7 +264,7 @@ function renderCaptainManager(onBack) {
     btn.addEventListener('click', () => {
       const c = dbSelectCaptain(btn.dataset.selectCode);
       if (c) {
-        showToast(`Capitano attivo: ${c.name}`, 'emerald');
+        showToast(`CATpitano attivo: ${c.name}`, 'emerald');
         renderCaptainManager(onBack);
       }
     });
@@ -291,7 +291,7 @@ function renderCaptainManager(onBack) {
       showToast(res.error, 'red');
       return;
     }
-    showToast(res.mode === 'import' ? `Profilo ${res.captain.name} importato!` : `Capitano attivo: ${res.captain.name}`, 'emerald');
+    showToast(res.mode === 'import' ? `Profilo ${res.captain.name} importato!` : `CATpitano attivo: ${res.captain.name}`, 'emerald');
     renderCaptainManager(onBack);
   });
 }
