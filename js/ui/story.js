@@ -111,9 +111,14 @@ function renderStory(sceneId, onComplete) {
         </div>
 
         ${hasSplash ? `
-          <!-- Splash Art a fumetti del capitolo -->
-          <div class="w-full rounded-2xl overflow-hidden border-2 border-slate-950 bg-slate-950 comic-panel">
-            <img src="${scene.splash}" alt="${scene.title}" class="w-full h-auto block object-cover" />
+          <!-- Splash Art a fumetti del capitolo (con segnaposto elegante se l'immagine non è ancora presente) -->
+          <div id="story-splash-box" class="w-full rounded-2xl overflow-hidden border-2 border-slate-950 bg-slate-950 comic-panel">
+            <img id="story-splash-img" src="${scene.splash}" alt="${scene.title}" class="w-full h-auto block object-cover" onerror="this.classList.add('hidden'); var p=document.getElementById('story-splash-placeholder'); if(p) p.classList.remove('hidden');" />
+            <div id="story-splash-placeholder" class="hidden w-full aspect-[3/2] bg-gradient-to-br from-slate-900 via-emerald-950/40 to-amber-950/40 flex flex-col items-center justify-center p-5 text-center border border-dashed border-amber-400/50 rounded-2xl">
+              <div class="text-4xl mb-2">🏆🐾🍕</div>
+              <div class="font-mono font-black text-xs text-amber-300 uppercase tracking-widest">VIGNETTA FINALE IN ARRIVO</div>
+              <div class="font-mono text-[10px] text-slate-400 mt-1">Spazio pronto per <span class="text-emerald-300">${scene.splash}</span></div>
+            </div>
           </div>
         ` : ''}
 
@@ -133,6 +138,14 @@ function renderStory(sceneId, onComplete) {
   const panelContentEl = document.getElementById('story-panel-content');
   const nextBtn = document.getElementById('btn-story-next');
   const skipBtn = document.getElementById('btn-story-skip');
+  const splashImgEl = document.getElementById('story-splash-img');
+  const splashPhEl = document.getElementById('story-splash-placeholder');
+  if (splashImgEl && splashPhEl) {
+    splashImgEl.addEventListener('error', () => {
+      splashImgEl.classList.add('hidden');
+      splashPhEl.classList.remove('hidden');
+    });
+  }
   let activeBorderClass = firstMeta.borderClass;
 
   function finishTyping(fullText) {

@@ -68,11 +68,18 @@ function renderSummary() {
   }
 }
 
-// Lo Stage 5 (renderSecretBoss) è implementato in js/minigames/bossSnake.js
+// Lo Stage 5 (renderSecretBoss) è implementato in js/minigames/bossCannon.js
 
-function renderBossEnding(victory) {
+function renderBossEnding(victory, skipEndingStory = false) {
   clearLoops();
   state.inMission = false;
+
+  // Alla vittoria mostra prima il Fumetto Finale Glorioso (con 1-Win.png e auguri a Brina!)
+  if (victory && !skipEndingStory && typeof STORY_SCENES !== 'undefined' && STORY_SCENES.ending) {
+    renderStory('ending', () => renderBossEnding(true, true));
+    return;
+  }
+
   if (!state.devMode) {
     const save = loadSave();
     if (victory) {

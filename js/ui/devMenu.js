@@ -151,13 +151,26 @@ function renderDevMenu() {
 
           <button id="btn-dev-boss" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-red-950/50 hover:bg-red-950/80 active:scale-[0.99] transition border border-red-500/50">
             <div class="min-w-0">
-              <div class="font-mono font-bold text-xs text-red-200 truncate">🔥 Stage 5 (Boss): ${act.secretBoss.name}</div>
-              <div class="font-mono text-[10px] text-red-300/80">Tutti i 4 agenti in sequenza • Decreto Pay-per-Bite</div>
+              <div class="font-mono font-bold text-xs text-red-200 truncate">🔥 Stage 5 (Boss Completo): ${act.secretBoss.name}</div>
+              <div class="font-mono text-[10px] text-red-300/80">4 Fasi: 🚀 Cannone • 💣 Puzzle • 🐍 Snake • ♟️ Auto-Chess</div>
             </div>
             <span class="shrink-0 px-2.5 py-1 rounded-lg bg-red-500/25 border border-red-400/60 text-red-200 font-mono text-[10px] font-extrabold uppercase">
               ▶ Test
             </span>
           </button>
+
+          <!-- Test diretto singole Fasi Boss (Agente random) -->
+          <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+            <button id="btn-dev-bomb" class="py-2 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold uppercase">
+              💣 Fase 2
+            </button>
+            <button id="btn-dev-snake" class="py-2 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-400/40 text-emerald-300 font-mono text-[10px] font-bold uppercase">
+              🐍 Fase 3
+            </button>
+            <button id="btn-dev-chess" class="py-2 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-purple-400/40 text-purple-300 font-mono text-[10px] font-bold uppercase">
+              ♟️ Fase 4
+            </button>
+          </div>
         </div>
       </div>
 
@@ -188,6 +201,24 @@ function renderDevMenu() {
   });
 
   document.getElementById('btn-dev-boss').addEventListener('click', launchDevBoss);
+  document.getElementById('btn-dev-bomb').addEventListener('click', () => {
+    state.devMode = true; state.inMission = true; state.rng = mulberry32(xmur3(generateSeedCode())());
+    const a = pickRandomAgent();
+    showToast(`🎲 Test Fase 2 con ${a.name}`, 'gold');
+    runBossBombPuzzlePhase(a, 75, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
+  });
+  document.getElementById('btn-dev-snake').addEventListener('click', () => {
+    state.devMode = true; state.inMission = true; state.rng = mulberry32(xmur3(generateSeedCode())());
+    const a = pickRandomAgent();
+    showToast(`🎲 Test Fase 3 con ${a.name}`, 'gold');
+    runBossSnakePhase(a, 50, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
+  });
+  document.getElementById('btn-dev-chess').addEventListener('click', () => {
+    state.devMode = true; state.inMission = true; state.rng = mulberry32(xmur3(generateSeedCode())());
+    const a = pickRandomAgent();
+    showToast(`🎲 Test Fase 4 con ${a.name}`, 'gold');
+    runBossAutoChessPhase(a, 25, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
+  });
   document.getElementById('btn-dev-briefing').addEventListener('click', () => renderBriefing(renderDevMenu));
 
   document.querySelectorAll('[data-dev-story]').forEach(btn => {

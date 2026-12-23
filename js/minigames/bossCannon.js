@@ -1,0 +1,750 @@
+/*************************************************************************
+ * STAGE 5 SEGRETO — STUDIO OVALE: CANNONE TATTICO (PUNTA E SPARA A TURNI)
+ * Scegli l'ordine dei 4 CAT-SEALs: ogni agente ha un potere balistico unico!
+ *************************************************************************/
+const CANNON_POWERS = {
+  gigio: {
+    badge: '💤 Slow-Mo & Mira',
+    desc: 'Rallenta scudi e Trumper del 45% + mirino laser lungo (10 colpi, +50% pt).',
+    ammo: 10,
+    targetHits: 5,
+    slowFactor: 0.55,
+    bounces: 0,
+    pierce: 0,
+    spread: [0],
+    shotSpeed: 540,
+    aimLength: 360
+  },
+  niko: {
+    badge: '⚡ Colpi Rimbalzanti',
+    desc: 'I colpi rimbalzano fino a 2 volte sui muri laterali per aggirare gli scudi!',
+    ammo: 9,
+    targetHits: 5,
+    slowFactor: 1.0,
+    bounces: 2,
+    pierce: 0,
+    spread: [0],
+    shotSpeed: 640,
+    aimLength: 280
+  },
+  morga: {
+    badge: '🔥 Soffio Perforante',
+    desc: 'Ogni colpo attraversa 1 scudo senza fermarsi! (+30% pt).',
+    ammo: 9,
+    targetHits: 5,
+    slowFactor: 0.92,
+    bounces: 0,
+    pierce: 1,
+    spread: [0],
+    shotSpeed: 590,
+    aimLength: 240
+  },
+  sami: {
+    badge: '💥 Raffica Tripla',
+    desc: 'Spara 3 colpi a ventaglio alla volta per bucare ogni varco tra gli scudi!',
+    ammo: 8,
+    targetHits: 5,
+    slowFactor: 1.0,
+    bounces: 0,
+    pierce: 0,
+    spread: [-0.21, 0, 0.21],
+    shotSpeed: 620,
+    aimLength: 210
+  }
+};
+
+function getTrumperMiniSvg(sizeClass = 'w-12 h-12') {
+  return `
+    <div class="${sizeClass} rounded-xl border-2 border-red-500/80 bg-slate-950 overflow-hidden shrink-0">
+      <svg viewBox="0 0 64 64" class="w-full h-full block" aria-label="Cat-President Trumper">
+        <rect width="64" height="64" fill="#1e1b4b"/>
+        <rect x="0" y="0" width="64" height="6" fill="#dc2626" opacity="0.7"/>
+        <rect x="0" y="10" width="64" height="4" fill="#dc2626" opacity="0.45"/>
+        <polygon points="14,28 19,11 29,22" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/>
+        <polygon points="50,28 45,11 35,22" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/>
+        <rect x="14" y="20" width="36" height="27" rx="8" fill="#fb923c" stroke="#78350f" stroke-width="1.5"/>
+        <path d="M12 22 C16 8, 42 7, 53 19 C44 18, 30 22, 12 22 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+        <line x1="20" y1="29" x2="28" y2="32" stroke="#451a03" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="44" y1="29" x2="36" y2="32" stroke="#451a03" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="24" cy="34" r="2.6" fill="#0f172a"/>
+        <circle cx="40" cy="34" r="2.6" fill="#0f172a"/>
+        <polygon points="29,38 35,38 32,41" fill="#f43f5e"/>
+        <path d="M27 43 Q32 40 37 43" fill="none" stroke="#451a03" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="10" y="47" width="44" height="17" rx="4" fill="#1e3a8a" stroke="#ef4444" stroke-width="1.5"/>
+        <polygon points="25,47 39,47 32,57" fill="#f8fafc"/>
+        <polygon points="30,48 34,48 35,64 29,64" fill="#ef4444"/>
+      </svg>
+    </div>
+  `;
+}
+
+function renderSecretBoss() {
+  clearLoops();
+  state.inMission = true;
+  if (!state.devMode) {
+    state.preBossScore = state.score;
+  }
+
+  const act = getCurrentAct();
+  const boss = act.secretBoss;
+  let phase = 0; // 0..3 (4 fasi totali)
+  let decreeHp = 100;
+  const usedAgents = {}; // { gigio: 'ok' | 'hit' }
+
+  const BOSS_PHASES = [
+    {
+      id: 'cannon',
+      title: '🚀 FASE 1: Cannone Tattico',
+      subtitle: 'Punta e spara tra gli scudi mobili!',
+      powers: CANNON_POWERS
+    },
+    {
+      id: 'bomb',
+      title: '💣 FASE 2: Bomba all’Ananas',
+      subtitle: 'Ricomponi il puzzle 3×3 e premi DISINNESCA!',
+      powers: BOMB_POWERS
+    },
+    {
+      id: 'snake',
+      title: '🐍 FASE 3: Cat-Snake Tattico',
+      subtitle: 'Divora le clausole nello Studio Ovale!',
+      powers: SNAKE_POWERS
+    },
+    {
+      id: 'autochess',
+      title: '♟️ FASE 4: Assalto Auto-Chess',
+      subtitle: 'Schiera i gatti e strappa il Timbro di Zampa!',
+      powers: AUTOCHESS_POWERS
+    }
+  ];
+
+  function handlePhaseComplete(agent, result) {
+    decreeHp = Math.max(0, decreeHp - result.dmg);
+    usedAgents[agent.id] = result.cleared ? 'ok' : 'hit';
+    if (!state.devMode) {
+      state.score += result.pts;
+      updateHUD();
+    }
+    showToast(result.toast, result.cleared ? 'emerald' : 'red');
+    phase++;
+    state.activeSubTimer = setTimeout(renderTurnPicker, 900);
+  }
+
+  function renderTurnPicker() {
+    clearLoops();
+    if (phase >= ROSTER.length || decreeHp <= 0) {
+      renderBossEnding(decreeHp <= 15);
+      return;
+    }
+
+    const currentPhase = BOSS_PHASES[phase];
+
+    screenEl.innerHTML = `
+      <div class="flex-1 flex flex-col gap-3 pop-in">
+        <!-- Header Boss + HP Decreto -->
+        <div class="bg-red-950/60 border-2 border-red-500/70 rounded-2xl p-3.5 shadow-lg">
+          <div class="flex items-center justify-between text-[10px] font-mono uppercase mb-1.5">
+            <span class="text-red-400 font-extrabold tracking-widest">🚨 ${boss.title}</span>
+            <span class="text-amber-300 font-bold">FASE ${phase + 1}/4</span>
+          </div>
+          <div class="flex items-center gap-3">
+            ${getTrumperMiniSvg('w-12 h-12')}
+            <div class="min-w-0 flex-1">
+              <div class="font-black text-base text-white truncate">${boss.name}</div>
+              <div class="text-[10px] text-red-200 font-mono">Decreto "Pay-per-Bite" • HP: <strong class="text-amber-300">${decreeHp}/100</strong></div>
+              <div class="w-full h-3 bg-slate-950 rounded-full border border-red-500/50 overflow-hidden mt-1.5">
+                <div class="h-full bg-gradient-to-r from-red-600 to-amber-400 transition-all duration-300" style="width:${decreeHp}%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview Micro-Gioco della Fase corrente -->
+        <div class="bg-slate-900/90 border border-amber-400/50 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-mono font-extrabold text-xs text-amber-300 truncate">${currentPhase.title}</div>
+            <div class="font-mono text-[10px] text-slate-300 truncate">${currentPhase.subtitle}</div>
+          </div>
+          <span class="text-[10px] font-mono text-emerald-300 font-bold shrink-0">Scegli chi mandare!</span>
+        </div>
+
+        <!-- Griglia scelta Agente per questo turno (mostra il potere specifico per questo micro-gioco) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          ${ROSTER.map(a => {
+            const p = currentPhase.powers[a.id];
+            const status = usedAgents[a.id];
+            const disabled = Boolean(status);
+            return `
+              <button data-boss-agent="${a.id}" ${disabled ? 'disabled' : ''} class="text-left bg-cardDark border-2 ${disabled ? 'border-slate-800 opacity-45 cursor-not-allowed' : `${a.borderClass} hover:bg-slate-800/90 active:scale-[0.98]`} rounded-2xl p-2.5 flex flex-col justify-between gap-2 transition shadow-md">
+                <div class="flex items-center gap-2">
+                  ${renderAgentAvatar(a, 'w-11 h-11')}
+                  <div class="min-w-0 flex-1">
+                    <div class="font-black text-xs text-white truncate">${a.name}</div>
+                    <div class="inline-block text-[8px] font-mono px-1.5 py-0.5 rounded border ${a.badgeClass} mt-0.5 uppercase font-bold">${a.tag}</div>
+                  </div>
+                </div>
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 space-y-0.5">
+                  <div class="font-mono text-[10px] font-extrabold text-amber-300">${p.badge}</div>
+                  <p class="text-[10px] text-slate-300 leading-snug">${p.desc}</p>
+                </div>
+                <div class="text-center font-mono text-[10px] font-extrabold uppercase py-1 rounded-lg ${disabled ? 'bg-slate-900 text-slate-500' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'}">
+                  ${status === 'ok' ? '✓ TURNO COMPLETATO' : status === 'hit' ? '💥 GIÀ SCHIERATO' : '▶ MANDA IN CAMPO'}
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    document.querySelectorAll('[data-boss-agent]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const agent = getAgent(btn.dataset.bossAgent);
+        if (!agent || usedAgents[agent.id]) return;
+        const done = (res) => handlePhaseComplete(agent, res);
+        if (currentPhase.id === 'cannon') return runCannonTurn(agent);
+        if (currentPhase.id === 'bomb') return runBossBombPuzzlePhase(agent, decreeHp, done);
+        if (currentPhase.id === 'snake') return runBossSnakePhase(agent, decreeHp, done);
+        if (currentPhase.id === 'autochess') return runBossAutoChessPhase(agent, decreeHp, done);
+      });
+    });
+  }
+
+  function runCannonTurn(agent) {
+    clearLoops();
+    const power = CANNON_POWERS[agent.id];
+    const W = 360;
+    const H = 430;
+    const TURRET_X = W / 2;
+    const TURRET_Y = H - 34;
+
+    let ammo = power.ammo;
+    let hits = 0;
+    const TARGET_HITS = power.targetHits;
+    let finished = false;
+    let lastTime = null;
+    let fireCooldown = 0;
+    let bossFlash = 0;
+    let turretRecoil = 0;
+    let aimAngle = -Math.PI / 2; // dritto verso l'alto
+    let isAiming = false;
+    let hasFiredOnce = false;
+
+    // Bersaglio Trumper + Decreto in alto
+    const target = {
+      x: W / 2,
+      y: 58,
+      w: 76,
+      h: 46,
+      vx: (78 + phase * 26) * power.slowFactor * (state.rng() > 0.5 ? 1 : -1)
+    };
+
+    // Scudi mobili in base alla fase
+    const shields = [];
+    if (phase === 0) {
+      shields.push({ x: W / 2, y: 205, w: 96, h: 14, vx: 105 * power.slowFactor, kind: 'shield' });
+    } else if (phase === 1) {
+      shields.push({ x: 95, y: 165, w: 92, h: 14, vx: 125 * power.slowFactor, kind: 'shield' });
+      shields.push({ x: 265, y: 255, w: 92, h: 14, vx: -135 * power.slowFactor, kind: 'shield' });
+    } else if (phase === 2) {
+      shields.push({ x: 110, y: 150, w: 96, h: 14, vx: 155 * power.slowFactor, kind: 'shield' });
+      shields.push({ x: 250, y: 270, w: 96, h: 14, vx: -150 * power.slowFactor, kind: 'shield' });
+      shields.push({ x: W / 2, y: 210, w: 54, h: 26, vx: 120 * power.slowFactor, kind: 'drone' });
+    } else {
+      shields.push({ x: 80, y: 135, w: 88, h: 13, vx: 175 * power.slowFactor, kind: 'shield' });
+      shields.push({ x: 270, y: 210, w: 94, h: 14, vx: -185 * power.slowFactor, kind: 'shield' });
+      shields.push({ x: 150, y: 285, w: 82, h: 13, vx: 160 * power.slowFactor, kind: 'shield' });
+    }
+
+    const shots = [];
+    const particles = [];
+    const popups = [];
+
+    screenEl.innerHTML = `
+      <div class="flex-1 flex flex-col gap-2.5 pop-in">
+        <!-- Header compatto Turno Cannone -->
+        <div class="flex items-center justify-between bg-red-950/60 border-2 ${agent.borderClass} rounded-2xl px-3 py-2">
+          <div class="flex items-center gap-2 min-w-0">
+            ${renderAgentAvatar(agent, 'w-9 h-9')}
+            <div class="min-w-0">
+              <div class="text-xs font-black text-white truncate">${agent.name} • Fase ${phase + 1}/4</div>
+              <div class="text-[10px] font-mono text-amber-300 truncate">${power.badge}</div>
+            </div>
+          </div>
+          <div class="text-right font-mono shrink-0">
+            <div class="text-xs font-extrabold text-emerald-300">🎯 <span id="bc-hits">0/${TARGET_HITS}</span></div>
+            <div class="text-[10px] text-amber-300 font-bold">🚀 <span id="bc-ammo">${ammo}</span> colpi</div>
+          </div>
+        </div>
+
+        <!-- Arena Punta e Spara -->
+        <div id="bc-wrap" class="bg-cardDark border-2 border-red-500/40 rounded-3xl p-2.5 flex flex-col items-center gap-2 shadow-2xl">
+          <div class="w-full max-w-[360px] aspect-[360/430] rounded-2xl overflow-hidden border-2 border-amber-400/50 bg-slate-950 relative touch-none select-none">
+            <canvas id="bc-canvas" width="${W}" height="${H}" class="w-full h-full block cursor-crosshair"></canvas>
+            <div id="bc-hint" class="absolute bottom-14 inset-x-3 text-center pointer-events-none transition-opacity duration-300">
+              <span class="inline-block px-3 py-1 rounded-full bg-slate-950/85 border border-emerald-400/60 font-mono text-[10px] font-bold text-emerald-300 animate-pulse">
+                🎯 TOCCA O TRASCINA PER MIRARE • RILASCIA PER SPARARE!
+              </span>
+            </div>
+          </div>
+
+          <div class="w-full flex items-center justify-between px-2 font-mono text-[10px] text-slate-400">
+            <span>HP Decreto: <strong class="text-amber-300">${decreeHp}/100</strong></span>
+            <span>Colpisci Trumper <strong>${TARGET_HITS} volte</strong>!</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const canvas = document.getElementById('bc-canvas');
+    const ctx = canvas.getContext('2d');
+    const hitsEl = document.getElementById('bc-hits');
+    const ammoEl = document.getElementById('bc-ammo');
+    const hintEl = document.getElementById('bc-hint');
+    const wrapEl = document.getElementById('bc-wrap');
+
+    function updateAimFromEvent(e) {
+      const rect = canvas.getBoundingClientRect();
+      const cx = ((e.clientX - rect.left) / rect.width) * W;
+      const cy = ((e.clientY - rect.top) / rect.height) * H;
+      const dx = cx - TURRET_X;
+      const dy = Math.min(-24, cy - TURRET_Y); // sempre verso l'alto
+      let ang = Math.atan2(dy, dx);
+      // Limita l'angolo tra -162° e -18°
+      const minAng = -Math.PI + 0.32;
+      const maxAng = -0.32;
+      aimAngle = Math.max(minAng, Math.min(maxAng, ang));
+    }
+
+    function spawnBurst(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 50 + Math.random() * 170;
+        particles.push({
+          x, y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          life: 0.35 + Math.random() * 0.25,
+          maxLife: 0.6,
+          r: 2 + Math.random() * 3,
+          color
+        });
+      }
+    }
+
+    function spawnText(x, y, text, color) {
+      popups.push({ x, y, text, color, life: 0.75 });
+    }
+
+    function fireWeapon() {
+      if (finished || state.paused || ammo <= 0 || fireCooldown > 0) return;
+      ammo--;
+      fireCooldown = 0.22;
+      turretRecoil = 7;
+      if (!hasFiredOnce) {
+        hasFiredOnce = true;
+        if (hintEl) hintEl.style.opacity = '0';
+      }
+      if (ammoEl) ammoEl.textContent = ammo;
+
+      for (const offset of power.spread) {
+        const ang = aimAngle + offset;
+        shots.push({
+          x: TURRET_X + Math.cos(ang) * 26,
+          y: TURRET_Y + Math.sin(ang) * 26,
+          vx: Math.cos(ang) * power.shotSpeed,
+          vy: Math.sin(ang) * power.shotSpeed,
+          bouncesLeft: power.bounces,
+          pierceLeft: power.pierce,
+          piercedIds: new Set(),
+          trail: [],
+          alive: true
+        });
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (finished || state.paused) return;
+      isAiming = true;
+      updateAimFromEvent(e);
+      if (canvas.setPointerCapture) {
+        try { canvas.setPointerCapture(e.pointerId); } catch {}
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isAiming || finished || state.paused) return;
+      updateAimFromEvent(e);
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (!isAiming) return;
+      isAiming = false;
+      updateAimFromEvent(e);
+      fireWeapon();
+    });
+
+    canvas.addEventListener('pointercancel', () => {
+      isAiming = false;
+    });
+
+    function finishTurn(cleared) {
+      if (finished) return;
+      finished = true;
+      clearLoops();
+
+      const dmg = cleared ? 25 : Math.min(20, hits * 5);
+      decreeHp = Math.max(0, decreeHp - dmg);
+      usedAgents[agent.id] = cleared ? 'ok' : 'hit';
+
+      const turnPts = Math.round((hits * 24 + (cleared ? 50 + ammo * 8 : 0)) * agent.scoreMultiplier);
+      if (!state.devMode) {
+        state.score += turnPts;
+        updateHUD();
+      }
+
+      if (cleared) {
+        showToast(`🎯 ${agent.name} sfonda il Decreto! -${dmg} HP (+${turnPts} pt)`, 'emerald');
+      } else {
+        wrapEl.classList.add('shake');
+        showToast(`💥 Colpi esauriti per ${agent.name}! Danno parziale: -${dmg} HP`, 'red');
+      }
+
+      phase++;
+      state.activeSubTimer = setTimeout(renderTurnPicker, 900);
+    }
+
+    function drawAimLine() {
+      ctx.save();
+      ctx.strokeStyle = isAiming ? agent.accentHex : `${agent.accentHex}88`;
+      ctx.lineWidth = isAiming ? 2.5 : 1.5;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+
+      let x = TURRET_X + Math.cos(aimAngle) * 24;
+      let y = TURRET_Y + Math.sin(aimAngle) * 24;
+      let vx = Math.cos(aimAngle);
+      let vy = Math.sin(aimAngle);
+      let rem = power.aimLength;
+      let bounces = power.bounces;
+
+      ctx.moveTo(x, y);
+      while (rem > 0) {
+        const step = Math.min(rem, 8);
+        x += vx * step;
+        y += vy * step;
+        rem -= step;
+
+        if (x <= 6 || x >= W - 6) {
+          if (bounces > 0) {
+            bounces--;
+            x = Math.max(6, Math.min(W - 6, x));
+            vx = -vx;
+            ctx.lineTo(x, y);
+          } else {
+            ctx.lineTo(x, y);
+            break;
+          }
+        }
+        if (y <= 16) {
+          ctx.lineTo(x, y);
+          break;
+        }
+      }
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawScene() {
+      // Sfondo Studio Ovale notturno
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#1e102b');
+      bg.addColorStop(0.55, '#0b1220');
+      bg.addColorStop(1, '#070b14');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Griglia radar tattica
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.06)';
+      ctx.lineWidth = 1;
+      for (let gx = 36; gx < W; gx += 36) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+      }
+      for (let gy = 40; gy < H; gy += 40) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+      }
+
+      // Bordi riflettenti luminosi per Niko (Shadow)
+      if (power.bounces > 0) {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.fillRect(0, 0, 4, H);
+        ctx.fillRect(W - 4, 0, 4, H);
+      }
+
+      // Linea di mira laser
+      drawAimLine();
+
+      // Bersaglio: Trumper + Decreto
+      ctx.save();
+      const tx = target.x - target.w / 2;
+      const ty = target.y - target.h / 2;
+      ctx.shadowColor = bossFlash > 0 ? '#ffffff' : '#ef4444';
+      ctx.shadowBlur = bossFlash > 0 ? 22 : 12;
+      ctx.fillStyle = bossFlash > 0 ? '#fef08a' : '#7f1d1d';
+      ctx.strokeStyle = bossFlash > 0 ? '#ffffff' : '#f87171';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(tx, ty, target.w, target.h, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Volto stilizzato Trumper + pergamena decreto sul bersaglio
+      ctx.font = '20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bossFlash > 0 ? '💥' : '😾', target.x - 16, target.y - 2);
+      ctx.fillText('📜', target.x + 17, target.y - 2);
+      ctx.font = 'bold 9px monospace';
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText(`COLPI ${hits}/${TARGET_HITS}`, target.x, target.y + 16);
+
+      // Scudi mobili & Droni Ananas
+      for (const s of shields) {
+        const sx = s.x - s.w / 2;
+        const sy = s.y - s.h / 2;
+        if (s.kind === 'drone') {
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(sx, sy, s.w, s.h, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = '16px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🍍', s.x, s.y + 1);
+        } else {
+          const grad = ctx.createLinearGradient(sx, sy, sx + s.w, sy);
+          grad.addColorStop(0, '#991b1b');
+          grad.addColorStop(0.5, '#ef4444');
+          grad.addColorStop(1, '#991b1b');
+          ctx.fillStyle = grad;
+          ctx.strokeStyle = '#fca5a5';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(sx, sy, s.w, s.h, 7);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      // Proiettili con scia luminosa
+      for (const sh of shots) {
+        if (!sh.alive) continue;
+        for (let i = 0; i < sh.trail.length; i++) {
+          const pt = sh.trail[i];
+          const alpha = (i + 1) / (sh.trail.length + 1);
+          ctx.fillStyle = `${agent.accentHex}${Math.round(alpha * 140).toString(16).padStart(2, '0')}`;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 3 + alpha * 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.save();
+        ctx.shadowColor = agent.accentHex;
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(sh.x, sh.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = agent.accentHex;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Particelle esplosione
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Popup flottanti
+      for (const pop of popups) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, pop.life * 2);
+        ctx.font = 'bold 13px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.restore();
+      }
+
+      // Torretta Cannone Tattico in basso
+      ctx.save();
+      ctx.translate(TURRET_X, TURRET_Y);
+      // Base
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = agent.accentHex;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Canna orientata verso il dito
+      ctx.rotate(aimAngle + Math.PI / 2);
+      const rec = turretRecoil;
+      ctx.fillStyle = agent.accentHex;
+      ctx.beginPath();
+      ctx.roundRect(-6, -30 + rec, 12, 26, 4);
+      ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(-3, -28 + rec, 6, 10);
+      ctx.restore();
+    }
+
+    function loop(now) {
+      if (finished) return;
+      if (lastTime === null) lastTime = now;
+      const dt = Math.min(0.04, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!state.paused) {
+        if (fireCooldown > 0) fireCooldown = Math.max(0, fireCooldown - dt);
+        if (bossFlash > 0) bossFlash = Math.max(0, bossFlash - dt);
+        if (turretRecoil > 0) turretRecoil = Math.max(0, turretRecoil - dt * 32);
+
+        // Movimento Trumper
+        target.x += target.vx * dt;
+        const marginT = target.w / 2 + 12;
+        if (target.x <= marginT) { target.x = marginT; target.vx = Math.abs(target.vx); }
+        if (target.x >= W - marginT) { target.x = W - marginT; target.vx = -Math.abs(target.vx); }
+
+        // Movimento scudi
+        for (const s of shields) {
+          s.x += s.vx * dt;
+          const m = s.w / 2 + 8;
+          if (s.x <= m) { s.x = m; s.vx = Math.abs(s.vx); }
+          if (s.x >= W - m) { s.x = W - m; s.vx = -Math.abs(s.vx); }
+        }
+
+        // Movimento proiettili + collisioni
+        for (let i = shots.length - 1; i >= 0; i--) {
+          const sh = shots[i];
+          if (!sh.alive) { shots.splice(i, 1); continue; }
+
+          sh.trail.push({ x: sh.x, y: sh.y });
+          if (sh.trail.length > 7) sh.trail.shift();
+
+          sh.x += sh.vx * dt;
+          sh.y += sh.vy * dt;
+
+          // Rimbalzo sui muri laterali (Niko) o uscita
+          if (sh.x <= 6 || sh.x >= W - 6) {
+            if (sh.bouncesLeft > 0) {
+              sh.bouncesLeft--;
+              sh.x = Math.max(6, Math.min(W - 6, sh.x));
+              sh.vx = -sh.vx;
+              spawnBurst(sh.x, sh.y, '#38bdf8', 7);
+              spawnText(sh.x < 40 ? 48 : W - 48, sh.y, '⚡ RIMBALZO!', '#38bdf8');
+            } else {
+              sh.alive = false;
+              continue;
+            }
+          }
+
+          if (sh.y < -12 || sh.y > H + 12) {
+            sh.alive = false;
+            continue;
+          }
+
+          // Collisione con Trumper / Decreto
+          if (
+            sh.x + 6 >= target.x - target.w / 2 &&
+            sh.x - 6 <= target.x + target.w / 2 &&
+            sh.y + 6 >= target.y - target.h / 2 &&
+            sh.y - 6 <= target.y + target.h / 2
+          ) {
+            sh.alive = false;
+            hits++;
+            bossFlash = 0.22;
+            if (hitsEl) hitsEl.textContent = `${hits}/${TARGET_HITS}`;
+            spawnBurst(sh.x, sh.y, '#fbbf24', 18);
+            spawnText(target.x, target.y - 24, '💥 COLPITO! -5 HP', '#fde047');
+            wrapEl.classList.remove('shake');
+            void wrapEl.offsetWidth;
+            wrapEl.classList.add('shake');
+
+            if (hits >= TARGET_HITS) {
+              drawScene();
+              finishTurn(true);
+              return;
+            }
+            continue;
+          }
+
+          // Collisione con Scudi / Drone Ananas
+          for (let si = 0; si < shields.length; si++) {
+            const s = shields[si];
+            if (
+              sh.x + 5 >= s.x - s.w / 2 &&
+              sh.x - 5 <= s.x + s.w / 2 &&
+              sh.y + 5 >= s.y - s.h / 2 &&
+              sh.y - 5 <= s.y + s.h / 2
+            ) {
+              if (sh.pierceLeft > 0 && !sh.piercedIds.has(si)) {
+                sh.pierceLeft--;
+                sh.piercedIds.add(si);
+                spawnBurst(sh.x, sh.y, '#e879f9', 10);
+                spawnText(sh.x, sh.y - 10, '🔥 PERFORATO!', '#e879f9');
+              } else if (!sh.piercedIds.has(si)) {
+                sh.alive = false;
+                spawnBurst(sh.x, sh.y, '#f87171', 10);
+                spawnText(sh.x, sh.y - 10, s.kind === 'drone' ? '🍍 BLOCCATO!' : '🛡️ SCUDO!', '#fca5a5');
+                break;
+              }
+            }
+          }
+        }
+
+        // Aggiorna particelle e popup
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const pop = popups[i];
+          pop.y -= 36 * dt;
+          pop.life -= dt;
+          if (pop.life <= 0) popups.splice(i, 1);
+        }
+
+        // Fine turno se finiti i colpi e nessun proiettile è ancora in volo
+        if (ammo <= 0 && shots.length === 0 && !finished) {
+          drawScene();
+          finishTurn(false);
+          return;
+        }
+      }
+
+      drawScene();
+      state.activeRaf = requestAnimationFrame(loop);
+    }
+
+    drawScene();
+    state.activeRaf = requestAnimationFrame(loop);
+  }
+
+  renderTurnPicker();
+}

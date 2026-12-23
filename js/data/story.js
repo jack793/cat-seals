@@ -165,5 +165,39 @@ const STORY_SCENES = {
         text: 'Questa volta scendiamo in campo TUTTI E QUATTRO insieme. Squadra CAT-SEALs, formazione d’attacco!'
       }
     ]
+  },
+
+  ending: {
+    chapter: 'EPILOGO • RIENTRO ALLA BASE CAT-SEALs',
+    title: 'Missione Compiuta: Onore Salvo!',
+    splash: 'assets/story/1-Win.png',
+    ctaLabel: 'Vedi Trofeo Finale 🏆',
+    panels: [
+      {
+        speaker: 'narrator',
+        sfx: '🏆 MISSION CLEAR!',
+        text: 'Il Decreto Pay-per-Bite è ridotto in coriandoli, il Timbro di Zampa è stato sequestrato e la squadra CAT-SEALs rientra trionfante alla Base Segreta!'
+      },
+      {
+        speaker: 'gigio',
+        sfx: '🎖️ SALUTE!',
+        text: 'Ottimo lavoro, squadra... e soprattutto: tantissimi auguri, Brina! Spacca tutto negli USA tra lavoro e pallavolo. L’onore della pizza italiana è al sicuro.'
+      },
+      {
+        speaker: 'niko',
+        sfx: '⚡ SHADOW OUT!',
+        text: 'Ricorda: ovunque tu sia nel mondo, se vedi un’ombra gialla avvicinarsi a una Margherita, lancia il segnale CAT-SEALs. Io e Pastisso saremo già lì!'
+      },
+      {
+        speaker: 'sami',
+        sfx: '🔥 GRRR-YEAH!',
+        text: 'Esatto! Per qualsiasi futura emergenza — ananas, cattivi, o avversari sottorete — basta una chiamata... CAT-SEALs: ASSEMBLE!'
+      },
+      {
+        speaker: 'morga',
+        sfx: '😈 FSSSSSH!!',
+        text: 'FSSSSSH!! Non abituatevi a tutti questi abbracci! Io l’ho fatto solo per il buffet illimitato di croccantini... ...però buona fortuna in America, Brina. FSSSSSH!'
+      }
+    ]
   }
 };
