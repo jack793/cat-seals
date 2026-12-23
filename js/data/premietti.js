@@ -15,7 +15,7 @@ const PREMIETTI = [
     id: 'rank_agente',
     icon: '😈',
     title: 'Mano di Ferro',
-    condition: 'Raggiungi almeno 1.000 punti (Grado Agente).',
+    condition: 'Raggiungi almeno 1.250 punti (Grado Agente Scelto).',
     reward: 'Buono per 1 carezza alla Morgatta... se riesci a non farti soffiare!',
     who: 'Con Morgatta'
   },
@@ -23,7 +23,7 @@ const PREMIETTI = [
     id: 'win_gigio',
     icon: '💤',
     title: 'Filosofia di Pastisso',
-    condition: 'Vinci uno stage schierando Gigio.',
+    condition: 'Vinci lo Stage 1 schierando Gigio.',
     reward: 'Buono per 15 minuti di pisolino tattico senza che nessuno ti disturbi!',
     who: 'Con Gigio / Relax'
   },
@@ -31,7 +31,7 @@ const PREMIETTI = [
     id: 'volley_gold_5',
     icon: '⚡',
     title: 'Ombra Purr-fetta',
-    condition: 'Metti a segno almeno 5 colpi ★ ORO nello Stage 2.',
+    condition: 'Metti a segno almeno 8 colpi ★ ORO nello Stage 2.',
     reward: 'Buono per scegliere tu il film o il gioco della prossima serata con Jack!',
     who: 'Con Fratello Jack'
   },
@@ -47,7 +47,7 @@ const PREMIETTI = [
     id: 'qte_combo_10',
     icon: '🔥',
     title: 'Combo Micio-diale',
-    condition: 'Raggiungi almeno una Combo ×10 nello Stage 4.',
+    condition: 'Raggiungi almeno una Combo ×15 nello Stage 4.',
     reward: 'Buono per 1 sessione coccole VIP extra a Niko & Samira!',
     who: 'Con Niko & Samira'
   },
@@ -71,7 +71,7 @@ const PREMIETTI = [
     id: 'legend_2000',
     icon: '👑',
     title: 'Leggenda dell’Atto 1',
-    condition: 'Raggiungi almeno 1.500 punti in una singola missione!',
+    condition: 'Raggiungi almeno 1.800 punti in una singola missione!',
     reward: 'Buono VIP: gelato o dolce a scelta offerto dal Dev (Fratello Jack)!',
     who: 'Con Fratello Jack'
   },
@@ -96,7 +96,7 @@ const PREMIETTI = [
     id: 'dossier_spy',
     icon: '📂',
     title: 'Occhio di Falco',
-    condition: 'Consulta il File Segreto (Dossier) di un agente CAT-SEALs.',
+    condition: 'Consulta tutti e 4 i File Segreti dei CAT-SEALs.',
     reward: 'Buono per 1 meme o foto gattesca top secret inviata al volo da Fratello Jack!',
     who: 'Con Fratello Jack'
   },
@@ -104,7 +104,7 @@ const PREMIETTI = [
     id: 'win_niko',
     icon: '🕶️',
     title: 'Ombra Veloce',
-    condition: 'Vinci uno stage schierando Niko (SHADOW).',
+    condition: 'Vinci lo Stage 2 schierando Niko (SHADOW).',
     reward: 'Buono "Scatto Lampo": Fratello Jack ti porta acqua o snack dal frigo senza fiatare!',
     who: 'Con Fratello Jack'
   },
@@ -112,7 +112,7 @@ const PREMIETTI = [
     id: 'win_sami',
     icon: '🦷',
     title: 'Denti di Rasoio',
-    condition: 'Vinci uno stage schierando Samira (CHAOS).',
+    condition: 'Vinci lo Stage 3 schierando Samira (CHAOS).',
     reward: 'Buono per 5 minuti di gioco scatenato VIP con Samira (cordino o pallina)!',
     who: 'Con Samira'
   },
@@ -120,7 +120,7 @@ const PREMIETTI = [
     id: 'veteran_3',
     icon: '🎖️',
     title: 'Veterana CAT-SEALs',
-    condition: 'Completa almeno 3 missioni dell’Atto 1.',
+    condition: 'Completa almeno 5 missioni dell’Atto 1.',
     reward: 'Buono per una colazione o brioche offerta da Fratello Jack!',
     who: 'Con Fratello Jack'
   },
@@ -128,7 +128,7 @@ const PREMIETTI = [
     id: 'memory_fast',
     icon: '🧠',
     title: 'Memoria Felina',
-    condition: 'Completa il Memory 8×4 (Stage 1) con almeno 35s di anticipo!',
+    condition: 'Completa il Memory 8×4 (Stage 1) con almeno 50s di anticipo!',
     reward: 'Buono "DJ Ufficiale": scegli tu la playlist in macchina o a casa con Jack!',
     who: 'Con Fratello Jack'
   },
@@ -152,7 +152,7 @@ const PREMIETTI = [
     id: 'rank_scelto_clean',
     icon: '💎',
     title: 'Missione Purr-fetta',
-    condition: 'Vinci tutti e 4 gli stage di fila con almeno 1.300 punti totali!',
+    condition: 'Vinci tutti e 4 gli stage di fila con almeno 1.600 punti totali!',
     reward: 'Buono Aperitivo o Drink VIP offerto dal Dev (Fratello Jack)!',
     who: 'Con Fratello Jack'
   },

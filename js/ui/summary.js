@@ -30,13 +30,13 @@ function renderSummary(skipCalcScreen = false) {
 
     if (typeof unlockPremietto === 'function') {
       unlockPremietto('first_mission');
-      if (save.plays >= 3) unlockPremietto('veteran_3');
-      if (state.score >= 1000) unlockPremietto('rank_agente');
-      if (state.score >= 1500) unlockPremietto('legend_2000');
+      if (save.plays >= 5) unlockPremietto('veteran_3');
+      if (state.score >= 1250) unlockPremietto('rank_agente');
+      if (state.score >= 1800) unlockPremietto('legend_2000');
       const uniqueAgents = new Set((state.stageResults || []).map(r => r.agent));
       if (uniqueAgents.size >= 4) unlockPremietto('all_four_squad');
       const allWon = state.stageResults && state.stageResults.length >= 4 && state.stageResults.every(r => r.success);
-      if (allWon && state.score >= 1300) unlockPremietto('rank_scelto_clean');
+      if (allWon && state.score >= 1600) unlockPremietto('rank_scelto_clean');
     }
 
     // Se sotto la soglia 2.000 pt, mostra prima lo schermo "Calcolo Missione -> Rientro in Base per Addestramento"

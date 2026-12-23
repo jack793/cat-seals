@@ -33,6 +33,7 @@ const state = {
   devMode: false,
   seenBriefing: false,
   seenStageIntros: {},
+  dossierViewed: new Set(),
   activeTimer: null,
   activeSubTimer: null,
   activeRaf: null,
@@ -191,6 +192,7 @@ function startNewMission(actId = 'act1') {
   state.inMission = true;
   state.seenBriefing = false;
   state.seenStageIntros = {};
+  state.dossierViewed = new Set();
   state.seedStr = generateSeedCode();
   const seedFn = xmur3(state.seedStr);
   state.rng = mulberry32(seedFn());
