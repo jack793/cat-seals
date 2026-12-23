@@ -144,3 +144,42 @@ html, body {
 /* Nasconde scrollbar ma mantiene lo scroll */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Livelli agente: CSS esplicito per Safari iOS e PWA, senza classi Tailwind dinamiche */
+.agent-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0.5rem;
+  row-gap: 0.25rem;
+  margin-top: 0.375rem;
+}
+
+.agent-stat-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.agent-stat-label {
+  width: 1.5rem;
+  flex: 0 0 1.5rem;
+  color: #94a3b8;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  line-height: 1;
+}
+
+.agent-stat-track {
+  height: 0.375rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: #1e293b;
+}
+
+.agent-stat-fill {
+  height: 100%;
+  border-radius: 9999px;
+}

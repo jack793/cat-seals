@@ -47,18 +47,18 @@ function renderAgentAvatar(agent, sizeClass = 'w-14 h-14') {
 
 function renderStatBars(stats) {
   const rows = [
-    { k: 'force', label: 'FOR', val: stats.force, color: 'bg-rose-500' },
-    { k: 'speed', label: 'VEL', val: stats.speed, color: 'bg-sky-400' },
-    { k: 'charisma', label: 'SOF', val: stats.charisma, color: 'bg-purple-400' },
-    { k: 'wisdom', label: 'SAG', val: stats.wisdom, color: 'bg-emerald-400' },
+    { k: 'force', label: 'FOR', val: stats.force, color: '#f43f5e' },
+    { k: 'speed', label: 'VEL', val: stats.speed, color: '#38bdf8' },
+    { k: 'charisma', label: 'SOF', val: stats.charisma, color: '#c084fc' },
+    { k: 'wisdom', label: 'SAG', val: stats.wisdom, color: '#34d399' },
   ];
   return `
-    <div class="grid grid-cols-2 gap-x-2 gap-y-1 mt-1.5">
+    <div class="agent-stat-grid">
       ${rows.map(r => `
-        <div class="flex items-center gap-1">
-          <span class="text-[9px] font-mono text-slate-400 w-6">${r.label}</span>
-          <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-            <div class="h-full ${r.color} rounded-full" style="width:${r.val * 20}%"></div>
+        <div class="agent-stat-row">
+          <span class="agent-stat-label">${r.label}</span>
+          <div class="agent-stat-track">
+            <div class="agent-stat-fill" style="width:${r.val * 20}%; background:${r.color}"></div>
           </div>
         </div>
       `).join('')}
