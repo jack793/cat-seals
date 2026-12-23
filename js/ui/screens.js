@@ -243,15 +243,15 @@ function renderHome() {
 
         <!-- Record salvati -->
         <div class="grid grid-cols-3 gap-2 mb-4">
-          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2 text-center">
+          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2 text-center flex flex-col justify-center">
             <div class="text-[9px] font-mono text-slate-400 uppercase">Record</div>
             <div class="font-mono font-extrabold text-tacticalGold text-sm">${save.bestScore}</div>
           </div>
-          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2 text-center">
+          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2 text-center flex flex-col justify-center">
             <div class="text-[9px] font-mono text-slate-400 uppercase">Grado</div>
-            <div class="font-mono font-extrabold text-emerald-300 text-xs truncate">${save.bestRank}</div>
+            <div class="font-mono font-extrabold text-emerald-300 text-[11px] sm:text-xs leading-tight break-words">${save.bestRank}</div>
           </div>
-          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2 text-center">
+          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2 text-center flex flex-col justify-center">
             <div class="text-[9px] font-mono text-slate-400 uppercase">Partite</div>
             <div class="font-mono font-extrabold text-white text-sm">${save.plays}</div>
           </div>
@@ -268,6 +268,11 @@ function renderHome() {
             📟 Briefing
           </button>
         </div>
+        ${typeof isRunningStandalone === 'function' && !isRunningStandalone() ? `
+          <button id="btn-install-pwa" class="w-full mt-2 py-2 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold uppercase tracking-wider transition">
+            📲 Installa App sul Dispositivo
+          </button>
+        ` : ''}
       </div>
 
       <!-- Lista Squadra (Dossier cliccabili) -->
@@ -312,6 +317,10 @@ function renderHome() {
   document.getElementById('btn-start').addEventListener('click', () => startNewMission('act1'));
   document.getElementById('btn-replay-intro').addEventListener('click', () => renderStory('intro', renderHome));
   document.getElementById('btn-replay-briefing').addEventListener('click', () => renderBriefing(renderHome));
+  const installBtn = document.getElementById('btn-install-pwa');
+  if (installBtn && typeof triggerPwaInstall === 'function') {
+    installBtn.addEventListener('click', triggerPwaInstall);
+  }
   document.querySelectorAll('[data-dossier-agent]').forEach(btn => {
     btn.addEventListener('click', () => renderAgentDossier(btn.dataset.dossierAgent, renderHome));
   });

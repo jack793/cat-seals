@@ -1,40 +1,40 @@
 /*************************************************************************
  * BOSS PHASES — Micro-giochi Fasi 2, 3 e 4 dello Stage 5 (Trumper)
- * Fase 2: 💣 Puzzle Bomba all'Ananas + Disinnesca
- * Fase 3: 🐍 Cat-Snake Tattico (D-Pad potenziato + Swipe)
- * Fase 4: ♟️ Assalto Auto-Chess per strappare il Timbro di Zampa
+ * Fase 2: 💣 Puzzle Bomba all'Ananas 5x5 + Disinnesca
+ * Fase 3: 🐍 Cat-Snake Tattico (Portrait mobile / Landscape desktop)
+ * Fase 4: ⚔️ Battaglia RPG Finale a Turni (2 Davanti + 2 Dietro)
  *************************************************************************/
 
 const BOMB_POWERS = {
   gigio: {
-    badge: '⏱️ +10s & 2 Fisse',
-    desc: 'Più tempo per ragionare (45s) e 2 tessere già bloccate al posto giusto (+50% pt).',
-    timeSec: 45,
-    lockedCount: 2,
+    badge: '⏱️ 80s & 6 Fisse',
+    desc: 'Più tempo per ragionare (80s) e 6 tessere già bloccate al posto giusto (+50% pt).',
+    timeSec: 80,
+    lockedCount: 6,
     autoFix: 0,
     freezeSec: 0
   },
   niko: {
-    badge: '⚡ Auto-Sistema (×1)',
-    desc: 'Pulsante tattico che incastra al volo 2 tessere sbagliate al posto giusto!',
-    timeSec: 36,
-    lockedCount: 1,
-    autoFix: 1,
+    badge: '⚡ Auto-Sistema (×2)',
+    desc: 'Pulsante tattico (2 usi) che incastra al volo 3 tessere sbagliate al posto giusto!',
+    timeSec: 65,
+    lockedCount: 3,
+    autoFix: 2,
     freezeSec: 0
   },
   morga: {
-    badge: '❄️ Congela Timer 5s',
-    desc: 'Soffio glaciale che blocca il timer per 5s + 1 tessera già fissa (+30% pt).',
-    timeSec: 36,
-    lockedCount: 1,
+    badge: '❄️ Congela Timer 10s',
+    desc: 'Soffio glaciale che blocca il timer per 10s + 4 tessere già fisse (+30% pt).',
+    timeSec: 65,
+    lockedCount: 4,
     autoFix: 0,
-    freezeSec: 5
+    freezeSec: 10
   },
   sami: {
-    badge: '🔥 3 Tessere Fisse',
-    desc: 'Inizia con 3 tessere già al posto giusto: solo 6 da incastrare!',
-    timeSec: 34,
-    lockedCount: 3,
+    badge: '🔥 8 Tessere Fisse',
+    desc: 'Inizia con 8 tessere già incastrate al posto giusto: solo 17 da sistemare!',
+    timeSec: 60,
+    lockedCount: 8,
     autoFix: 0,
     freezeSec: 0
   }
@@ -75,100 +75,92 @@ const SNAKE_POWERS = {
   }
 };
 
-const AUTOCHESS_POWERS = {
+const RPG_POWERS = {
   gigio: {
-    badge: '🔋 +30⚡ & Tank +30%',
-    desc: 'Budget extra (130⚡) e tutti i gatti piazzati hanno +30% HP (+50% pt).',
-    budget: 130,
-    hpMult: 1.3,
-    rateMult: 1.0,
+    badge: '🛡️ +35 HP Squadra',
+    desc: 'Comandante difensivo: tutta la squadra inizia con +35 HP massimi (+50% pt).',
+    bonusHp: 35,
     dmgMult: 1.0,
-    openingHiss: false,
-    freeSami: false
+    firstTurnCrit: false,
+    weakenBoss: false
   },
   niko: {
-    badge: '⚡ Fuoco Rapido +35%',
-    desc: 'Tutta la squadra schierata attacca il 35% più velocemente!',
-    budget: 100,
-    hpMult: 1.0,
-    rateMult: 1.35,
-    dmgMult: 1.0,
-    openingHiss: false,
-    freeSami: false
+    badge: '⚡ 1° Turno Critico ×1.8',
+    desc: 'Imboscata Ombra: tutti i colpi del 1° turno infliggono danno Critico ×1.8!',
+    bonusHp: 0,
+    dmgMult: 1.05,
+    firstTurnCrit: true,
+    weakenBoss: false
   },
   morga: {
-    badge: '😈 Onda FSSSSSH!',
-    desc: 'All’avvio lancia un’onda globale che danneggia e rallenta tutti i nemici (+30% pt).',
-    budget: 100,
-    hpMult: 1.05,
-    rateMult: 1.0,
+    badge: '😈 Trumper Intimidito',
+    desc: 'Soffio d’apertura: Trumper subisce -25% attacco per tutta la battaglia (+30% pt).',
+    bonusHp: 10,
     dmgMult: 1.05,
-    openingHiss: true,
-    freeSami: false
+    firstTurnCrit: false,
+    weakenBoss: true
   },
   sami: {
-    badge: '🔥 +40% Danno + Sami',
-    desc: 'Tutti i gatti fanno +40% danno + 1 Samira extra schierata gratis al centro!',
-    budget: 100,
-    hpMult: 1.0,
-    rateMult: 1.0,
-    dmgMult: 1.4,
-    openingHiss: false,
-    freeSami: true
+    badge: '🔥 Furia +25% Danno',
+    desc: 'Carica Caos: tutte le mosse della squadra infliggono +25% di danno!',
+    bonusHp: 0,
+    dmgMult: 1.25,
+    firstTurnCrit: false,
+    weakenBoss: false
   }
 };
 
 /*************************************************************************
- * FASE 2 — 💣 PUZZLE BOMBA ALL'ANANAS (3x3 + BOTTONE DISINNESCA)
+ * FASE 2 — 💣 PUZZLE BOMBA ALL'ANANAS (5x5 • 25 TESSERE + DISINNESCA)
  *************************************************************************/
 function renderBombSliceSvg(pieceIndex) {
-  const col = pieceIndex % 3;
-  const row = Math.floor(pieceIndex / 3);
-  const vx = col * 100;
-  const vy = row * 100;
+  const col = pieceIndex % 5;
+  const row = Math.floor(pieceIndex / 5);
+  const vx = col * 60;
+  const vy = row * 60;
   return `
-    <svg viewBox="${vx} ${vy} 100 100" class="w-full h-full block pointer-events-none select-none">
-      <!-- Sfondo pannello ordigno -->
-      <rect width="300" height="300" fill="#0f172a"/>
-      <rect x="8" y="8" width="284" height="284" rx="18" fill="#1e293b" stroke="#334155" stroke-width="4"/>
-      <!-- Bulloni angoli -->
-      <circle cx="26" cy="26" r="7" fill="#64748b"/>
-      <circle cx="274" cy="26" r="7" fill="#64748b"/>
-      <circle cx="26" cy="274" r="7" fill="#64748b"/>
-      <circle cx="274" cy="274" r="7" fill="#64748b"/>
-      <!-- Cavi elettrici colorati -->
-      <path d="M 35 160 C 60 110, 95 110, 115 150" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
-      <path d="M 35 190 C 65 235, 95 230, 115 195" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>
-      <path d="M 265 160 C 240 110, 205 110, 185 150" fill="none" stroke="#22c55e" stroke-width="8" stroke-linecap="round"/>
-      <path d="M 265 190 C 235 235, 205 230, 185 195" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round"/>
+    <svg viewBox="${vx} ${vy} 60 60" class="w-full h-full block pointer-events-none select-none">
+      <!-- Sfondo pannello ordigno con bande di pericolo ai lati -->
+      <rect width="300" height="300" fill="#0b1220"/>
+      <rect x="6" y="6" width="288" height="288" rx="16" fill="#172033" stroke="#334155" stroke-width="4"/>
+      <!-- Indicatori colorati nei 4 angoli per riconoscere subito le tessere -->
+      <circle cx="24" cy="24" r="10" fill="#ef4444"/>
+      <circle cx="276" cy="24" r="10" fill="#38bdf8"/>
+      <circle cx="24" cy="276" r="10" fill="#22c55e"/>
+      <circle cx="276" cy="276" r="10" fill="#f59e0b"/>
+      <!-- Circuiti e cavi elettrici distinti -->
+      <path d="M 24 95 H 95 L 118 130" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
+      <path d="M 24 210 H 88 L 112 185" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>
+      <path d="M 276 95 H 205 L 182 130" fill="none" stroke="#22c55e" stroke-width="8" stroke-linecap="round"/>
+      <path d="M 276 210 H 212 L 188 185" fill="none" stroke="#a855f7" stroke-width="8" stroke-linecap="round"/>
       <!-- Ciuffo verde ananas + miccia -->
-      <polygon points="150,24 134,86 166,86" fill="#16a34a" stroke="#14532d" stroke-width="3"/>
-      <polygon points="122,42 132,92 152,82" fill="#22c55e" stroke="#14532d" stroke-width="3"/>
-      <polygon points="178,42 168,92 148,82" fill="#22c55e" stroke="#14532d" stroke-width="3"/>
-      <polygon points="104,64 126,98 142,88" fill="#15803d" stroke="#14532d" stroke-width="3"/>
-      <polygon points="196,64 174,98 158,88" fill="#15803d" stroke="#14532d" stroke-width="3"/>
+      <polygon points="150,18 132,84 168,84" fill="#16a34a" stroke="#14532d" stroke-width="3"/>
+      <polygon points="118,36 130,90 152,80" fill="#22c55e" stroke="#14532d" stroke-width="3"/>
+      <polygon points="182,36 170,90 148,80" fill="#22c55e" stroke="#14532d" stroke-width="3"/>
+      <polygon points="98,58 124,96 140,86" fill="#15803d" stroke="#14532d" stroke-width="3"/>
+      <polygon points="202,58 176,96 160,86" fill="#15803d" stroke="#14532d" stroke-width="3"/>
       <!-- Scintilla miccia in alto -->
-      <circle cx="150" cy="24" r="9" fill="#fde047"/>
-      <circle cx="150" cy="24" r="4" fill="#ef4444"/>
+      <circle cx="150" cy="20" r="10" fill="#fde047"/>
+      <circle cx="150" cy="20" r="5" fill="#ef4444"/>
       <!-- Corpo bomba ananas -->
-      <ellipse cx="150" cy="176" rx="68" ry="86" fill="#f59e0b" stroke="#92400e" stroke-width="5"/>
+      <ellipse cx="150" cy="172" rx="70" ry="86" fill="#f59e0b" stroke="#92400e" stroke-width="5"/>
       <!-- Reticolato ananas -->
-      <path d="M 98 125 L 202 225 M 88 155 L 185 250 M 115 100 L 212 195" stroke="#b45309" stroke-width="4"/>
-      <path d="M 202 125 L 98 225 M 212 155 L 115 250 M 185 100 L 88 195" stroke="#b45309" stroke-width="4"/>
+      <path d="M 96 122 L 204 222 M 86 152 L 184 248 M 114 98 L 214 192" stroke="#b45309" stroke-width="4"/>
+      <path d="M 204 122 L 96 222 M 214 152 L 116 248 M 186 98 L 86 192" stroke="#b45309" stroke-width="4"/>
       <!-- Fascia detonatore centrale -->
-      <rect x="82" y="152" width="136" height="46" rx="10" fill="#090d16" stroke="#ef4444" stroke-width="4"/>
-      <!-- Display digitale rosso -->
-      <rect x="98" y="160" width="104" height="30" rx="5" fill="#450a0a"/>
-      <text x="150" y="181" text-anchor="middle" font-family="monospace" font-size="20" font-weight="900" fill="#f87171">00:05</text>
+      <rect x="78" y="148" width="144" height="48" rx="10" fill="#090d16" stroke="#ef4444" stroke-width="4"/>
+      <rect x="94" y="156" width="112" height="32" rx="5" fill="#450a0a"/>
+      <text x="150" y="179" text-anchor="middle" font-family="monospace" font-size="22" font-weight="900" fill="#f87171">00:05</text>
       <!-- Etichetta pericolo in basso -->
-      <rect x="74" y="252" width="152" height="24" rx="6" fill="#dc2626"/>
-      <text x="150" y="268" text-anchor="middle" font-family="monospace" font-size="12" font-weight="900" fill="#ffffff">ANANAS-BOMB</text>
+      <rect x="64" y="252" width="172" height="28" rx="6" fill="#dc2626"/>
+      <text x="150" y="271" text-anchor="middle" font-family="monospace" font-size="14" font-weight="900" fill="#ffffff">ANANAS-BOMB</text>
     </svg>
   `;
 }
 
 function runBossBombPuzzlePhase(agent, decreeHp, onPhaseDone) {
   clearLoops();
+  const TOTAL = 25;
   const power = BOMB_POWERS[agent.id];
   let timeLeft = power.timeSec;
   let frozenLeft = 0;
@@ -178,36 +170,31 @@ function runBossBombPuzzlePhase(agent, decreeHp, onPhaseDone) {
   let solved = false;
   let finished = false;
 
-  // Tessere pre-bloccate (potere agente)
+  // Tessere pre-bloccate (angoli + centro + punti chiave)
   const lockedSlots = new Set();
-  const lockCandidates = [0, 4, 8, 2, 6];
+  const lockCandidates = [0, 4, 20, 24, 12, 2, 22, 10, 14];
   for (let i = 0; i < power.lockedCount; i++) {
     lockedSlots.add(lockCandidates[i]);
   }
 
-  // Crea board 0..8 mescolando solo le tessere non bloccate
-  const board = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  const board = Array.from({ length: TOTAL }, (_, i) => i);
   const freeIdx = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < TOTAL; i++) {
     if (!lockedSlots.has(i)) freeIdx.push(i);
   }
-  // Fisher-Yates assicurandosi che non sia già risolto
   for (let attempt = 0; attempt < 10; attempt++) {
     for (let i = freeIdx.length - 1; i > 0; i--) {
       const j = Math.floor(state.rng() * (i + 1));
-      const a = freeIdx[i];
-      const b = freeIdx[j];
+      const a = freeIdx[i], b = freeIdx[j];
       [board[a], board[b]] = [board[b], board[a]];
     }
     const misplaced = freeIdx.filter(i => board[i] !== i).length;
-    if (misplaced >= Math.min(4, freeIdx.length)) break;
+    if (misplaced >= Math.min(10, freeIdx.length)) break;
   }
 
   function countCorrect() {
     let ok = 0;
-    for (let i = 0; i < 9; i++) {
-      if (board[i] === i) ok++;
-    }
+    for (let i = 0; i < TOTAL; i++) if (board[i] === i) ok++;
     return ok;
   }
 
@@ -218,37 +205,37 @@ function runBossBombPuzzlePhase(agent, decreeHp, onPhaseDone) {
         <div class="flex items-center gap-2 min-w-0">
           ${renderAgentAvatar(agent, 'w-9 h-9')}
           <div class="min-w-0">
-            <div class="text-xs font-black text-white truncate">${agent.name} • Fase 2/4</div>
-            <div class="text-[10px] font-mono text-amber-300 truncate">${power.badge}</div>
+            <div class="text-xs font-black text-white">${agent.name} • Fase 2/4</div>
+            <div class="text-[10px] font-mono text-amber-300">${power.badge}</div>
           </div>
         </div>
         <div class="text-right font-mono shrink-0">
           <div id="bp-time" class="text-lg font-black text-emerald-400">${timeLeft}s</div>
-          <div class="text-[10px] text-slate-300">Tessere: <strong id="bp-ok" class="text-amber-300">0/9</strong></div>
+          <div class="text-[10px] text-slate-300">Tessere: <strong id="bp-ok" class="text-amber-300">0/${TOTAL}</strong></div>
         </div>
       </div>
 
-      <!-- Corpo Puzzle Bomba Ananas -->
-      <div id="bp-card" class="bg-cardDark border-2 border-red-500/40 rounded-3xl p-3.5 flex flex-col items-center gap-3 shadow-2xl">
-        <div class="w-full flex items-center justify-between gap-2 px-1">
-          <span class="font-mono text-[10px] text-slate-300">Tocca 2 tessere per scambiarle e ricomporre la bomba!</span>
+      <!-- Corpo Puzzle 5x5 -->
+      <div id="bp-card" class="bg-cardDark border-2 border-red-500/40 rounded-3xl p-3 flex flex-col items-center gap-2.5 shadow-2xl">
+        <div class="w-full flex flex-wrap items-center justify-between gap-2 px-1">
+          <span class="font-mono text-[10px] text-slate-200 leading-snug">Tocca 2 tessere per scambiarle e ricomporre il 5×5!</span>
           ${power.autoFix > 0 ? `
-            <button id="bp-power-btn" type="button" class="shrink-0 px-2.5 py-1 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400 text-sky-200 font-mono text-[10px] font-extrabold uppercase">
-              ⚡ Auto-Sistema
+            <button id="bp-power-btn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400 text-sky-200 font-mono text-[10px] font-extrabold uppercase">
+              ⚡ Auto-Sistema (<span id="bp-auto-cnt">${autoFixLeft}</span>)
             </button>
           ` : power.freezeSec > 0 ? `
-            <button id="bp-power-btn" type="button" class="shrink-0 px-2.5 py-1 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400 text-purple-200 font-mono text-[10px] font-extrabold uppercase">
+            <button id="bp-power-btn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400 text-purple-200 font-mono text-[10px] font-extrabold uppercase">
               ❄️ Congela ${power.freezeSec}s
             </button>
           ` : ''}
         </div>
 
-        <!-- Griglia 3x3 Bomba all'Ananas -->
-        <div id="bp-grid" class="w-full max-w-[300px] aspect-square grid grid-cols-3 gap-1.5 bg-slate-950 p-1.5 rounded-2xl border-2 border-amber-400/50"></div>
+        <!-- Griglia 5x5 Bomba all'Ananas -->
+        <div id="bp-grid" class="w-full max-w-[345px] md:max-w-[380px] aspect-square grid grid-cols-5 gap-1 bg-slate-950 p-1.5 rounded-2xl border-2 border-amber-400/50"></div>
 
-        <!-- Pulsante DISINNESCA (si attiva al 9/9) -->
-        <button id="bp-defuse-btn" type="button" disabled class="w-full py-4 rounded-2xl bg-slate-900 border-2 border-slate-700 text-slate-500 font-mono font-black text-sm uppercase tracking-wider transition cursor-not-allowed">
-          🔒 Ricomponi la Bomba (0/9)
+        <!-- Pulsante DISINNESCA (si attiva al 25/25) -->
+        <button id="bp-defuse-btn" type="button" disabled class="w-full py-3.5 rounded-2xl bg-slate-900 border-2 border-slate-700 text-slate-500 font-mono font-black text-sm uppercase tracking-wider transition cursor-not-allowed">
+          🔒 Ricomponi la Bomba (0/${TOTAL})
         </button>
       </div>
     </div>
@@ -263,7 +250,7 @@ function runBossBombPuzzlePhase(agent, decreeHp, onPhaseDone) {
 
   function renderGrid() {
     const ok = countCorrect();
-    okEl.textContent = `${ok}/9`;
+    okEl.textContent = `${ok}/${TOTAL}`;
 
     gridEl.innerHTML = board.map((piece, slot) => {
       const isLocked = lockedSlots.has(slot);
@@ -278,10 +265,10 @@ function runBossBombPuzzlePhase(agent, decreeHp, onPhaseDone) {
             : 'border-slate-700 hover:border-slate-500';
 
       return `
-        <button data-bp-slot="${slot}" type="button" class="relative rounded-xl overflow-hidden border-2 ${borderCls} transition select-none bg-slate-900">
+        <button data-bp-slot="${slot}" type="button" class="relative rounded-lg overflow-hidden border-2 ${borderCls} transition select-none bg-slate-900">
           ${renderBombSliceSvg(piece)}
-          ${isLocked ? '<span class="absolute top-1 right-1 text-[10px] bg-slate-950/80 rounded px-1">🔒</span>' : ''}
-          ${!isLocked && isCorrect ? '<span class="absolute bottom-1 right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#10b981]"></span>' : ''}
+          ${isLocked ? '<span class="absolute top-0.5 right-0.5 text-[8px] bg-slate-950/85 rounded px-0.5">🔒</span>' : ''}
+          ${!isLocked && isCorrect ? '<span class="absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_5px_#10b981]"></span>' : ''}
         </button>
       `;
     }).join('');
@@ -303,20 +290,22 @@ function runBossBombPuzzlePhase(agent, decreeHp, onPhaseDone) {
           renderGrid();
         } else {
           [board[selectedSlot], board[slot]] = [board[slot], board[selectedSlot]];
+          if (board[selectedSlot] === selectedSlot || board[slot] === slot) haptic('hit');
           selectedSlot = null;
           renderGrid();
         }
       });
     });
 
-    if (ok === 9 && !solved) {
+    if (ok === TOTAL && !solved) {
       solved = true;
+      haptic('hit');
       defuseBtn.disabled = false;
-      defuseBtn.className = 'w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:from-emerald-400 hover:to-amber-300 active:scale-95 transition text-slate-950 font-mono font-black text-base uppercase tracking-wider shadow-lg shadow-emerald-500/30 alarm-glow cursor-pointer';
+      defuseBtn.className = 'w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:from-emerald-400 hover:to-amber-300 active:scale-95 transition text-slate-950 font-mono font-black text-base uppercase tracking-wider shadow-lg shadow-emerald-500/30 alarm-glow cursor-pointer';
       defuseBtn.textContent = '🔓 PREMI ORA: DISINNESCA BOMBA!';
-      showToast('✅ Schema ricomposto! Premi DISINNESCA!', 'emerald');
+      showToast('✅ Bomba 5×5 ricomposta! Premi DISINNESCA!', 'emerald');
     } else if (!solved) {
-      defuseBtn.textContent = `🔒 Ricomponi la Bomba (${ok}/9)`;
+      defuseBtn.textContent = `🔒 Ricomponi la Bomba (${ok}/${TOTAL})`;
     }
   }
 
@@ -326,7 +315,7 @@ function runBossBombPuzzlePhase(agent, decreeHp, onPhaseDone) {
       if (autoFixLeft > 0) {
         autoFixLeft--;
         let fixed = 0;
-        for (let i = 0; i < 9 && fixed < 2; i++) {
+        for (let i = 0; i < TOTAL && fixed < 3; i++) {
           if (board[i] !== i) {
             const where = board.indexOf(i);
             [board[i], board[where]] = [board[where], board[i]];
@@ -335,13 +324,19 @@ function runBossBombPuzzlePhase(agent, decreeHp, onPhaseDone) {
           }
         }
         selectedSlot = null;
-        powerBtn.disabled = true;
-        powerBtn.classList.add('opacity-40');
-        showToast('⚡ Scanner Ombra: 2 tessere sistemate!', 'emerald');
+        haptic('hit');
+        const cntEl = document.getElementById('bp-auto-cnt');
+        if (cntEl) cntEl.textContent = autoFixLeft;
+        if (autoFixLeft <= 0) {
+          powerBtn.disabled = true;
+          powerBtn.classList.add('opacity-40');
+        }
+        showToast('⚡ Scanner Ombra: 3 tessere sistemate!', 'emerald');
         renderGrid();
       } else if (power.freezeSec > 0 && !freezeUsed) {
         freezeUsed = true;
         frozenLeft = power.freezeSec;
+        haptic('hit');
         powerBtn.disabled = true;
         powerBtn.classList.add('opacity-40');
         showToast(`❄️ SOFFIO GLACIALE! Timer bloccato per ${power.freezeSec}s!`, 'gold');
@@ -353,12 +348,13 @@ function runBossBombPuzzlePhase(agent, decreeHp, onPhaseDone) {
     if (!solved || finished) return;
     finished = true;
     clearLoops();
-    const pts = Math.round((130 + timeLeft * 4) * agent.scoreMultiplier);
+    haptic('hit');
+    const pts = Math.round((150 + timeLeft * 3) * agent.scoreMultiplier);
     onPhaseDone({
       cleared: true,
       dmg: 25,
       pts,
-      toast: `💣 ${agent.name} ha disinnescato la Bomba Ananas! -25 HP (+${pts} pt)`
+      toast: `💣 ${agent.name} ha disinnescato la Bomba 5×5! -25 HP (+${pts} pt)`
     });
   });
 
@@ -374,40 +370,44 @@ function runBossBombPuzzlePhase(agent, decreeHp, onPhaseDone) {
     }
     timeLeft--;
     timeEl.textContent = `${Math.max(0, timeLeft)}s`;
-    timeEl.className = timeLeft <= 8 ? 'text-lg font-black text-red-400 animate-pulse' : 'text-lg font-black text-emerald-400';
+    timeEl.className = timeLeft <= 10 ? 'text-lg font-black text-red-400 animate-pulse' : 'text-lg font-black text-emerald-400';
 
     if (timeLeft <= 0) {
       finished = true;
       clearLoops();
+      haptic('error');
       cardEl.classList.add('shake');
       const ok = countCorrect();
-      const dmg = Math.min(18, ok * 2);
-      const pts = Math.round(ok * 12 * agent.scoreMultiplier);
+      const dmg = Math.min(18, Math.floor((ok / TOTAL) * 20));
+      const pts = Math.round(ok * 5 * agent.scoreMultiplier);
       onPhaseDone({
         cleared: false,
         dmg,
         pts,
-        toast: `💥 Tempo scaduto! ${ok}/9 tessere: danno parziale -${dmg} HP`
+        toast: `💥 Tempo scaduto! ${ok}/${TOTAL} tessere: danno parziale -${dmg} HP`
       });
     }
   }, 1000);
 }
 
 /*************************************************************************
- * FASE 3 — 🐍 CAT-SNAKE TATTICO (STUDIO OVALE • D-PAD POTENZIATO)
+ * FASE 3 — 🐍 CAT-SNAKE TATTICO (Portrait mobile / Landscape desktop)
  *************************************************************************/
 function runBossSnakePhase(agent, decreeHp, onPhaseDone) {
   clearLoops();
   const power = SNAKE_POWERS[agent.id];
-  const GRID = 13;
+  const isDesktop = window.innerWidth >= 768;
+  const COLS = isDesktop ? 17 : 11;
+  const ROWS = isDesktop ? 11 : 15;
   const CELL = 28;
   const TARGET = power.targetClauses;
   const OBS_COUNT = 4;
 
+  const startY = Math.floor(ROWS / 2);
   let snake = [
-    { x: 5, y: 6 },
-    { x: 4, y: 6 },
-    { x: 3, y: 6 }
+    { x: 4, y: startY },
+    { x: 3, y: startY },
+    { x: 2, y: startY }
   ];
   let dir = { x: 1, y: 0 };
   const dirQueue = [];
@@ -426,15 +426,15 @@ function runBossSnakePhase(agent, decreeHp, onPhaseDone) {
     if (safeHead) {
       const h = snake[0];
       if (Math.abs(h.x - x) + Math.abs(h.y - y) <= 2) return true;
-      if (!started && y === 6 && x >= 5 && x <= 10) return true;
+      if (!started && y === startY && x >= 4 && x <= COLS - 2) return true;
     }
     return false;
   }
 
   function randomFreeCell(safeHead = false) {
     for (let i = 0; i < 200; i++) {
-      const x = Math.floor(state.rng() * GRID);
-      const y = Math.floor(state.rng() * GRID);
+      const x = Math.floor(state.rng() * COLS);
+      const y = Math.floor(state.rng() * ROWS);
       if (!isOccupied(x, y, safeHead)) return { x, y };
     }
     return { x: 0, y: 0 };
@@ -450,8 +450,8 @@ function runBossSnakePhase(agent, decreeHp, onPhaseDone) {
         <div class="flex items-center gap-2 min-w-0">
           ${renderAgentAvatar(agent, 'w-9 h-9')}
           <div class="min-w-0">
-            <div class="text-xs font-black text-white truncate">${agent.name} • Fase 3/4</div>
-            <div class="text-[10px] font-mono text-amber-300 truncate">${power.badge}</div>
+            <div class="text-xs font-black text-white">${agent.name} • Fase 3/4</div>
+            <div class="text-[10px] font-mono text-amber-300">${power.badge}</div>
           </div>
         </div>
         <div class="text-right font-mono shrink-0">
@@ -460,11 +460,11 @@ function runBossSnakePhase(agent, decreeHp, onPhaseDone) {
         </div>
       </div>
 
-      <!-- Canvas + D-Pad grande per mobile -->
+      <!-- Canvas (Portrait su mobile, Landscape su desktop) + D-Pad grande -->
       <div id="bs-wrap" class="bg-cardDark border-2 border-red-500/40 rounded-3xl p-2.5 flex flex-col items-center gap-2.5 shadow-2xl">
-        <div class="w-full max-w-[300px] aspect-square rounded-2xl overflow-hidden border-2 border-amber-400/50 bg-slate-950 relative touch-none">
-          <canvas id="bs-canvas" width="${GRID * CELL}" height="${GRID * CELL}" class="w-full h-full block"></canvas>
-          <div id="bs-overlay" class="absolute inset-0 bg-slate-950/60 flex flex-col items-center justify-center text-center p-3 pointer-events-none transition-opacity">
+        <div class="w-full ${isDesktop ? 'max-w-[500px]' : 'max-w-[320px]'} rounded-2xl overflow-hidden border-2 border-amber-400/50 bg-slate-950 relative touch-none" style="aspect-ratio:${COLS}/${ROWS}">
+          <canvas id="bs-canvas" width="${COLS * CELL}" height="${ROWS * CELL}" class="w-full h-full block"></canvas>
+          <div id="bs-overlay" class="absolute inset-0 bg-slate-950/65 flex flex-col items-center justify-center text-center p-3 pointer-events-none transition-opacity">
             <div class="font-mono font-black text-xs text-amber-300 uppercase">🐍 CAT-SNAKE • FASE 3</div>
             <div class="font-mono text-[11px] text-white mt-1">Divora <strong>${TARGET} clausole 📜</strong> • Evita 🚫</div>
             <div class="mt-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/60 font-mono text-[10px] text-emerald-300 font-bold animate-pulse">
@@ -533,9 +533,11 @@ function runBossSnakePhase(agent, decreeHp, onPhaseDone) {
 
     ctx.strokeStyle = power.wrapWalls ? 'rgba(56,189,248,0.14)' : 'rgba(16,185,129,0.08)';
     ctx.lineWidth = 1;
-    for (let i = 1; i < GRID; i++) {
+    for (let i = 1; i < COLS; i++) {
       ctx.beginPath(); ctx.moveTo(i * CELL, 0); ctx.lineTo(i * CELL, canvas.height); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, i * CELL); ctx.lineTo(canvas.width, i * CELL); ctx.stroke();
+    }
+    for (let j = 1; j < ROWS; j++) {
+      ctx.beginPath(); ctx.moveTo(0, j * CELL); ctx.lineTo(canvas.width, j * CELL); ctx.stroke();
     }
 
     for (const o of obstacles) {
@@ -587,7 +589,12 @@ function runBossSnakePhase(agent, decreeHp, onPhaseDone) {
     finished = true;
     document.removeEventListener('keydown', onKeyDown);
     clearLoops();
-    if (!cleared) wrapEl.classList.add('shake');
+    if (!cleared) {
+      haptic('error');
+      wrapEl.classList.add('shake');
+    } else {
+      haptic('hit');
+    }
     const dmg = cleared ? 25 : Math.min(20, eaten * 5);
     const pts = Math.round((eaten * 24 + (cleared ? 50 : 0)) * agent.scoreMultiplier);
     onPhaseDone({
@@ -608,10 +615,10 @@ function runBossSnakePhase(agent, decreeHp, onPhaseDone) {
     let nx = snake[0].x + dir.x;
     let ny = snake[0].y + dir.y;
 
-    if (nx < 0 || nx >= GRID || ny < 0 || ny >= GRID) {
+    if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) {
       if (power.wrapWalls) {
-        nx = (nx + GRID) % GRID;
-        ny = (ny + GRID) % GRID;
+        nx = (nx + COLS) % COLS;
+        ny = (ny + ROWS) % ROWS;
       } else {
         endSnake(false);
         return;
@@ -623,6 +630,7 @@ function runBossSnakePhase(agent, decreeHp, onPhaseDone) {
       if (shieldLeft > 0) {
         shieldLeft--;
         obstacles.splice(obsIdx, 1);
+        haptic('hit');
         showToast('😈 SOFFIO SCUDO! Timbro polverizzato!', 'gold');
         if (shieldEl) shieldEl.textContent = `HP Boss: ${decreeHp}`;
       } else {
@@ -639,6 +647,7 @@ function runBossSnakePhase(agent, decreeHp, onPhaseDone) {
     snake.unshift({ x: nx, y: ny });
     if (clause && nx === clause.x && ny === clause.y) {
       eaten++;
+      haptic('hit');
       if (eatenEl) eatenEl.textContent = `${eaten}/${TARGET}`;
       if (eaten >= TARGET) {
         draw();
@@ -657,469 +666,440 @@ function runBossSnakePhase(agent, decreeHp, onPhaseDone) {
 }
 
 /*************************************************************************
- * FASE 4 — ♟️ ASSALTO AUTO-CHESS / TOWER DEFENSE (TIMBRO DI ZAMPA!)
- * Piazza i 4 gatti agenti sulla scacchiera 3x4, conferma e guarda la battaglia!
+ * FASE 4 — ⚔️ BATTAGLIA RPG FINALE (2 DAVANTI + 2 DIETRO vs TRUMPER!)
  *************************************************************************/
-const CHESS_UNITS = {
-  gigio: { id: 'gigio', name: 'Gigio', role: 'Tank', cost: 25, hp: 145, dmg: 14, rate: 1.05, aoe: false, slow: true, color: '#10b981' },
-  niko:  { id: 'niko',  name: 'Niko',  role: 'Cecchino', cost: 25, hp: 85, dmg: 16, rate: 0.62, aoe: false, slow: false, color: '#38bdf8' },
-  morga: { id: 'morga', name: 'Morga', role: 'Soffio Area', cost: 30, hp: 105, dmg: 18, rate: 1.15, aoe: true, slow: false, color: '#a855f7' },
-  sami:  { id: 'sami',  name: 'Sami',  role: 'Caos DPS', cost: 20, hp: 80, dmg: 22, rate: 0.72, aoe: false, slow: false, color: '#e11d48' }
+const RPG_MOVES = {
+  gigio: [
+    {
+      name: '🐾 Zampata del Boss',
+      desc: 'Colpo pesante (32 dmg) + indebolisce Trumper!',
+      kind: 'atk',
+      power: 32,
+      weaken: true,
+      color: 'from-emerald-600 to-teal-600 border-emerald-400'
+    },
+    {
+      name: '🛡️ Pisolino Curativo',
+      desc: 'Cura +28 HP a tutta la squadra e alza lo scudo!',
+      kind: 'heal',
+      power: 28,
+      color: 'from-sky-600 to-emerald-600 border-sky-300'
+    }
+  ],
+  niko: [
+    {
+      name: '⚡ Scatto Ombra',
+      desc: 'Colpo fulmineo (30 dmg, alta chance Critico ×1.5)!',
+      kind: 'atk',
+      power: 30,
+      critChance: 0.45,
+      color: 'from-sky-500 to-blue-600 border-sky-300'
+    },
+    {
+      name: '🎯 Mirino Laser',
+      desc: '20 dmg + marca Trumper (prossimo colpo ×1.6)!',
+      kind: 'mark',
+      power: 20,
+      color: 'from-indigo-500 to-sky-500 border-indigo-300'
+    }
+  ],
+  morga: [
+    {
+      name: '😈 SOFFIO DEMONIACO',
+      desc: 'FSSSSSH! 36 dmg + terrorizza Trumper (-25% attacco)!',
+      kind: 'atk',
+      power: 36,
+      weaken: true,
+      color: 'from-purple-600 to-fuchsia-600 border-purple-300'
+    },
+    {
+      name: '💢 Graffiata Feroce',
+      desc: 'Artigliata secca da 44 dmg!',
+      kind: 'atk',
+      power: 44,
+      color: 'from-fuchsia-600 to-rose-600 border-fuchsia-300'
+    }
+  ],
+  sami: [
+    {
+      name: '🔥 Furia Morsicatrice',
+      desc: '3 morsi rapidi (3 × 15 = 45 dmg totali)!',
+      kind: 'atk',
+      power: 45,
+      color: 'from-rose-600 to-red-600 border-rose-300'
+    },
+    {
+      name: '💥 Uragano Caos',
+      desc: 'Mega attacco 58 dmg, ma Sami subisce 12 HP di rinculo!',
+      kind: 'reckless',
+      power: 58,
+      recoil: 12,
+      color: 'from-amber-500 to-red-600 border-amber-300'
+    }
+  ]
 };
 
-function runBossAutoChessPhase(agent, decreeHp, onPhaseDone) {
+function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
   clearLoops();
-  const power = AUTOCHESS_POWERS[agent.id];
-  const LANES = 3;
-  const COLS = 4;
-  let budget = power.budget;
-  let selectedUnitId = 'niko';
-  const grid = Array.from({ length: LANES }, () => Array(COLS).fill(null));
+  const cmdPower = RPG_POWERS[commanderAgent.id];
 
-  // Potere Samira: 1 Sami extra gratis già schierata al centro!
-  if (power.freeSami) {
-    grid[1][2] = 'sami';
-  }
+  // Formazione iniziale: 2 davanti (Avanguardia), 2 dietro (Retroguardia)
+  let formation = ['gigio', 'sami', 'niko', 'morga']; // [0,1] = davanti, [2,3] = dietro
+  let swapSelected = null;
 
-  function countPlaced() {
-    let n = 0;
-    for (let r = 0; r < LANES; r++) {
-      for (let c = 0; c < COLS; c++) if (grid[r][c]) n++;
-    }
-    return n;
-  }
-
-  function renderPrep() {
-    const placed = countPlaced();
+  function renderFormationPrep() {
     screenEl.innerHTML = `
-      <div class="flex-1 flex flex-col gap-2.5 pop-in">
-        <!-- Header Fase 4 -->
-        <div class="flex items-center justify-between bg-red-950/60 border-2 ${agent.borderClass} rounded-2xl px-3 py-2">
+      <div class="flex-1 flex flex-col gap-3 pop-in">
+        <!-- Header Fase 4 RPG -->
+        <div class="flex items-center justify-between bg-red-950/60 border-2 ${commanderAgent.borderClass} rounded-2xl px-3 py-2">
           <div class="flex items-center gap-2 min-w-0">
-            ${renderAgentAvatar(agent, 'w-9 h-9')}
+            ${renderAgentAvatar(commanderAgent, 'w-9 h-9')}
             <div class="min-w-0">
-              <div class="text-xs font-black text-white truncate">Comandante ${agent.name} • Fase 4/4</div>
-              <div class="text-[10px] font-mono text-amber-300 truncate">${power.badge}</div>
+              <div class="text-xs font-black text-white">Comandante ${commanderAgent.name} • Fase 4/4</div>
+              <div class="text-[10px] font-mono text-amber-300">${cmdPower.badge}</div>
             </div>
           </div>
-          <div class="text-right font-mono shrink-0">
-            <div class="text-xs font-extrabold text-amber-300">⚡ ${budget}</div>
-            <div class="text-[10px] text-emerald-300">Unità: ${placed}</div>
-          </div>
+          <span class="font-mono text-[10px] font-extrabold text-emerald-300 shrink-0">⚔️ RPG FINALE</span>
         </div>
 
-        <!-- Scacchiera Auto-Chess 3 corsie x 4 colonne -->
-        <div class="bg-cardDark border-2 border-red-500/40 rounded-3xl p-3 flex flex-col gap-2.5 shadow-2xl">
-          <div class="flex items-center justify-between font-mono text-[10px] px-1">
-            <span class="text-emerald-300 font-bold uppercase">♟️ SCHIERA LA SQUADRA</span>
-            <span class="text-red-300 font-bold">🐾 TIMBRO TRUMPER →</span>
+        <div class="bg-cardDark border-2 border-red-500/40 rounded-3xl p-4 space-y-3 shadow-2xl">
+          <div>
+            <h3 class="font-mono font-black text-sm text-amber-300 uppercase">SCHIERA LA FORMAZIONE (2 DAVANTI • 2 DIETRO)</h3>
+            <p class="text-[11px] text-slate-300 leading-relaxed mt-1">
+              Tocca 2 gatti per scambiarli di posto! L’<strong>Avanguardia (davanti)</strong> fa <strong>+20% danno</strong> e protegge la retroguardia; la <strong>Retroguardia (dietro)</strong> subisce <strong>-35% danno</strong>.
+            </p>
           </div>
 
-          <!-- Griglia piazzamento -->
-          <div class="grid grid-cols-4 gap-1.5 bg-slate-950/90 p-2 rounded-2xl border border-slate-800">
-            ${Array.from({ length: LANES * COLS }, (_, idx) => {
-              const r = Math.floor(idx / COLS);
-              const c = idx % COLS;
-              const uId = grid[r][c];
-              const uAgent = uId ? getAgent(uId) : null;
-              return `
-                <button data-cell="${r}-${c}" type="button" class="aspect-square rounded-xl border-2 flex flex-col items-center justify-center transition active:scale-95 ${uAgent ? `${uAgent.borderClass} bg-slate-900` : 'border-dashed border-slate-700/80 hover:border-emerald-400/60 bg-slate-900/40'}">
-                  ${uAgent ? `
-                    ${renderAgentAvatar(uAgent, 'w-10 h-10')}
-                    <span class="font-mono text-[8px] text-slate-300 font-bold mt-0.5">${uAgent.name}</span>
-                  ` : `<span class="font-mono text-[10px] text-slate-600">L${r + 1}</span>`}
-                </button>
-              `;
-            }).join('')}
+          <!-- Fila AVANGUARDIA (Davanti) -->
+          <div class="space-y-1.5">
+            <div class="font-mono text-[10px] font-extrabold text-rose-300 uppercase tracking-wider">
+              🛡️ AVANGUARDIA — PRIMA LINEA (+20% Danno • Incassa i colpi)
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              ${[0, 1].map(slot => {
+                const a = getAgent(formation[slot]);
+                const sel = swapSelected === slot;
+                return `
+                  <button data-rpg-slot="${slot}" type="button" class="text-left flex items-center gap-2 p-2.5 rounded-2xl border-2 transition ${sel ? 'border-amber-300 ring-2 ring-amber-300 bg-slate-800' : `${a.borderClass} bg-slate-900/90 hover:bg-slate-800`}">
+                    ${renderAgentAvatar(a, 'w-11 h-11')}
+                    <div class="min-w-0">
+                      <div class="font-black text-xs text-white">${a.name}</div>
+                      <div class="text-[9px] font-mono text-rose-300">DAVANTI</div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
           </div>
 
-          <!-- Selettore unità da piazzare -->
-          <div class="grid grid-cols-4 gap-1.5">
-            ${Object.values(CHESS_UNITS).map(u => {
-              const a = getAgent(u.id);
-              const active = selectedUnitId === u.id;
-              const canAfford = budget >= u.cost;
-              return `
-                <button data-pick-unit="${u.id}" type="button" class="p-1.5 rounded-xl border-2 flex flex-col items-center gap-0.5 transition ${active ? `${a.borderClass} bg-slate-800 ring-1 ring-amber-300` : 'border-slate-800 bg-slate-900/80'} ${!canAfford ? 'opacity-50' : ''}">
-                  ${renderAgentAvatar(a, 'w-8 h-8')}
-                  <span class="font-mono text-[9px] font-extrabold text-white">${u.name}</span>
-                  <span class="font-mono text-[8px] text-amber-300 font-bold">⚡${u.cost}</span>
-                  <span class="text-[8px] text-slate-400 leading-none">${u.role}</span>
-                </button>
-              `;
-            }).join('')}
+          <!-- Fila RETROGUARDIA (Dietro) -->
+          <div class="space-y-1.5">
+            <div class="font-mono text-[10px] font-extrabold text-sky-300 uppercase tracking-wider">
+              🎯 RETROGUARDIA — SECONDA LINEA (-35% Danni subiti)
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              ${[2, 3].map(slot => {
+                const a = getAgent(formation[slot]);
+                const sel = swapSelected === slot;
+                return `
+                  <button data-rpg-slot="${slot}" type="button" class="text-left flex items-center gap-2 p-2.5 rounded-2xl border-2 transition ${sel ? 'border-amber-300 ring-2 ring-amber-300 bg-slate-800' : `${a.borderClass} bg-slate-900/90 hover:bg-slate-800`}">
+                    ${renderAgentAvatar(a, 'w-11 h-11')}
+                    <div class="min-w-0">
+                      <div class="font-black text-xs text-white">${a.name}</div>
+                      <div class="text-[9px] font-mono text-sky-300">DIETRO</div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
           </div>
 
-          <!-- Pulsante Conferma & Avvia Battaglia -->
-          <button id="ac-start-btn" type="button" ${placed === 0 ? 'disabled' : ''} class="w-full py-3.5 rounded-2xl ${placed > 0 ? 'bg-gradient-to-r from-red-600 via-amber-500 to-emerald-500 hover:brightness-110 active:scale-95 text-slate-950 shadow-lg' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} font-mono font-black text-sm uppercase tracking-wider transition">
-            ⚔️ CONFERMA &amp; STRAPPA IL TIMBRO!
+          <button id="rpg-start-btn" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-red-600 via-amber-500 to-emerald-500 hover:brightness-110 active:scale-95 transition text-slate-950 font-mono font-black text-sm uppercase tracking-wider shadow-lg">
+            ⚔️ INIZIA BATTAGLIA CONTRO TRUMPER!
           </button>
         </div>
       </div>
     `;
 
-    document.querySelectorAll('[data-pick-unit]').forEach(btn => {
+    document.querySelectorAll('[data-rpg-slot]').forEach(btn => {
       btn.addEventListener('click', () => {
-        selectedUnitId = btn.dataset.pickUnit;
-        renderPrep();
+        const slot = Number(btn.dataset.rpgSlot);
+        if (swapSelected === null) {
+          swapSelected = slot;
+          renderFormationPrep();
+        } else if (swapSelected === slot) {
+          swapSelected = null;
+          renderFormationPrep();
+        } else {
+          [formation[swapSelected], formation[slot]] = [formation[slot], formation[swapSelected]];
+          swapSelected = null;
+          renderFormationPrep();
+        }
       });
     });
 
-    document.querySelectorAll('[data-cell]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const [r, c] = btn.dataset.cell.split('-').map(Number);
-        if (grid[r][c]) {
-          // Rimborsa e rimuovi
-          const refund = CHESS_UNITS[grid[r][c]].cost;
-          grid[r][c] = null;
-          budget += refund;
-          renderPrep();
-          return;
-        }
-        const u = CHESS_UNITS[selectedUnitId];
-        if (budget < u.cost) {
-          showToast(`⚡ Energia insufficiente! Servono ${u.cost}⚡`, 'red');
-          return;
-        }
-        grid[r][c] = selectedUnitId;
-        budget -= u.cost;
-        renderPrep();
-      });
-    });
-
-    const startBtn = document.getElementById('ac-start-btn');
-    if (startBtn && placed > 0) {
-      startBtn.addEventListener('click', runBattle);
-    }
+    document.getElementById('rpg-start-btn').addEventListener('click', startRpgBattle);
   }
 
-  function runBattle() {
+  function startRpgBattle() {
     clearLoops();
-    const W = 360;
-    const H = 270;
-    const LANE_Y = [54, 135, 216];
-    const COL_X = [42, 92, 142, 192];
-    const STAMP_X = 322;
+    const BOSS_MAX_HP = 220;
+    let bossHp = BOSS_MAX_HP;
+    let bossMarked = false;
+    let bossWeakTurns = cmdPower.weakenBoss ? 99 : 0;
+    let roundNum = 1;
+    let actorIdx = 0; // 0..3
+    let busy = false;
+    let logMsg = cmdPower.weakenBoss
+      ? '😈 Morga apre con un FSSSSSH! Trumper è intimidito (-25% attacco)!'
+      : '⚔️ La squadra CAT-SEALs è schierata nello Studio Ovale! Tocca a te!';
 
-    let stampHp = 100;
-    const STAMP_MAX = 100;
-    let battleTime = 18;
-    let finished = false;
-    let lastTime = null;
-    let spawnTimer = 0.4;
-    let hissFlash = power.openingHiss ? 0.8 : 0;
+    const baseHpMap = { gigio: 125, morga: 105, niko: 95, sami: 90 };
+    const party = formation.map((id, slot) => {
+      const maxHp = baseHpMap[id] + cmdPower.bonusHp;
+      return {
+        id,
+        agent: getAgent(id),
+        row: slot < 2 ? 'front' : 'back',
+        hp: maxHp,
+        maxHp,
+        shield: false
+      };
+    });
 
-    // Istanzia le unità piazzate
-    const allies = [];
-    for (let r = 0; r < LANES; r++) {
-      for (let c = 0; c < COLS; c++) {
-        const uId = grid[r][c];
-        if (!uId) continue;
-        const base = CHESS_UNITS[uId];
-        allies.push({
-          id: uId,
-          lane: r,
-          x: COL_X[c],
-          y: LANE_Y[r],
-          hp: Math.round(base.hp * power.hpMult),
-          maxHp: Math.round(base.hp * power.hpMult),
-          dmg: Math.round(base.dmg * power.dmgMult),
-          rate: base.rate / power.rateMult,
-          cd: state.rng() * 0.4,
-          aoe: base.aoe,
-          slow: base.slow,
-          color: base.color,
-          alive: true
-        });
+    function nextLivingActor(fromIdx) {
+      for (let i = fromIdx; i < party.length; i++) {
+        if (party[i].hp > 0) return i;
       }
+      return -1;
     }
 
-    const enemies = [];
-    const projectiles = [];
-    const fx = [];
+    function renderBattleUi() {
+      const current = party[actorIdx];
+      const moves = current ? RPG_MOVES[current.id] : [];
 
-    function spawnEnemy(laneOverride) {
-      const lane = typeof laneOverride === 'number' ? laneOverride : Math.floor(state.rng() * LANES);
-      const isGuard = state.rng() < 0.35;
-      enemies.push({
-        lane,
-        x: STAMP_X - 24,
-        y: LANE_Y[lane],
-        hp: isGuard ? 68 : 42,
-        maxHp: isGuard ? 68 : 42,
-        speed: isGuard ? 30 : 44,
-        dmg: isGuard ? 15 : 10,
-        cd: 0,
-        slowTimer: 0,
-        icon: isGuard ? '🚫' : '🍍',
-        alive: true
-      });
-    }
-
-    // Ondata iniziale su tutte e 3 le corsie
-    spawnEnemy(0); spawnEnemy(1); spawnEnemy(2);
-
-    // Potere Morga: Onda d'urto iniziale!
-    if (power.openingHiss) {
-      for (const e of enemies) {
-        e.hp -= 20;
-        e.slowTimer = 3.5;
-      }
-      showToast('😈 ONDA FSSSSSH! Tutti i nemici danneggiati e rallentati!', 'gold');
-    }
-
-    screenEl.innerHTML = `
-      <div class="flex-1 flex flex-col gap-2.5 pop-in">
-        <div class="flex items-center justify-between bg-red-950/60 border-2 ${agent.borderClass} rounded-2xl px-3 py-2">
-          <div class="flex items-center gap-2 min-w-0">
-            ${renderAgentAvatar(agent, 'w-9 h-9')}
-            <div class="min-w-0">
-              <div class="text-xs font-black text-white truncate">⚔️ ASSALTO IN CORSO!</div>
-              <div class="text-[10px] font-mono text-amber-300 truncate">Strappa il Timbro di Zampa 🐾</div>
+      screenEl.innerHTML = `
+        <div class="flex-1 flex flex-col gap-2.5 pop-in">
+          <!-- Boss Trumper HP Card -->
+          <div id="rpg-boss-box" class="bg-red-950/70 border-2 border-red-500/80 rounded-2xl p-3 shadow-xl transition">
+            <div class="flex items-center gap-3">
+              ${getTrumperMiniSvg('w-12 h-12')}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-black text-sm text-white">Cat-President Trumper</span>
+                  <span class="font-mono text-xs font-black text-amber-300">${Math.max(0, bossHp)}/${BOSS_MAX_HP} HP</span>
+                </div>
+                <div class="w-full h-3.5 bg-slate-950 rounded-full border border-red-500/50 overflow-hidden mt-1">
+                  <div class="h-full bg-gradient-to-r from-red-600 via-orange-500 to-amber-400 transition-all duration-300" style="width:${Math.max(0, (bossHp / BOSS_MAX_HP) * 100)}%"></div>
+                </div>
+                <div class="flex items-center gap-1.5 mt-1 font-mono text-[9px]">
+                  <span class="text-slate-300">TURNO ${roundNum}</span>
+                  ${bossMarked ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/25 border border-sky-400 text-sky-200 font-bold">🎯 MARCATO ×1.6</span>' : ''}
+                  ${bossWeakTurns > 0 ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/25 border border-purple-400 text-purple-200 font-bold">😈 INTIMIDITO</span>' : ''}
+                </div>
+              </div>
             </div>
           </div>
-          <div class="text-right font-mono shrink-0">
-            <div class="text-xs font-extrabold text-red-300">🐾 <span id="ac-stamp-hp">100%</span></div>
-            <div id="ac-time" class="text-[10px] text-emerald-300 font-bold">18s</div>
+
+          <!-- Log Battaglia RPG -->
+          <div class="bg-slate-950/90 border border-emerald-500/40 rounded-xl px-3 py-2 font-mono text-[11px] text-emerald-100 leading-snug min-h-[42px] flex items-center">
+            ${logMsg}
           </div>
+
+          <!-- Formazione Squadra: 2 Davanti + 2 Dietro -->
+          <div class="bg-cardDark border border-slate-800 rounded-2xl p-2.5 space-y-2">
+            <div class="font-mono text-[9px] text-rose-300 font-bold uppercase px-1">🛡️ Avanguardia (Davanti)</div>
+            <div class="grid grid-cols-2 gap-2">
+              ${[0, 1].map(renderUnitCard).join('')}
+            </div>
+            <div class="font-mono text-[9px] text-sky-300 font-bold uppercase px-1">🎯 Retroguardia (Dietro)</div>
+            <div class="grid grid-cols-2 gap-2">
+              ${[2, 3].map(renderUnitCard).join('')}
+            </div>
+          </div>
+
+          <!-- Pannello Mosse del Gatto Attivo -->
+          ${!busy && current && current.hp > 0 ? `
+            <div class="bg-cardDark border-2 ${current.agent.borderClass} rounded-2xl p-3 space-y-2 shadow-xl">
+              <div class="font-mono text-[10px] font-extrabold text-amber-300 uppercase">
+                ▶ Tocca a ${current.agent.name} (${current.row === 'front' ? 'Davanti +20% Dmg' : 'Dietro -35% Danni'}) — Scegli potere:
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${moves.map((m, mi) => `
+                  <button data-rpg-move="${mi}" type="button" class="text-left p-3 rounded-2xl bg-gradient-to-r ${m.color} border-2 active:scale-95 transition text-white shadow-lg">
+                    <div class="font-mono font-black text-xs uppercase">${m.name}</div>
+                    <div class="text-[10px] text-white/90 leading-snug mt-0.5">${m.desc}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : `
+            <div class="bg-slate-900/90 border border-amber-400/40 rounded-2xl p-3 text-center font-mono text-xs text-amber-300 animate-pulse">
+              ⚡ Azione in corso...
+            </div>
+          `}
         </div>
+      `;
 
-        <div id="ac-wrap" class="bg-cardDark border-2 border-red-500/40 rounded-3xl p-2.5 flex flex-col items-center gap-2 shadow-2xl">
-          <div class="w-full max-w-[360px] aspect-[360/270] rounded-2xl overflow-hidden border-2 border-amber-400/50 bg-slate-950">
-            <canvas id="ac-canvas" width="${W}" height="${H}" class="w-full h-full block"></canvas>
-          </div>
-          <div class="font-mono text-[10px] text-slate-300 text-center">
-            I tuoi <strong class="text-emerald-300">CAT-SEALs</strong> stanno combattendo automaticamente nello Studio Ovale!
-          </div>
-        </div>
-      </div>
-    `;
-
-    const canvas = document.getElementById('ac-canvas');
-    const ctx = canvas.getContext('2d');
-    const stampEl = document.getElementById('ac-stamp-hp');
-    const timeEl = document.getElementById('ac-time');
-    const wrapEl = document.getElementById('ac-wrap');
-
-    function finishBattle(cleared) {
-      if (finished) return;
-      finished = true;
-      clearLoops();
-      if (!cleared) wrapEl.classList.add('shake');
-      const ratio = (STAMP_MAX - Math.max(0, stampHp)) / STAMP_MAX;
-      const dmg = cleared ? 25 : Math.min(20, Math.round(ratio * 22));
-      const pts = Math.round((cleared ? 180 : Math.round(ratio * 95)) * agent.scoreMultiplier);
-      onPhaseDone({
-        cleared,
-        dmg,
-        pts,
-        toast: cleared
-          ? `🐾 TIMBRO DI ZAMPA SEQUESTRATO! -25 HP (+${pts} pt)`
-          : `💥 Assalto respinto! Danno parziale al Decreto: -${dmg} HP`
+      document.querySelectorAll('[data-rpg-move]').forEach(btn => {
+        btn.addEventListener('click', () => executePlayerMove(Number(btn.dataset.rpgMove)));
       });
     }
 
-    function drawBattle() {
-      ctx.fillStyle = '#090f1d';
-      ctx.fillRect(0, 0, W, H);
-
-      // 3 Corsie Studio Ovale
-      for (let r = 0; r < LANES; r++) {
-        ctx.fillStyle = r % 2 === 0 ? 'rgba(16,185,129,0.05)' : 'rgba(245,158,11,0.04)';
-        ctx.fillRect(0, r * 90, W, 90);
-        ctx.strokeStyle = 'rgba(148,163,184,0.12)';
-        ctx.beginPath(); ctx.moveTo(0, (r + 1) * 90); ctx.lineTo(W, (r + 1) * 90); ctx.stroke();
-      }
-
-      if (hissFlash > 0) {
-        ctx.fillStyle = `rgba(168, 85, 247, ${hissFlash * 0.35})`;
-        ctx.fillRect(0, 0, W, H);
-      }
-
-      // Zona Trumper + Timbro di Zampa a destra
-      ctx.fillStyle = 'rgba(153, 27, 27, 0.35)';
-      ctx.fillRect(STAMP_X - 24, 6, 56, H - 12);
-      ctx.strokeStyle = '#ef4444';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(STAMP_X - 24, 6, 56, H - 12);
-
-      ctx.font = '26px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('😾', STAMP_X + 4, 80);
-      ctx.fillText('🐾', STAMP_X + 4, 140);
-      ctx.font = 'bold 10px monospace';
-      ctx.fillStyle = '#fde047';
-      ctx.fillText('TIMBRO', STAMP_X + 4, 174);
-      // Barra HP Timbro
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(STAMP_X - 18, 190, 44, 10);
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(STAMP_X - 18, 190, 44 * Math.max(0, stampHp / STAMP_MAX), 10);
-
-      // Alleati gatti
-      for (const a of allies) {
-        if (!a.alive) continue;
-        ctx.fillStyle = '#0f172a';
-        ctx.strokeStyle = a.color;
-        ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.roundRect(a.x - 16, a.y - 16, 32, 32, 8); ctx.fill(); ctx.stroke();
-        ctx.font = 'bold 11px monospace';
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(a.id.slice(0, 2).toUpperCase(), a.x, a.y + 1);
-        // Barra HP
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(a.x - 14, a.y + 19, 28, 4);
-        ctx.fillStyle = '#10b981';
-        ctx.fillRect(a.x - 14, a.y + 19, 28 * (a.hp / a.maxHp), 4);
-      }
-
-      // Nemici
-      for (const e of enemies) {
-        if (!e.alive) continue;
-        ctx.font = '22px sans-serif';
-        ctx.fillText(e.icon, e.x, e.y);
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(e.x - 12, e.y + 15, 24, 4);
-        ctx.fillStyle = e.slowTimer > 0 ? '#38bdf8' : '#ef4444';
-        ctx.fillRect(e.x - 12, e.y + 15, 24 * Math.max(0, e.hp / e.maxHp), 4);
-      }
-
-      // Proiettili
-      for (const p of projectiles) {
-        ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.aoe ? 6 : 4, 0, Math.PI * 2); ctx.fill();
-      }
-
-      // FX lampi
-      for (const f of fx) {
-        ctx.globalAlpha = Math.max(0, f.life * 2.5);
-        ctx.font = 'bold 11px monospace';
-        ctx.fillStyle = f.color;
-        ctx.fillText(f.text, f.x, f.y);
-      }
-      ctx.globalAlpha = 1;
+    function renderUnitCard(idx) {
+      const u = party[idx];
+      const isTurn = !busy && idx === actorIdx && u.hp > 0;
+      const dead = u.hp <= 0;
+      return `
+        <div class="flex items-center gap-2 p-2 rounded-xl border-2 transition ${dead ? 'border-slate-800 bg-slate-950/60 opacity-40 grayscale' : isTurn ? 'border-amber-300 ring-2 ring-amber-300/60 bg-slate-800/90' : `${u.agent.borderClass} bg-slate-900/80`}">
+          ${renderAgentAvatar(u.agent, 'w-10 h-10')}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-black text-xs text-white truncate">${u.agent.name}</span>
+              <span class="font-mono text-[9px] font-bold ${u.hp <= u.maxHp * 0.3 ? 'text-red-400' : 'text-emerald-300'}">${Math.max(0, u.hp)}/${u.maxHp}</span>
+            </div>
+            <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden mt-1 border border-slate-800">
+              <div class="h-full ${u.hp <= u.maxHp * 0.3 ? 'bg-red-500' : 'bg-emerald-400'} transition-all" style="width:${Math.max(0, (u.hp / u.maxHp) * 100)}%"></div>
+            </div>
+            ${u.shield ? '<div class="font-mono text-[8px] text-sky-300 font-bold mt-0.5">🛡️ SCUDO ATTIVO</div>' : ''}
+          </div>
+        </div>
+      `;
     }
 
-    function loop(now) {
-      if (finished) return;
-      if (lastTime === null) lastTime = now;
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
+    function executePlayerMove(moveIdx) {
+      if (busy) return;
+      const actor = party[actorIdx];
+      const move = RPG_MOVES[actor.id][moveIdx];
+      busy = true;
 
-      if (!state.paused) {
-        battleTime -= dt;
-        if (timeEl) timeEl.textContent = `${Math.max(0, Math.ceil(battleTime))}s`;
-        if (hissFlash > 0) hissFlash = Math.max(0, hissFlash - dt * 1.4);
-
-        spawnTimer -= dt;
-        if (spawnTimer <= 0) {
-          spawnTimer = 1.65;
-          spawnEnemy();
-        }
-
-        // Attacco alleati
-        for (const a of allies) {
-          if (!a.alive) continue;
-          a.cd -= dt;
-          if (a.cd <= 0) {
-            a.cd = a.rate;
-            projectiles.push({
-              lane: a.lane,
-              x: a.x + 16,
-              y: a.y,
-              vx: 230,
-              dmg: a.dmg,
-              aoe: a.aoe,
-              slow: a.slow,
-              color: a.color,
-              alive: true
-            });
+      if (move.kind === 'heal') {
+        haptic('hit');
+        for (const u of party) {
+          if (u.hp > 0) {
+            u.hp = Math.min(u.maxHp, u.hp + move.power);
+            u.shield = true;
           }
         }
+        logMsg = `🛡️ ${actor.agent.name} usa ${move.name}: +${move.power} HP e Scudo a tutta la squadra!`;
+      } else {
+        let dmg = move.power * cmdPower.dmgMult;
+        if (actor.row === 'front') dmg *= 1.2;
+        let isCrit = false;
+        if (roundNum === 1 && cmdPower.firstTurnCrit) {
+          dmg *= 1.8;
+          isCrit = true;
+        } else if (move.critChance && state.rng() < move.critChance) {
+          dmg *= 1.5;
+          isCrit = true;
+        }
+        if (bossMarked) {
+          dmg *= 1.6;
+          bossMarked = false;
+        }
+        dmg = Math.round(dmg);
+        bossHp = Math.max(0, bossHp - dmg);
+        haptic('hit');
 
-        // Movimento proiettili
-        for (let i = projectiles.length - 1; i >= 0; i--) {
-          const p = projectiles[i];
-          if (!p.alive) { projectiles.splice(i, 1); continue; }
-          p.x += p.vx * dt;
-
-          // Colpisce nemico nella stessa corsia
-          const hitEnemy = enemies.find(e => e.alive && e.lane === p.lane && Math.abs(e.x - p.x) < 16);
-          if (hitEnemy) {
-            p.alive = false;
-            if (p.aoe) {
-              for (const e of enemies) {
-                if (e.alive && e.lane === p.lane) e.hp -= p.dmg;
-              }
-              fx.push({ x: hitEnemy.x, y: hitEnemy.y - 12, text: 'FSSSSSH!', color: '#e879f9', life: 0.45 });
-            } else {
-              hitEnemy.hp -= p.dmg;
-              if (p.slow) hitEnemy.slowTimer = 2.0;
-            }
-            continue;
-          }
-
-          // Colpisce il Timbro di Zampa!
-          if (p.x >= STAMP_X - 18) {
-            p.alive = false;
-            stampHp = Math.max(0, stampHp - p.dmg * 0.45);
-            if (stampEl) stampEl.textContent = `${Math.round(stampHp)}%`;
-            fx.push({ x: STAMP_X, y: p.y - 10, text: `-${Math.round(p.dmg * 0.45)}`, color: '#fde047', life: 0.4 });
-            if (stampHp <= 0) {
-              drawBattle();
-              finishBattle(true);
-              return;
-            }
-          }
+        if (move.weaken) bossWeakTurns = Math.max(bossWeakTurns, 2);
+        if (move.kind === 'mark') bossMarked = true;
+        if (move.kind === 'reckless') {
+          actor.hp = Math.max(1, actor.hp - move.recoil);
         }
 
-        // Movimento e attacco nemici
-        for (let i = enemies.length - 1; i >= 0; i--) {
-          const e = enemies[i];
-          if (!e.alive || e.hp <= 0) {
-            if (e.alive) fx.push({ x: e.x, y: e.y, text: '💥', color: '#fbbf24', life: 0.35 });
-            e.alive = false;
-            enemies.splice(i, 1);
-            continue;
-          }
-          if (e.slowTimer > 0) e.slowTimer -= dt;
-          const blocker = allies.find(a => a.alive && a.lane === e.lane && e.x - a.x <= 28 && e.x >= a.x - 10);
-          if (blocker) {
-            e.cd -= dt;
-            if (e.cd <= 0) {
-              e.cd = 0.85;
-              blocker.hp -= e.dmg;
-              if (blocker.hp <= 0) blocker.alive = false;
-            }
-          } else {
-            const spd = e.slowTimer > 0 ? e.speed * 0.55 : e.speed;
-            e.x -= spd * dt;
-            if (e.x < 10) e.alive = false;
-          }
-        }
-
-        for (let i = fx.length - 1; i >= 0; i--) {
-          fx[i].y -= 24 * dt;
-          fx[i].life -= dt;
-          if (fx[i].life <= 0) fx.splice(i, 1);
-        }
-
-        const anyAlive = allies.some(a => a.alive);
-        if (!anyAlive || battleTime <= 0) {
-          drawBattle();
-          finishBattle(stampHp <= 0);
-          return;
-        }
+        logMsg = `${isCrit ? '⚡ CRITICO! ' : '💥 '}${actor.agent.name} usa ${move.name}: -${dmg} HP a Trumper!`;
       }
 
-      drawBattle();
-      state.activeRaf = requestAnimationFrame(loop);
+      renderBattleUi();
+      const bossBox = document.getElementById('rpg-boss-box');
+      if (bossBox && move.kind !== 'heal') {
+        bossBox.classList.add('shake');
+      }
+
+      if (bossHp <= 0) {
+        state.activeSubTimer = setTimeout(() => {
+          const aliveCount = party.filter(u => u.hp > 0).length;
+          const pts = Math.round((160 + aliveCount * 20) * commanderAgent.scoreMultiplier);
+          onPhaseDone({
+            cleared: true,
+            dmg: 25,
+            pts,
+            toast: `🏆 TRUMPER KO NELLA BATTAGLIA RPG! -25 HP (+${pts} pt)`
+          });
+        }, 700);
+        return;
+      }
+
+      state.activeSubTimer = setTimeout(() => {
+        const nextIdx = nextLivingActor(actorIdx + 1);
+        if (nextIdx !== -1) {
+          actorIdx = nextIdx;
+          busy = false;
+          renderBattleUi();
+        } else {
+          executeBossTurn();
+        }
+      }, 650);
     }
 
-    drawBattle();
-    state.activeRaf = requestAnimationFrame(loop);
+    function executeBossTurn() {
+      const frontAlive = party.filter(u => u.row === 'front' && u.hp > 0);
+      const allAlive = party.filter(u => u.hp > 0);
+      const bossAttacks = [
+        { name: '✍️ Firma Decreto!', aoe: false, base: 34 },
+        { name: '🍍 Pioggia Hawaiana!', aoe: true, base: 20 },
+        { name: '📢 Tweet Presidenziale!', aoe: false, base: 38 }
+      ];
+      const atk = bossAttacks[Math.floor(state.rng() * bossAttacks.length)];
+      const weakMult = bossWeakTurns > 0 ? 0.75 : 1.0;
+      if (bossWeakTurns > 0 && bossWeakTurns < 50) bossWeakTurns--;
+
+      haptic('error');
+
+      if (atk.aoe) {
+        for (const u of allAlive) {
+          let d = Math.round(atk.base * weakMult * (u.row === 'back' ? 0.65 : 1.0));
+          if (u.shield) { d = Math.round(d * 0.6); u.shield = false; }
+          u.hp = Math.max(0, u.hp - d);
+        }
+        logMsg = `😾 Trumper lancia ${atk.name} su tutta la squadra!`;
+      } else {
+        const pool = frontAlive.length ? frontAlive : allAlive;
+        const victim = pool[Math.floor(state.rng() * pool.length)];
+        let d = Math.round(atk.base * weakMult * (victim.row === 'back' ? 0.65 : 1.0));
+        if (victim.shield) { d = Math.round(d * 0.55); victim.shield = false; }
+        victim.hp = Math.max(0, victim.hp - d);
+        logMsg = `😾 Trumper usa ${atk.name} su ${victim.agent.name} (-${d} HP)!`;
+      }
+
+      renderBattleUi();
+
+      const stillAlive = party.some(u => u.hp > 0);
+      if (!stillAlive) {
+        state.activeSubTimer = setTimeout(() => {
+          const ratio = (BOSS_MAX_HP - bossHp) / BOSS_MAX_HP;
+          const dmg = Math.min(20, Math.round(ratio * 22));
+          const pts = Math.round(ratio * 100 * commanderAgent.scoreMultiplier);
+          onPhaseDone({
+            cleared: false,
+            dmg,
+            pts,
+            toast: `💥 Squadra stordita! Danno parziale al Decreto: -${dmg} HP`
+          });
+        }, 850);
+        return;
+      }
+
+      state.activeSubTimer = setTimeout(() => {
+        roundNum++;
+        actorIdx = nextLivingActor(0);
+        busy = false;
+        renderBattleUi();
+      }, 850);
+    }
+
+    renderBattleUi();
   }
 
-  renderPrep();
+  renderFormationPrep();
 }

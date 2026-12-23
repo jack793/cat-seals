@@ -262,6 +262,7 @@ function runVolleyTapGame(stage, agent, onFinish) {
       if (combo > maxCombo) maxCombo = combo;
       stagePoints += PERFECT_PTS;
       hitHistory.push('perfect');
+      haptic('hit');
       spawnFeedback(`⭐ PERFETTO! +${PERFECT_PTS}`, 'gold');
       if (hits < TARGET_HITS) pickNextZone();
     } else if (dist <= halfGood) {
@@ -270,12 +271,14 @@ function runVolleyTapGame(stage, agent, onFinish) {
       if (combo > maxCombo) maxCombo = combo;
       stagePoints += GOOD_PTS;
       hitHistory.push('good');
+      haptic('hit');
       spawnFeedback(`🔥 ACE! +${GOOD_PTS}`, 'emerald');
       if (hits < TARGET_HITS) pickNextZone();
     } else {
       misses++;
       combo = 0;
       stagePoints -= MISS_PENALTY;
+      haptic('error');
       spawnFeedback(`💥 FUORI! -${MISS_PENALTY}`, 'red');
     }
 

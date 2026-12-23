@@ -302,6 +302,7 @@ function runQteGame(stage, agent, onFinish) {
       if (seqPos >= seq.length) {
         stagePoints += WAVE_BONUS;
         danger = Math.max(6, danger - wavePushBack);
+        haptic('hit');
         spawnPopup(`🌟 ONDATA ${waveIdx + 1} RESPINTA! +${WAVE_BONUS}`, 'gold');
         flashArena('gold');
         waveIdx++;
@@ -330,6 +331,7 @@ function runQteGame(stage, agent, onFinish) {
       combo = 0;
       stagePoints -= ERR_PENALTY;
       danger = Math.min(99, danger + 16);
+      haptic('error');
       spawnPopup(`💥 MOSSA SBAGLIATA! -${ERR_PENALTY}`, 'red');
       flashArena('red');
     }

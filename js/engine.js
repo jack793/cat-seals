@@ -137,6 +137,19 @@ function updateHUD() {
   document.getElementById('hud-score').textContent = state.score;
 }
 
+// Feedback aptico su dispositivi mobile supportati (no-op silenzioso altrove)
+function haptic(kind = 'error') {
+  try {
+    if (!navigator || typeof navigator.vibrate !== 'function') return;
+    if (kind === 'error') navigator.vibrate([45, 35, 65]);
+    else if (kind === 'hit') navigator.vibrate(20);
+    else if (kind === 'heavy') navigator.vibrate([60, 40, 90]);
+    else if (kind === 'victory') navigator.vibrate([90, 50, 90, 50, 140, 60, 220]);
+  } catch {
+    // Ignora su browser senza supporto vibrazione
+  }
+}
+
 // Calcola il Bonus Rischio quando il giocatore sceglie un agente con stat bassa per lo stage
 function getRiskBonus(agent, stage) {
   const statVal = agent.stats[stage.bestStat] || 3;

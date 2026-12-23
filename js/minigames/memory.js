@@ -69,6 +69,7 @@ function runMemoryGame(stage, agent, onFinish) {
         if (s1 === s2) {
           c1.classList.add('matched', 'bg-emerald-500/20', 'border-emerald-500');
           c2.classList.add('matched', 'bg-emerald-500/20', 'border-emerald-500');
+          haptic('hit');
           matched++;
           progressEl.textContent = `${matched}/${icons.length}`;
           flipped = [];
@@ -78,6 +79,7 @@ function runMemoryGame(stage, agent, onFinish) {
             onFinish(pts, true, `${agent.name} ha bonificato tutte le 16 coppie nel borsone di Brina!`);
           }
         } else {
+          haptic('error');
           setTimeout(() => {
             c1.classList.remove('bg-slate-700', 'border-emerald-400');
             c2.classList.remove('bg-slate-700', 'border-emerald-400');

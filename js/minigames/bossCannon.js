@@ -95,26 +95,26 @@ function renderSecretBoss() {
     {
       id: 'cannon',
       title: '🚀 FASE 1: Cannone Tattico',
-      subtitle: 'Punta e spara tra gli scudi mobili!',
+      subtitle: 'Tocca o trascina sull’arena per mirare con il laser, poi rilascia per sparare! Centra Trumper 5 volte evitando gli scudi mobili.',
       powers: CANNON_POWERS
     },
     {
       id: 'bomb',
-      title: '💣 FASE 2: Bomba all’Ananas',
-      subtitle: 'Ricomponi il puzzle 3×3 e premi DISINNESCA!',
+      title: '💣 FASE 2: Bomba all’Ananas (5×5)',
+      subtitle: 'Tocca 2 tessere per scambiarle e ricomporre tutte e 25 le tessere della Bomba Ananas, poi premi DISINNESCA prima che scada il tempo!',
       powers: BOMB_POWERS
     },
     {
       id: 'snake',
       title: '🐍 FASE 3: Cat-Snake Tattico',
-      subtitle: 'Divora le clausole nello Studio Ovale!',
+      subtitle: 'Usa le frecce per guidare il tuo agente nello Studio Ovale: divora tutte le clausole 📜 evitando i muri, la tua coda e i timbri rossi 🚫.',
       powers: SNAKE_POWERS
     },
     {
-      id: 'autochess',
-      title: '♟️ FASE 4: Assalto Auto-Chess',
-      subtitle: 'Schiera i gatti e strappa il Timbro di Zampa!',
-      powers: AUTOCHESS_POWERS
+      id: 'rpg',
+      title: '⚔️ FASE 4: Battaglia RPG Finale',
+      subtitle: 'Schiera la squadra (2 in Avanguardia davanti, 2 in Retroguardia dietro) e usa a turno i poteri speciali per azzerare gli HP di Cat-President Trumper!',
+      powers: RPG_POWERS
     }
   ];
 
@@ -159,13 +159,13 @@ function renderSecretBoss() {
           </div>
         </div>
 
-        <!-- Preview Micro-Gioco della Fase corrente -->
-        <div class="bg-slate-900/90 border border-amber-400/50 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="font-mono font-extrabold text-xs text-amber-300 truncate">${currentPhase.title}</div>
-            <div class="font-mono text-[10px] text-slate-300 truncate">${currentPhase.subtitle}</div>
+        <!-- Preview Micro-Gioco della Fase corrente (mai troncato!) -->
+        <div class="bg-slate-900/90 border border-amber-400/50 rounded-2xl px-3.5 py-3 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-mono font-extrabold text-xs text-amber-300">${currentPhase.title}</div>
+            <span class="text-[10px] font-mono text-emerald-300 font-bold shrink-0">Scegli chi mandare!</span>
           </div>
-          <span class="text-[10px] font-mono text-emerald-300 font-bold shrink-0">Scegli chi mandare!</span>
+          <p class="text-[11px] text-slate-200 leading-relaxed">${currentPhase.subtitle}</p>
         </div>
 
         <!-- Griglia scelta Agente per questo turno (mostra il potere specifico per questo micro-gioco) -->
@@ -205,7 +205,7 @@ function renderSecretBoss() {
         if (currentPhase.id === 'cannon') return runCannonTurn(agent);
         if (currentPhase.id === 'bomb') return runBossBombPuzzlePhase(agent, decreeHp, done);
         if (currentPhase.id === 'snake') return runBossSnakePhase(agent, decreeHp, done);
-        if (currentPhase.id === 'autochess') return runBossAutoChessPhase(agent, decreeHp, done);
+        if (currentPhase.id === 'rpg') return runBossRpgPhase(agent, decreeHp, done);
       });
     });
   }
@@ -213,8 +213,10 @@ function renderSecretBoss() {
   function runCannonTurn(agent) {
     clearLoops();
     const power = CANNON_POWERS[agent.id];
-    const W = 360;
-    const H = 430;
+    // Adattivo: Portrait allungato su mobile, Landscape ampio su desktop
+    const isDesktop = window.innerWidth >= 768;
+    const W = isDesktop ? 540 : 360;
+    const H = isDesktop ? 360 : 510;
     const TURRET_X = W / 2;
     const TURRET_Y = H - 34;
 
@@ -233,28 +235,17 @@ function renderSecretBoss() {
     // Bersaglio Trumper + Decreto in alto
     const target = {
       x: W / 2,
-      y: 58,
-      w: 76,
+      y: 54,
+      w: 78,
       h: 46,
-      vx: (78 + phase * 26) * power.slowFactor * (state.rng() > 0.5 ? 1 : -1)
+      vx: (isDesktop ? 115 : 88) * power.slowFactor * (state.rng() > 0.5 ? 1 : -1)
     };
 
-    // Scudi mobili in base alla fase
-    const shields = [];
-    if (phase === 0) {
-      shields.push({ x: W / 2, y: 205, w: 96, h: 14, vx: 105 * power.slowFactor, kind: 'shield' });
-    } else if (phase === 1) {
-      shields.push({ x: 95, y: 165, w: 92, h: 14, vx: 125 * power.slowFactor, kind: 'shield' });
-      shields.push({ x: 265, y: 255, w: 92, h: 14, vx: -135 * power.slowFactor, kind: 'shield' });
-    } else if (phase === 2) {
-      shields.push({ x: 110, y: 150, w: 96, h: 14, vx: 155 * power.slowFactor, kind: 'shield' });
-      shields.push({ x: 250, y: 270, w: 96, h: 14, vx: -150 * power.slowFactor, kind: 'shield' });
-      shields.push({ x: W / 2, y: 210, w: 54, h: 26, vx: 120 * power.slowFactor, kind: 'drone' });
-    } else {
-      shields.push({ x: 80, y: 135, w: 88, h: 13, vx: 175 * power.slowFactor, kind: 'shield' });
-      shields.push({ x: 270, y: 210, w: 94, h: 14, vx: -185 * power.slowFactor, kind: 'shield' });
-      shields.push({ x: 150, y: 285, w: 82, h: 13, vx: 160 * power.slowFactor, kind: 'shield' });
-    }
+    // Scudi mobili calibrati su altezza arena
+    const shields = [
+      { x: W * 0.35, y: Math.round(H * 0.44), w: isDesktop ? 118 : 96, h: 14, vx: (isDesktop ? 150 : 118) * power.slowFactor, kind: 'shield' },
+      { x: W * 0.65, y: Math.round(H * 0.64), w: isDesktop ? 100 : 82, h: 14, vx: -(isDesktop ? 135 : 108) * power.slowFactor, kind: 'shield' }
+    ];
 
     const shots = [];
     const particles = [];
@@ -267,8 +258,8 @@ function renderSecretBoss() {
           <div class="flex items-center gap-2 min-w-0">
             ${renderAgentAvatar(agent, 'w-9 h-9')}
             <div class="min-w-0">
-              <div class="text-xs font-black text-white truncate">${agent.name} • Fase ${phase + 1}/4</div>
-              <div class="text-[10px] font-mono text-amber-300 truncate">${power.badge}</div>
+              <div class="text-xs font-black text-white">${agent.name} • Fase 1/4</div>
+              <div class="text-[10px] font-mono text-amber-300">${power.badge}</div>
             </div>
           </div>
           <div class="text-right font-mono shrink-0">
@@ -277,12 +268,12 @@ function renderSecretBoss() {
           </div>
         </div>
 
-        <!-- Arena Punta e Spara -->
+        <!-- Arena Punta e Spara (Portrait su mobile, Landscape su desktop) -->
         <div id="bc-wrap" class="bg-cardDark border-2 border-red-500/40 rounded-3xl p-2.5 flex flex-col items-center gap-2 shadow-2xl">
-          <div class="w-full max-w-[360px] aspect-[360/430] rounded-2xl overflow-hidden border-2 border-amber-400/50 bg-slate-950 relative touch-none select-none">
+          <div class="w-full ${isDesktop ? 'max-w-[540px]' : 'max-w-[360px]'} rounded-2xl overflow-hidden border-2 border-amber-400/50 bg-slate-950 relative touch-none select-none" style="aspect-ratio:${W}/${H}">
             <canvas id="bc-canvas" width="${W}" height="${H}" class="w-full h-full block cursor-crosshair"></canvas>
             <div id="bc-hint" class="absolute bottom-14 inset-x-3 text-center pointer-events-none transition-opacity duration-300">
-              <span class="inline-block px-3 py-1 rounded-full bg-slate-950/85 border border-emerald-400/60 font-mono text-[10px] font-bold text-emerald-300 animate-pulse">
+              <span class="inline-block px-3 py-1.5 rounded-xl bg-slate-950/90 border border-emerald-400/60 font-mono text-[10px] font-bold text-emerald-300 animate-pulse">
                 🎯 TOCCA O TRASCINA PER MIRARE • RILASCIA PER SPARARE!
               </span>
             </div>
@@ -676,6 +667,7 @@ function renderSecretBoss() {
             sh.alive = false;
             hits++;
             bossFlash = 0.22;
+            haptic('hit');
             if (hitsEl) hitsEl.textContent = `${hits}/${TARGET_HITS}`;
             spawnBurst(sh.x, sh.y, '#fbbf24', 18);
             spawnText(target.x, target.y - 24, '💥 COLPITO! -5 HP', '#fde047');
@@ -707,6 +699,7 @@ function renderSecretBoss() {
                 spawnText(sh.x, sh.y - 10, '🔥 PERFORATO!', '#e879f9');
               } else if (!sh.piercedIds.has(si)) {
                 sh.alive = false;
+                haptic('error');
                 spawnBurst(sh.x, sh.y, '#f87171', 10);
                 spawnText(sh.x, sh.y - 10, s.kind === 'drone' ? '🍍 BLOCCATO!' : '🛡️ SCUDO!', '#fca5a5');
                 break;

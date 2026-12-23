@@ -54,8 +54,8 @@ function runCatchGame(stage, agent, onFinish) {
         </span>
       </div>
 
-      <!-- Arena Palestra USA con caduta verso la Pizza -->
-      <div id="catch-arena" class="w-full h-[350px] sm:h-[380px] bg-gradient-to-b from-slate-950 via-slate-900 to-amber-950/35 border-2 border-emerald-500/35 rounded-3xl relative overflow-hidden shadow-2xl select-none transition-colors">
+      <!-- Arena Palestra USA (verticale/portrait su mobile, più larga/landscape su desktop) -->
+      <div id="catch-arena" class="w-full h-[440px] sm:h-[410px] md:h-[340px] bg-gradient-to-b from-slate-950 via-slate-900 to-amber-950/35 border-2 border-emerald-500/35 rounded-3xl relative overflow-hidden shadow-2xl select-none transition-colors">
         <!-- Linee campo palestra stilizzate -->
         <div class="absolute inset-0 bg-[linear-gradient(rgba(245,158,11,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(245,158,11,0.05)_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none"></div>
         <div class="absolute top-2 inset-x-0 text-center font-mono text-[9px] text-slate-500 uppercase tracking-widest pointer-events-none">
@@ -195,18 +195,21 @@ function runCatchGame(stage, agent, onFinish) {
         combo++;
         if (combo > maxCombo) maxCombo = combo;
         rawPts += hitValue;
+        haptic('hit');
         spawnPopup(item.xPct, item.y, `💥 +${hitValue}`, 'emerald');
       } else if (kind === 'gold_pineapple') {
         caught++;
         combo++;
         if (combo > maxCombo) maxCombo = combo;
         rawPts += goldValue;
+        haptic('hit');
         spawnPopup(item.xPct, item.y, `👑 SUPER +${goldValue}!`, 'gold');
         flashArena('gold');
       } else {
         kibbleHits++;
         combo = 0;
         rawPts -= 35;
+        haptic('error');
         spawnPopup(item.xPct, item.y, '🥩 NO! -35', 'red');
         flashArena('red');
       }
@@ -260,6 +263,7 @@ function runCatchGame(stage, agent, onFinish) {
             pizzaHits++;
             combo = 0;
             rawPts -= pen;
+            haptic('error');
             spawnPopup(wobbleX, pizzaImpactY - 12, `🍕 SULLA PIZZA! -${pen}`, 'red');
             flashArena('red');
             pizzaZone.classList.add('bg-red-600/40');

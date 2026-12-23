@@ -1,6 +1,43 @@
 /*************************************************************************
- * MAIN — Bootstrap applicazione e listener globali
+ * MAIN — Bootstrap applicazione, PWA install e listener globali
  *************************************************************************/
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('btn-install-pwa');
+  if (btn) btn.classList.remove('hidden');
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  const btn = document.getElementById('btn-install-pwa');
+  if (btn) btn.classList.add('hidden');
+  showToast('📲 CAT-SEALs installata sul dispositivo!', 'emerald');
+});
+
+function isRunningStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function triggerPwaInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(() => {
+      deferredInstallPrompt = null;
+    });
+  } else {
+    showToast('📱 Su iPhone/Safari: tocca Condividi → "Aggiungi alla schermata Home"', 'gold');
+  }
+}
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
 document.getElementById('btn-exit-cancel').addEventListener('click', closeExitModal);
 document.getElementById('btn-exit-confirm').addEventListener('click', () => {
   closeExitModal();
