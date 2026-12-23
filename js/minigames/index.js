@@ -18,9 +18,9 @@ function launchMinigame(stage, agent) {
     updateHUD();
 
     if (typeof unlockPremietto === 'function') {
-      if (success && agent.id === 'gigio') unlockPremietto('win_gigio');
-      if (success && agent.id === 'niko') unlockPremietto('win_niko');
-      if (success && agent.id === 'sami') unlockPremietto('win_sami');
+      if (success && agent.id === 'gigio' && stage.id === 's1') unlockPremietto('win_gigio');
+      if (success && agent.id === 'niko' && stage.id === 's2') unlockPremietto('win_niko');
+      if (success && agent.id === 'sami' && stage.id === 's3') unlockPremietto('win_sami');
       if (success && riskBonus >= 90) unlockPremietto('high_risk_win');
       if (!success) unlockPremietto('fusa_consolazione');
     }
