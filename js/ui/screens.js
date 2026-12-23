@@ -70,7 +70,7 @@ function renderTitleScreen(onEnter) {
           `}
         </div>
 
-        <!-- Grande bottone stile Call of Duty -->
+        <!-- Grande bottone stile Call of Duty + Pannello Password Atto 1 -->
         <div class="relative z-10 space-y-2.5">
           <button id="btn-cod-access" class="cod-btn w-full py-5 px-5 bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:from-emerald-400 hover:via-teal-300 hover:to-amber-300 transition text-slate-950 flex flex-col items-center justify-center border-2 border-white/25">
             <span class="font-mono text-[10px] font-black uppercase tracking-[0.28em] text-slate-950/75">
@@ -80,28 +80,107 @@ function renderTitleScreen(onEnter) {
               ▶ ACCESSO MISSIONE
             </span>
           </button>
+
+          <!-- Terminale inserimento password Atto 1 (si apre al click del bottone) -->
+          <form id="cod-auth-panel" class="hidden terminal-screen border-2 border-amber-400/70 rounded-2xl p-3.5 space-y-2.5 pop-in">
+            <div class="flex items-center justify-between font-mono text-[10px]">
+              <span class="text-amber-300 font-extrabold uppercase tracking-wider">🔐 PASSWORD ATTO 1</span>
+              <span id="cod-auth-status" class="text-emerald-400/80 uppercase">IN ATTESA</span>
+            </div>
+            <div class="relative flex items-center">
+              <input
+                id="cod-password-input"
+                type="password"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Inserisci codice di accesso..."
+                class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-950 border-2 border-emerald-500/40 focus:border-amber-400 focus:outline-none text-white font-mono text-sm placeholder:text-slate-600"
+              />
+              <button id="btn-toggle-pwd" type="button" title="Mostra/Nascondi" class="absolute right-2 px-2 py-1 rounded-lg text-slate-400 hover:text-amber-300 text-xs font-mono">
+                👁
+              </button>
+            </div>
+            <div id="cod-auth-error" class="hidden font-mono text-[11px] font-bold text-red-400 text-center">
+              ❌ ACCESSO NEGATO — PASSWORD ERRATA
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button id="btn-cod-cancel" type="button" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-mono text-[11px] font-bold uppercase">
+                Indietro
+              </button>
+              <button id="btn-cod-submit" type="submit" class="col-span-2 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-amber-400 hover:from-emerald-400 hover:to-amber-300 text-slate-950 font-mono text-xs font-black uppercase tracking-wider">
+                🔓 Sblocca Atto 1
+              </button>
+            </div>
+          </form>
+
           <div class="flex items-center justify-between font-mono text-[9px] text-slate-400 uppercase px-1">
             <span>SAT-LINK: CONNESSO</span>
-            <span>TOCCA PER SCHIERARE LA SQUADRA</span>
+            <span>PROTOCOLLO ATTO 1 • PROTETTO</span>
           </div>
         </div>
       </div>
     </div>
   `;
 
+  const act1Password = (ACTS[0] && ACTS[0].accessPassword) || 'p4st1s0p4s0';
   const accessBtn = document.getElementById('btn-cod-access');
-  const labelEl = document.getElementById('btn-cod-label');
+  const authPanel = document.getElementById('cod-auth-panel');
+  const pwdInput = document.getElementById('cod-password-input');
+  const togglePwdBtn = document.getElementById('btn-toggle-pwd');
+  const errEl = document.getElementById('cod-auth-error');
+  const statusEl = document.getElementById('cod-auth-status');
+  const submitBtn = document.getElementById('btn-cod-submit');
   let entering = false;
 
   accessBtn.addEventListener('click', () => {
+    accessBtn.classList.add('hidden');
+    authPanel.classList.remove('hidden');
+    errEl.classList.add('hidden');
+    setTimeout(() => pwdInput && pwdInput.focus(), 60);
+  });
+
+  document.getElementById('btn-cod-cancel').addEventListener('click', () => {
     if (entering) return;
-    entering = true;
-    accessBtn.disabled = true;
-    if (labelEl) labelEl.textContent = '✓ ACCESSO CONSENTITO';
-    state.activeSubTimer = setTimeout(() => {
-      clearLoops();
-      onEnter();
-    }, 320);
+    authPanel.classList.add('hidden');
+    accessBtn.classList.remove('hidden');
+    pwdInput.value = '';
+    errEl.classList.add('hidden');
+  });
+
+  togglePwdBtn.addEventListener('click', () => {
+    const isHidden = pwdInput.type === 'password';
+    pwdInput.type = isHidden ? 'text' : 'password';
+    togglePwdBtn.textContent = isHidden ? '🙈' : '👁';
+    pwdInput.focus();
+  });
+
+  authPanel.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (entering) return;
+
+    if (pwdInput.value.trim() === act1Password) {
+      entering = true;
+      errEl.classList.add('hidden');
+      pwdInput.disabled = true;
+      submitBtn.disabled = true;
+      statusEl.textContent = 'AUTORIZZATO';
+      statusEl.className = 'text-emerald-300 font-extrabold uppercase';
+      submitBtn.textContent = '✓ ACCESSO CONSENTITO';
+      state.activeSubTimer = setTimeout(() => {
+        clearLoops();
+        onEnter();
+      }, 360);
+    } else {
+      errEl.classList.remove('hidden');
+      statusEl.textContent = 'NEGATO';
+      statusEl.className = 'text-red-400 font-extrabold uppercase';
+      authPanel.classList.remove('shake');
+      void authPanel.offsetWidth;
+      authPanel.classList.add('shake');
+      pwdInput.select();
+      pwdInput.focus();
+    }
   });
 }
 

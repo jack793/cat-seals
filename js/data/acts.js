@@ -6,6 +6,7 @@ const ACTS = [
     id: 'act1',
     title: 'Atto 1: Operazione Marzo USA',
     subtitle: 'Salva Brina dalla pizza all’ananas!',
+    accessPassword: 'p4st1s0p4s0',
     secretUnlockScore: 1000,
     unlockedByDefault: true,
     eventsPool: [
