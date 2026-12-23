@@ -81,39 +81,42 @@ function getTrumperMiniSvg(sizeClass = 'w-12 h-12') {
 function renderSecretBoss() {
   clearLoops();
   state.inMission = true;
+  if (typeof setMusic === 'function') setMusic('boss');
+  if (typeof sfx === 'function') sfx('bossLaugh');
   if (!state.devMode) {
     state.preBossScore = state.score;
   }
 
   const act = getCurrentAct();
   const boss = act.secretBoss;
+  const BOSS_TOTAL_HP = 500;
   let phase = 0; // 0..3 (4 fasi totali)
-  let decreeHp = 100;
+  let decreeHp = BOSS_TOTAL_HP;
   const usedAgents = {}; // { gigio: 'ok' | 'hit' }
 
   const BOSS_PHASES = [
     {
       id: 'cannon',
-      title: '🚀 FASE 1: Cannone Tattico',
-      subtitle: 'Tocca o trascina sull’arena per mirare con il laser, poi rilascia per sparare! Centra Trumper 5 volte evitando gli scudi mobili.',
+      title: '🚀 FASE 1: Cannone Tattico (fino a -60 HP)',
+      subtitle: 'Tocca o trascina sull’arena per mirare con il laser, poi rilascia per sparare! Centra Trumper 5 volte (-12 HP a colpo) evitando gli scudi mobili.',
       powers: CANNON_POWERS
     },
     {
       id: 'bomb',
-      title: '💣 FASE 2: Bomba all’Ananas (5×5)',
+      title: '💣 FASE 2: Bomba all’Ananas 5×5 (fino a -60 HP)',
       subtitle: 'Tocca 2 tessere per scambiarle e ricomporre tutte e 25 le tessere della Bomba Ananas, poi premi DISINNESCA prima che scada il tempo!',
       powers: BOMB_POWERS
     },
     {
       id: 'snake',
-      title: '🐍 FASE 3: Cat-Snake Tattico',
+      title: '🐍 FASE 3: Cat-Snake Tattico (fino a -60 HP)',
       subtitle: 'Usa le frecce per guidare il tuo agente nello Studio Ovale: divora tutte le clausole 📜 evitando i muri, la tua coda e i timbri rossi 🚫.',
       powers: SNAKE_POWERS
     },
     {
       id: 'rpg',
-      title: '⚔️ FASE 4: Battaglia RPG Finale',
-      subtitle: 'Schiera la squadra (2 in Avanguardia davanti, 2 in Retroguardia dietro) e usa a turno i poteri speciali per azzerare gli HP di Cat-President Trumper!',
+      title: '⚔️ FASE 4: Battaglia RPG Finale (Colpo di Grazia!)',
+      subtitle: 'Trumper scende in campo con gli HP rimasti! Schiera 2 gatti davanti e 2 dietro e azzera la sua vita a colpi di poteri per vincere lo Stage 5!',
       powers: RPG_POWERS
     }
   ];
@@ -133,7 +136,7 @@ function renderSecretBoss() {
   function renderTurnPicker() {
     clearLoops();
     if (phase >= ROSTER.length || decreeHp <= 0) {
-      renderBossEnding(decreeHp <= 15);
+      renderBossEnding(decreeHp <= 0);
       return;
     }
 
@@ -141,7 +144,7 @@ function renderSecretBoss() {
 
     screenEl.innerHTML = `
       <div class="flex-1 flex flex-col gap-3 pop-in">
-        <!-- Header Boss + HP Decreto -->
+        <!-- Header Boss + Barra unica 500 HP -->
         <div class="bg-red-950/60 border-2 border-red-500/70 rounded-2xl p-3.5 shadow-lg">
           <div class="flex items-center justify-between text-[10px] font-mono uppercase mb-1.5">
             <span class="text-red-400 font-extrabold tracking-widest">🚨 ${boss.title}</span>
@@ -151,9 +154,9 @@ function renderSecretBoss() {
             ${getTrumperMiniSvg('w-12 h-12')}
             <div class="min-w-0 flex-1">
               <div class="font-black text-base text-white truncate">${boss.name}</div>
-              <div class="text-[10px] text-red-200 font-mono">Decreto "Pay-per-Bite" • HP: <strong class="text-amber-300">${decreeHp}/100</strong></div>
+              <div class="text-[10px] text-red-200 font-mono">Decreto "Pay-per-Bite" • HP: <strong class="text-amber-300">${decreeHp}/${BOSS_TOTAL_HP}</strong></div>
               <div class="w-full h-3 bg-slate-950 rounded-full border border-red-500/50 overflow-hidden mt-1.5">
-                <div class="h-full bg-gradient-to-r from-red-600 to-amber-400 transition-all duration-300" style="width:${decreeHp}%"></div>
+                <div class="h-full bg-gradient-to-r from-red-600 to-amber-400 transition-all duration-300" style="width:${(decreeHp / BOSS_TOTAL_HP) * 100}%"></div>
               </div>
             </div>
           </div>
@@ -168,14 +171,14 @@ function renderSecretBoss() {
           <p class="text-[11px] text-slate-200 leading-relaxed">${currentPhase.subtitle}</p>
         </div>
 
-        <!-- Griglia scelta Agente per questo turno (mostra il potere specifico per questo micro-gioco) -->
+        <!-- Griglia scelta Agente per questo turno (pulsa finché non scegli + conferma) -->
         <div class="grid grid-cols-2 gap-2.5">
           ${ROSTER.map(a => {
             const p = currentPhase.powers[a.id];
             const status = usedAgents[a.id];
             const disabled = Boolean(status);
             return `
-              <button data-boss-agent="${a.id}" ${disabled ? 'disabled' : ''} class="text-left bg-cardDark border-2 ${disabled ? 'border-slate-800 opacity-45 cursor-not-allowed' : `${a.borderClass} hover:bg-slate-800/90 active:scale-[0.98]`} rounded-2xl p-2.5 flex flex-col justify-between gap-2 transition shadow-md">
+              <button data-boss-agent="${a.id}" type="button" ${disabled ? 'disabled' : ''} class="boss-agent-card text-left bg-cardDark border-2 ${disabled ? 'border-slate-800 opacity-45 cursor-not-allowed' : `${a.borderClass} select-pulse hover:bg-slate-800/90 active:scale-[0.98]`} rounded-2xl p-2.5 flex flex-col justify-between gap-2 transition shadow-md">
                 <div class="flex items-center gap-2">
                   ${renderAgentAvatar(a, 'w-11 h-11')}
                   <div class="min-w-0 flex-1">
@@ -187,26 +190,56 @@ function renderSecretBoss() {
                   <div class="font-mono text-[10px] font-extrabold text-amber-300">${p.badge}</div>
                   <p class="text-[10px] text-slate-300 leading-snug">${p.desc}</p>
                 </div>
-                <div class="text-center font-mono text-[10px] font-extrabold uppercase py-1 rounded-lg ${disabled ? 'bg-slate-900 text-slate-500' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'}">
-                  ${status === 'ok' ? '✓ TURNO COMPLETATO' : status === 'hit' ? '💥 GIÀ SCHIERATO' : '▶ MANDA IN CAMPO'}
-                </div>
+                ${disabled ? `
+                  <div class="text-center font-mono text-[10px] font-extrabold uppercase py-1 rounded-lg bg-slate-900 text-slate-500">
+                    ${status === 'ok' ? '✓ TURNO COMPLETATO' : '💥 GIÀ SCHIERATO'}
+                  </div>
+                ` : ''}
               </button>
             `;
           }).join('')}
         </div>
+
+        <!-- Bottone Conferma Agente Fase Boss -->
+        <button id="btn-boss-confirm" type="button" disabled class="w-full py-3.5 rounded-2xl bg-slate-900 border-2 border-slate-800 text-slate-500 font-mono font-black text-xs sm:text-sm uppercase tracking-wider transition cursor-not-allowed">
+          👆 Seleziona un agente per la Fase ${phase + 1}
+        </button>
       </div>
     `;
 
-    document.querySelectorAll('[data-boss-agent]').forEach(btn => {
+    let pickedAgentId = null;
+    const bossConfirmBtn = document.getElementById('btn-boss-confirm');
+    const bossCards = document.querySelectorAll('.boss-agent-card:not([disabled])');
+
+    bossCards.forEach(btn => {
       btn.addEventListener('click', () => {
-        const agent = getAgent(btn.dataset.bossAgent);
-        if (!agent || usedAgents[agent.id]) return;
-        const done = (res) => handlePhaseComplete(agent, res);
-        if (currentPhase.id === 'cannon') return runCannonTurn(agent);
-        if (currentPhase.id === 'bomb') return runBossBombPuzzlePhase(agent, decreeHp, done);
-        if (currentPhase.id === 'snake') return runBossSnakePhase(agent, decreeHp, done);
-        if (currentPhase.id === 'rpg') return runBossRpgPhase(agent, decreeHp, done);
+        const id = btn.dataset.bossAgent;
+        const ag = getAgent(id);
+        if (!ag || usedAgents[id]) return;
+        pickedAgentId = id;
+        if (typeof sfx === 'function') sfx('click');
+
+        bossCards.forEach(c => {
+          const isSel = c.dataset.bossAgent === id;
+          c.classList.remove('select-pulse', 'ring-2', 'ring-amber-300', 'bg-slate-800');
+          if (isSel) c.classList.add('ring-2', 'ring-amber-300', 'bg-slate-800');
+        });
+
+        bossConfirmBtn.disabled = false;
+        bossConfirmBtn.className = 'w-full py-4 rounded-2xl bg-gradient-to-r from-red-600 via-amber-500 to-emerald-500 hover:brightness-110 active:scale-[0.98] transition text-slate-950 font-mono font-black text-sm uppercase tracking-wider shadow-lg select-pulse cursor-pointer';
+        bossConfirmBtn.textContent = `⚔️ CONFERMA: MANDA ${ag.name.toUpperCase()} IN FASE ${phase + 1}!`;
       });
+    });
+
+    bossConfirmBtn.addEventListener('click', () => {
+      if (!pickedAgentId || usedAgents[pickedAgentId]) return;
+      const agent = getAgent(pickedAgentId);
+      if (typeof sfx === 'function') sfx('hit');
+      const done = (res) => handlePhaseComplete(agent, res);
+      if (currentPhase.id === 'cannon') return runCannonTurn(agent);
+      if (currentPhase.id === 'bomb') return runBossBombPuzzlePhase(agent, decreeHp, done);
+      if (currentPhase.id === 'snake') return runBossSnakePhase(agent, decreeHp, done);
+      if (currentPhase.id === 'rpg') return runBossRpgPhase(agent, decreeHp, done);
     });
   }
 
@@ -280,8 +313,8 @@ function renderSecretBoss() {
           </div>
 
           <div class="w-full flex items-center justify-between px-2 font-mono text-[10px] text-slate-400">
-            <span>HP Decreto: <strong class="text-amber-300">${decreeHp}/100</strong></span>
-            <span>Colpisci Trumper <strong>${TARGET_HITS} volte</strong>!</span>
+            <span>HP Boss: <strong class="text-amber-300">${decreeHp}/${BOSS_TOTAL_HP}</strong></span>
+            <span>Colpisci Trumper <strong>${TARGET_HITS} volte</strong> (-60 HP)!</span>
           </div>
         </div>
       </div>
@@ -332,6 +365,7 @@ function renderSecretBoss() {
       ammo--;
       fireCooldown = 0.22;
       turretRecoil = 7;
+      if (typeof sfx === 'function') sfx('laser');
       if (!hasFiredOnce) {
         hasFiredOnce = true;
         if (hintEl) hintEl.style.opacity = '0';
@@ -385,7 +419,7 @@ function renderSecretBoss() {
       finished = true;
       clearLoops();
 
-      const dmg = cleared ? 25 : Math.min(20, hits * 5);
+      const dmg = cleared ? 60 : Math.min(48, hits * 12);
       decreeHp = Math.max(0, decreeHp - dmg);
       usedAgents[agent.id] = cleared ? 'ok' : 'hit';
 
@@ -670,7 +704,7 @@ function renderSecretBoss() {
             haptic('hit');
             if (hitsEl) hitsEl.textContent = `${hits}/${TARGET_HITS}`;
             spawnBurst(sh.x, sh.y, '#fbbf24', 18);
-            spawnText(target.x, target.y - 24, '💥 COLPITO! -5 HP', '#fde047');
+            spawnText(target.x, target.y - 24, '💥 COLPITO! -12 HP', '#fde047');
             wrapEl.classList.remove('shake');
             void wrapEl.offsetWidth;
             wrapEl.classList.add('shake');

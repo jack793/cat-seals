@@ -21,6 +21,7 @@ function renderTitleScreen(onEnter) {
   clearLoops();
   state.inMission = false;
   closeExitModal();
+  if (typeof setMusic === 'function') setMusic('menu');
   const captain = dbGetActiveCaptain();
   const alreadyUnlocked = typeof dbIsAct1Unlocked === 'function' && dbIsAct1Unlocked();
 
@@ -43,9 +44,9 @@ function renderTitleScreen(onEnter) {
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             TASK FORCE 04 • ONLINE
           </span>
-          <button id="btn-cod-secret-open" type="button" title="Codice Accesso" class="text-amber-300/90 hover:text-amber-200 font-bold">
-            ${alreadyUnlocked ? '✓ SBLOCCATO 🔐' : 'CLASSIFICATO'}
-          </button>
+          <span class="text-amber-300/90 font-bold">
+            ${alreadyUnlocked ? '✓ SBLOCCATO' : 'CLASSIFICATO'}
+          </span>
         </div>
 
         <!-- Titolo centrale stile Call of Duty -->
@@ -144,10 +145,9 @@ function renderTitleScreen(onEnter) {
     setTimeout(() => pwdInput && pwdInput.focus(), 60);
   }
 
-  document.getElementById('btn-cod-secret-open').addEventListener('click', openAuthPanel);
-
   accessBtn.addEventListener('click', () => {
     if (entering) return;
+    if (typeof sfx === 'function') sfx('access');
     if (alreadyUnlocked) {
       entering = true;
       accessBtn.disabled = true;
@@ -155,7 +155,7 @@ function renderTitleScreen(onEnter) {
       state.activeSubTimer = setTimeout(() => {
         clearLoops();
         onEnter();
-      }, 280);
+      }, 540);
       return;
     }
     openAuthPanel();
@@ -182,23 +182,9 @@ function renderTitleScreen(onEnter) {
 
     const entered = pwdInput.value.trim();
 
-    if (typeof DEV_ADMIN_CODE !== 'undefined' && entered === DEV_ADMIN_CODE) {
-      entering = true;
-      errEl.classList.add('hidden');
-      pwdInput.disabled = true;
-      submitBtn.disabled = true;
-      statusEl.textContent = 'ADMIN OK';
-      statusEl.className = 'text-amber-300 font-extrabold uppercase';
-      submitBtn.textContent = '🛠️ ACCESSO AGENTE-DEV';
-      state.activeSubTimer = setTimeout(() => {
-        clearLoops();
-        enterDevAdmin();
-      }, 300);
-      return;
-    }
-
     if (entered === act1Password) {
       entering = true;
+      if (typeof sfx === 'function') sfx('access');
       if (typeof dbMarkAct1Unlocked === 'function') dbMarkAct1Unlocked();
       errEl.classList.add('hidden');
       pwdInput.disabled = true;
@@ -227,6 +213,7 @@ function renderHome() {
   clearLoops();
   state.inMission = false;
   closeExitModal();
+  if (typeof setMusic === 'function') setMusic('menu');
   const save = loadSave();
   const captain = dbGetActiveCaptain();
   const achMap = typeof dbGetAchievements === 'function' ? dbGetAchievements() : {};
@@ -492,20 +479,20 @@ function renderStageSelect() {
         </div>
         <p class="text-xs text-slate-300 leading-relaxed mb-2.5">${stage.objective}</p>
         <div class="bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2 text-[11px] text-red-200 font-mono">
-          ⚠️ IMPREVISTO: "${state.currentEvent}"
+          ⚠️ NEWS: "${state.currentEvent}"
         </div>
       </div>
 
-      <!-- Griglia selezione 4 CAT-SEALs (sempre tutti visibili) -->
-      <div class="text-center text-[11px] font-mono text-emerald-300 uppercase tracking-wider mt-0.5">
-        Scegli l’agente da mandare in campo:
+      <!-- Griglia selezione 4 CAT-SEALs (pulsa in attesa della selezione + conferma) -->
+      <div id="stage-select-prompt" class="text-center text-[11px] font-mono text-amber-300 font-bold uppercase tracking-wider mt-0.5 animate-pulse">
+        👆 Scegli l’agente da mandare in campo:
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
         ${ROSTER.map(a => {
           const risk = getRiskBonus(a, stage);
           return `
-            <button data-agent="${a.id}" class="agent-card text-left bg-cardDark hover:bg-slate-800/90 active:scale-[0.98] transition border-2 ${a.borderClass} rounded-2xl p-2.5 flex flex-col shadow-md">
+            <button data-agent="${a.id}" type="button" class="agent-card select-pulse text-left bg-cardDark hover:bg-slate-800/90 active:scale-[0.98] transition border-2 ${a.borderClass} rounded-2xl p-2.5 flex flex-col shadow-md">
               <div class="flex items-center gap-2">
                 ${renderAgentAvatar(a, 'w-12 h-12')}
                 <div class="min-w-0 flex-1">
@@ -523,14 +510,46 @@ function renderStageSelect() {
           `;
         }).join('')}
       </div>
+
+      <!-- Pulsante Conferma Schieramento -->
+      <button id="btn-confirm-agent" type="button" disabled class="w-full py-3.5 rounded-2xl bg-slate-900 border-2 border-slate-800 text-slate-500 font-mono font-black text-xs sm:text-sm uppercase tracking-wider transition cursor-not-allowed">
+        👆 Seleziona un agente per iniziare
+      </button>
     </div>
   `;
 
-  document.querySelectorAll('.agent-card').forEach(btn => {
+  const promptEl = document.getElementById('stage-select-prompt');
+  const confirmBtn = document.getElementById('btn-confirm-agent');
+  const cards = document.querySelectorAll('.agent-card');
+
+  cards.forEach(btn => {
     btn.addEventListener('click', () => {
       const id = btn.getAttribute('data-agent');
+      const ag = getAgent(id);
       state.selectedAgentId = id;
-      launchMinigame(stage, getAgent(id));
+      if (typeof sfx === 'function') sfx('click');
+
+      cards.forEach(c => {
+        const isSel = c.getAttribute('data-agent') === id;
+        c.classList.remove('select-pulse', 'ring-2', 'ring-amber-300', 'bg-slate-800');
+        if (isSel) c.classList.add('ring-2', 'ring-amber-300', 'bg-slate-800');
+      });
+
+      if (promptEl) {
+        promptEl.classList.remove('animate-pulse', 'text-amber-300');
+        promptEl.classList.add('text-emerald-300');
+        promptEl.textContent = `✓ ${ag.name} pronto! Conferma per partire:`;
+      }
+
+      confirmBtn.disabled = false;
+      confirmBtn.className = 'w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:brightness-110 active:scale-[0.98] transition text-slate-950 font-mono font-black text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/25 select-pulse cursor-pointer';
+      confirmBtn.textContent = `▶ CONFERMA E SCHIERA ${ag.name.toUpperCase()}!`;
     });
+  });
+
+  confirmBtn.addEventListener('click', () => {
+    if (!state.selectedAgentId) return;
+    if (typeof sfx === 'function') sfx('hit');
+    launchMinigame(stage, getAgent(state.selectedAgentId));
   });
 }

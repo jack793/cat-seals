@@ -9,6 +9,10 @@ function renderStory(sceneId, onComplete) {
   }
 
   clearLoops();
+  if (typeof setMusic === 'function') {
+    const storyTrackMap = { intro: 'menu', s1: 'ch1', s2: 'ch2', s3: 'ch3', s4: 'ch4', boss: 'boss', ending: 'victory' };
+    if (storyTrackMap[sceneId]) setMusic(storyTrackMap[sceneId]);
+  }
   const hasSplash = Boolean(scene.splash);
   let panelIndex = 0;
   let charIndex = 0;
@@ -182,6 +186,11 @@ function renderStory(sceneId, onComplete) {
     counterEl.textContent = `${panelIndex + 1}/${scene.panels.length}`;
     if (prevBtn) prevBtn.disabled = panelIndex === 0;
     nextBtn.textContent = isLast ? (scene.ctaLabel || 'Continua ▶') : 'Avanti ▶';
+
+    if (typeof sfx === 'function') {
+      if (panel.speaker === 'trumper') sfx('bossLaugh');
+      else if (panel.speaker === 'morga' && panel.sfx && panel.sfx.includes('FSSSS')) sfx('hiss');
+    }
 
     panelContentEl.innerHTML = `
       <!-- Intestazione speaker + SFX fumetto -->

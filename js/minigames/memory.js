@@ -75,6 +75,7 @@ function runMemoryGame(stage, agent, onFinish) {
           flipped = [];
           locked = false;
           if (matched === icons.length) {
+            if (timeLeft >= 35 && typeof unlockPremietto === 'function') unlockPremietto('memory_fast');
             const pts = 260 + Math.round(timeLeft * 4);
             onFinish(pts, true, `${agent.name} ha bonificato tutte le 16 coppie nel borsone di Brina!`);
           }

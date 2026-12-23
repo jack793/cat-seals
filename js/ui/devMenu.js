@@ -205,19 +205,19 @@ function renderDevMenu() {
     state.devMode = true; state.inMission = true; state.rng = mulberry32(xmur3(generateSeedCode())());
     const a = pickRandomAgent();
     showToast(`🎲 Test Fase 2 con ${a.name}`, 'gold');
-    runBossBombPuzzlePhase(a, 75, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
+    runBossBombPuzzlePhase(a, 440, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
   });
   document.getElementById('btn-dev-snake').addEventListener('click', () => {
     state.devMode = true; state.inMission = true; state.rng = mulberry32(xmur3(generateSeedCode())());
     const a = pickRandomAgent();
     showToast(`🎲 Test Fase 3 con ${a.name}`, 'gold');
-    runBossSnakePhase(a, 50, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
+    runBossSnakePhase(a, 380, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
   });
   document.getElementById('btn-dev-rpg').addEventListener('click', () => {
     state.devMode = true; state.inMission = true; state.rng = mulberry32(xmur3(generateSeedCode())());
     const a = pickRandomAgent();
     showToast(`🎲 Test Fase 4 RPG con Comandante ${a.name}`, 'gold');
-    runBossRpgPhase(a, 25, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
+    runBossRpgPhase(a, 320, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
   });
   document.getElementById('btn-dev-briefing').addEventListener('click', () => renderBriefing(renderDevMenu));
 

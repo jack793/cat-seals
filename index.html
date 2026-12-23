@@ -47,7 +47,7 @@
     <!-- HEADER TATTICO FISSO -->
     <header class="flex items-center justify-between bg-cardDark/90 backdrop-blur border border-emerald-500/25 rounded-2xl px-3.5 py-2.5 mb-3 shadow-lg">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-lg">
+        <div id="btn-paw-secret" class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-lg select-none">
           🐾
         </div>
         <div>
@@ -65,6 +65,12 @@
           <div class="text-[10px] font-mono text-slate-400 uppercase">Punti</div>
           <div id="hud-score" class="font-mono font-extrabold text-sm sm:text-base text-tacticalGold">0</div>
         </div>
+        <button id="btn-music-toggle" title="Attiva/Disattiva solo Musica (mantiene SFX)" class="p-2 rounded-xl bg-slate-800/80 border border-slate-700 hover:border-emerald-500/50 text-slate-300 text-xs font-mono">
+          🎵
+        </button>
+        <button id="btn-audio-toggle" title="Attiva/Disattiva tutto l'Audio" class="p-2 rounded-xl bg-slate-800/80 border border-slate-700 hover:border-emerald-500/50 text-slate-300 text-xs font-mono">
+          🔊
+        </button>
         <button id="btn-home" title="Menu Principale" class="p-2 rounded-xl bg-slate-800/80 border border-slate-700 hover:border-emerald-500/50 text-slate-300 text-xs font-mono">
           🏠
         </button>
@@ -76,8 +82,32 @@
 
     <!-- FOOTER DISCRETO -->
     <footer class="mt-4 pt-2 pb-1 text-center text-[8.5px] sm:text-[10px] font-mono text-slate-500 whitespace-nowrap overflow-hidden text-ellipsis">
-      SECRET SANTA EDITION • MISSIONE: SALVARE BRINA (Rida Zeccin) • MARZO USA • <span id="app-version" class="text-emerald-400/80 font-bold">v1.3</span>
+      SECRET SANTA EDITION (<span id="app-version" class="text-emerald-400/80 font-bold">v2.4</span>) • MISSION: SAVE BRINA (Rida Zeccin) • MARZO USA
     </footer>
+  </div>
+
+  <!-- MODALE SEGRETO AGENTE-DEV (7 tap in 2s sulla zampa 🐾) -->
+  <div id="dev-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <form id="dev-auth-form" class="w-full max-w-xs terminal-screen border-2 border-amber-400/70 rounded-3xl p-5 space-y-3 shadow-2xl pop-in">
+      <div class="flex items-center justify-between">
+        <span class="font-mono font-black text-xs text-amber-300 uppercase tracking-wider">🛠️ TERMINALE ADMIN</span>
+        <button id="btn-dev-auth-close" type="button" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs font-bold">✕</button>
+      </div>
+      <input
+        id="dev-auth-input"
+        type="password"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="Codice accesso..."
+        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border-2 border-emerald-500/40 focus:border-amber-400 focus:outline-none text-white font-mono text-sm placeholder:text-slate-600"
+      />
+      <div id="dev-auth-err" class="hidden font-mono text-[11px] font-bold text-red-400 text-center">
+        ❌ ACCESSO NEGATO
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-mono font-black text-xs uppercase tracking-wider">
+        Accedi ▶
+      </button>
+    </form>
   </div>
 
   <!-- TOAST / MESSAGGI (no alert!) -->
@@ -111,7 +141,8 @@
   <script src="js/data/acts.js"></script>
   <script src="js/data/story.js"></script>
   <script src="js/data/premietti.js"></script>
-  <!-- Motore di gioco & DB locale -->
+  <!-- Motore di gioco, Audio & DB locale -->
+  <script src="js/audio.js"></script>
   <script src="js/db.js"></script>
   <script src="js/engine.js"></script>
   <!-- UI -->

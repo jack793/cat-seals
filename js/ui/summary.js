@@ -1,36 +1,94 @@
 /*************************************************************************
  * RESOCONTO MISSIONE & BOSS SEGRETO (CAT-PRESIDENT TRUMPER)
  *************************************************************************/
-function renderSummary() {
+function renderSummary(skipCalcScreen = false) {
   clearLoops();
   const act = getCurrentAct();
   const unlockedSecret = state.score >= act.secretUnlockScore;
   state.inMission = unlockedSecret;
   const rank = typeof getRankForScore === 'function' ? getRankForScore(state.score) : 'Recluta';
 
-  // Salva record e storico partita nel DB del CATpitano
-  const save = loadSave();
-  save.plays = (save.plays || 0) + 1;
-  if (state.score > (save.bestScore || 0)) {
-    save.bestScore = state.score;
-    save.bestRank = rank;
-  }
-  writeSave(save);
+  // Salva record, storico e Premietti una sola volta all'ingresso
+  if (!skipCalcScreen) {
+    const save = loadSave();
+    save.plays = (save.plays || 0) + 1;
+    if (state.score > (save.bestScore || 0)) {
+      save.bestScore = state.score;
+      save.bestRank = rank;
+    }
+    writeSave(save);
 
-  if (typeof dbRecordMatch === 'function') {
-    dbRecordMatch({
-      score: state.score,
-      rank,
-      seed: state.seedStr,
-      bossCleared: false,
-      stages: state.stageResults
-    });
-  }
+    if (typeof dbRecordMatch === 'function') {
+      dbRecordMatch({
+        score: state.score,
+        rank,
+        seed: state.seedStr,
+        bossCleared: false,
+        stages: state.stageResults
+      });
+    }
 
-  if (typeof unlockPremietto === 'function') {
-    unlockPremietto('first_mission');
-    if (state.score >= 1200) unlockPremietto('rank_agente');
-    if (state.score >= 2000) unlockPremietto('legend_2000');
+    if (typeof unlockPremietto === 'function') {
+      unlockPremietto('first_mission');
+      if (save.plays >= 3) unlockPremietto('veteran_3');
+      if (state.score >= 1200) unlockPremietto('rank_agente');
+      if (state.score >= 2000) unlockPremietto('legend_2000');
+      const uniqueAgents = new Set((state.stageResults || []).map(r => r.agent));
+      if (uniqueAgents.size >= 4) unlockPremietto('all_four_squad');
+      const allWon = state.stageResults && state.stageResults.length >= 4 && state.stageResults.every(r => r.success);
+      if (allWon && state.score >= 1700) unlockPremietto('rank_scelto_clean');
+    }
+
+    // Se sotto la soglia 2.000 pt, mostra prima lo schermo "Calcolo Missione -> Rientro in Base per Addestramento"
+    if (!unlockedSecret) {
+      if (typeof setMusic === 'function') setMusic('menu');
+      screenEl.innerHTML = `
+        <div class="flex-1 flex flex-col justify-center gap-4 pop-in">
+          <div class="terminal-screen border-2 border-emerald-500/50 rounded-3xl p-5 text-center shadow-2xl space-y-4">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/50 font-mono text-[10px] font-extrabold text-amber-300 uppercase tracking-widest">
+              📡 ANALISI DOSSIER IN CORSO
+            </div>
+            <div id="calc-icon" class="text-5xl">🐾📊</div>
+            <h2 id="calc-title" class="font-mono font-black text-lg text-white uppercase tracking-wide">
+              Calcolo Esito Missione...
+            </h2>
+            <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-emerald-500/30">
+              <div id="calc-bar" class="h-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-1000" style="width:12%"></div>
+            </div>
+            <p id="calc-msg" class="text-xs text-slate-300 leading-relaxed min-h-[54px]">
+              Decrittazione punteggi e verifica livello di autorizzazione CAT-SEALs...
+            </p>
+            <button id="btn-open-recap" type="button" disabled class="w-full py-3.5 rounded-2xl bg-slate-900 border border-slate-700 text-slate-500 font-mono font-black text-xs sm:text-sm uppercase tracking-wider transition cursor-not-allowed">
+              ⏳ Elaborazione...
+            </button>
+          </div>
+        </div>
+      `;
+
+      const barEl = document.getElementById('calc-bar');
+      const titleEl = document.getElementById('calc-title');
+      const msgEl = document.getElementById('calc-msg');
+      const iconEl = document.getElementById('calc-icon');
+      const openBtn = document.getElementById('btn-open-recap');
+
+      setTimeout(() => { if (barEl) barEl.style.width = '100%'; }, 60);
+
+      state.activeSubTimer = setTimeout(() => {
+        if (typeof sfx === 'function') sfx('click');
+        if (iconEl) iconEl.textContent = '🏠💪🐾';
+        if (titleEl) titleEl.textContent = 'Rientro alla Base per Addestramento';
+        if (msgEl) {
+          msgEl.innerHTML = 'Calcolo completato! Brina è al sicuro, ma la squadra rientra alla <strong>Base Segreta CAT-SEALs</strong> per addestrarsi ancora e puntare al grado più alto!';
+        }
+        if (openBtn) {
+          openBtn.disabled = false;
+          openBtn.className = 'w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-amber-400 hover:brightness-110 active:scale-95 transition text-slate-950 font-mono font-black text-sm uppercase tracking-wider shadow-lg cursor-pointer';
+          openBtn.textContent = '📋 Vedi Riepilogo & Grado ▶';
+          openBtn.addEventListener('click', () => renderSummary(true));
+        }
+      }, 1050);
+      return;
+    }
   }
 
   screenEl.innerHTML = `
@@ -184,14 +242,16 @@ function renderBossEnding(victory, skipEndingStory = false) {
   if (oldParty) oldParty.remove();
   state.inMission = false;
 
-  // Alla vittoria mostra prima il Fumetto Finale Glorioso (con 1-Win.png e auguri a Brina!)
+  // Alla vittoria parte la musica calma/allegra/epica e il Fumetto Finale Glorioso!
   if (victory && !skipEndingStory && typeof STORY_SCENES !== 'undefined' && STORY_SCENES.ending) {
+    if (typeof setMusic === 'function') setMusic('victory');
     haptic('victory');
     renderStory('ending', () => renderBossEnding(true, true));
     return;
   }
 
   if (victory) {
+    if (typeof setMusic === 'function') setMusic('victory');
     haptic('victory');
   } else {
     haptic('error');

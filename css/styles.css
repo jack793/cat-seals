@@ -131,6 +131,16 @@ html, body {
   transform: scale(0.97);
 }
 
+/* Pulsazione guida in attesa della selezione agente */
+@keyframes selectPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+  50% { box-shadow: 0 0 18px 3px rgba(245, 158, 11, 0.45); }
+}
+
+.select-pulse {
+  animation: selectPulse 1.6s ease-in-out infinite;
+}
+
 /* Nasconde scrollbar ma mantiene lo scroll */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

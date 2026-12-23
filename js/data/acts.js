@@ -64,7 +64,7 @@ const ACTS = [
   },
   {
     id: 'act2',
-    title: 'Atto 2: Ritorno in Italia Bi**h',
+    title: 'Atto 2: Back to Italy Bi**h',
     subtitle: 'Espansione futura — Nuove missioni e boss',
     unlockedByDefault: false,
     comingSoon: true,

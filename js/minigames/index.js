@@ -3,8 +3,13 @@
  *************************************************************************/
 function launchMinigame(stage, agent) {
   clearLoops();
+  if (typeof setMusic === 'function') {
+    const stageTrackMap = { s1: 'ch1', s2: 'ch2', s3: 'ch3', s4: 'ch4' };
+    setMusic(stageTrackMap[stage.id] || 'mission');
+  }
   const onFinish = (rawScore, success, summaryText) => {
     clearLoops();
+    if (typeof sfx === 'function') sfx(success ? 'victory' : 'error');
     const riskBonus = success ? getRiskBonus(agent, stage) : 0;
     const mult = success ? agent.scoreMultiplier : 1;
     const finalPoints = Math.round((rawScore + riskBonus) * mult);
@@ -14,6 +19,8 @@ function launchMinigame(stage, agent) {
 
     if (typeof unlockPremietto === 'function') {
       if (success && agent.id === 'gigio') unlockPremietto('win_gigio');
+      if (success && agent.id === 'niko') unlockPremietto('win_niko');
+      if (success && agent.id === 'sami') unlockPremietto('win_sami');
       if (success && riskBonus >= 90) unlockPremietto('high_risk_win');
       if (!success) unlockPremietto('fusa_consolazione');
     }

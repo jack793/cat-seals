@@ -33,15 +33,15 @@ function runQteGame(stage, agent, onFinish) {
     }
   ];
 
-  const WAVE_LENGTHS = [4, 5, 6, 7, 8, 9]; // 6 ondate crescenti (39 mosse totali)
-  const MOVE_PTS = 10;
-  const WAVE_BONUS = 24;
-  const ERR_PENALTY = 40;
+  const WAVE_LENGTHS = [3, 4, 5, 6, 7]; // 5 ondate crescenti (25 mosse totali)
+  const MOVE_PTS = 13;
+  const WAVE_BONUS = 32;
+  const ERR_PENALTY = 30;
 
   let waveIdx = 0;
   let seq = [];
   let seqPos = 0;
-  let danger = 26; // 0 = fetta lontana, 100 = Brina morde!
+  let danger = 20; // 0 = fetta lontana, 100 = Brina morde!
   let stagePoints = 0;
   let combo = 0;
   let maxCombo = 0;
@@ -51,10 +51,10 @@ function runQteGame(stage, agent, onFinish) {
   let buttonOrder = [0, 1, 2, 3];
 
   // Carisma/Soffio frena la mano di Brina e aumenta la spinta indietro
-  const gigioSlow = agent.id === 'gigio' ? 0.85 : 1.0;
-  const baseAdvanceRate = (17.5 - agent.stats.charisma * 0.9) * gigioSlow; // %/sec
-  const movePushBack = 1.7 + agent.stats.charisma * 0.35;
-  const wavePushBack = 7 + agent.stats.charisma * 1.4;
+  const gigioSlow = agent.id === 'gigio' ? 0.84 : 1.0;
+  const baseAdvanceRate = (13.0 - agent.stats.charisma * 0.75) * gigioSlow; // %/sec
+  const movePushBack = 2.4 + agent.stats.charisma * 0.45;
+  const wavePushBack = 10 + agent.stats.charisma * 1.8;
 
   function generateWave(len) {
     const out = [];
@@ -252,7 +252,7 @@ function runQteGame(stage, agent, onFinish) {
   function startWave() {
     seq = generateWave(WAVE_LENGTHS[waveIdx]);
     seqPos = 0;
-    if (waveIdx >= 2) {
+    if (waveIdx >= 3) {
       shuffleButtons();
       spawnPopup('🔀 TASTI MESCOLATI!', 'gold');
     }
@@ -270,7 +270,7 @@ function runQteGame(stage, agent, onFinish) {
     lastTime = now;
 
     if (!state.paused) {
-      const rate = baseAdvanceRate + waveIdx * 2.4;
+      const rate = baseAdvanceRate + waveIdx * 1.6;
       danger += rate * dt;
       updateHud();
 
@@ -312,8 +312,8 @@ function runQteGame(stage, agent, onFinish) {
           finished = true;
           clearLoops();
           updateHud();
-          const distBonus = Math.round((100 - danger) * 0.7);
-          const finalRaw = Math.min(360, Math.max(90, stagePoints + distBonus));
+          const distBonus = Math.round((100 - danger) * 0.9);
+          const finalRaw = Math.min(440, Math.max(120, stagePoints + distBonus));
           state.activeSubTimer = setTimeout(() => {
             onFinish(
               finalRaw,
@@ -331,7 +331,7 @@ function runQteGame(stage, agent, onFinish) {
       errors++;
       combo = 0;
       stagePoints -= ERR_PENALTY;
-      danger = Math.min(99, danger + 16);
+      danger = Math.min(99, danger + 11);
       haptic('error');
       spawnPopup(`💥 MOSSA SBAGLIATA! -${ERR_PENALTY}`, 'red');
       flashArena('red');

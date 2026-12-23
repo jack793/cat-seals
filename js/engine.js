@@ -153,8 +153,14 @@ function updateHUD() {
   document.getElementById('hud-score').textContent = state.score;
 }
 
-// Feedback aptico su dispositivi mobile supportati (no-op silenzioso altrove)
-function haptic(kind = 'error') {
+// Feedback aptico + SFX coordinato (no-op silenzioso se disattivato o non supportato)
+function haptic(kind = 'error', { silent = false } = {}) {
+  if (!silent && typeof sfx === 'function') {
+    if (kind === 'error') sfx('error');
+    else if (kind === 'hit') sfx('hit');
+    else if (kind === 'heavy') sfx('perfect');
+    else if (kind === 'victory') sfx('victory');
+  }
   try {
     if (!navigator || typeof navigator.vibrate !== 'function') return;
     if (kind === 'error') navigator.vibrate([45, 35, 65]);

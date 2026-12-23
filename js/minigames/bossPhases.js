@@ -67,7 +67,7 @@ const SNAKE_POWERS = {
   },
   sami: {
     badge: '✂️ Solo 4 Clausole',
-    desc: 'Super aggressiva: bastano 4 clausole invece di 5 per 25 HP!',
+    desc: 'Super aggressiva: bastano 4 clausole invece di 5 per togliere 60 HP!',
     stepMs: 142,
     targetClauses: 4,
     wrapWalls: false,
@@ -218,7 +218,7 @@ function runBossBombPuzzlePhase(agent, decreeHp, onPhaseDone) {
       <!-- Corpo Puzzle 5x5 -->
       <div id="bp-card" class="bg-cardDark border-2 border-red-500/40 rounded-3xl p-3 flex flex-col items-center gap-2.5 shadow-2xl">
         <div class="w-full flex flex-wrap items-center justify-between gap-2 px-1">
-          <span class="font-mono text-[10px] text-slate-200 leading-snug">Tocca 2 tessere per scambiarle e ricomporre il 5×5!</span>
+          <span class="font-mono text-[10px] text-slate-200 leading-snug">Trascina (o tocca) 2 tessere per scambiarle e ricomporre il 5×5!</span>
           ${power.autoFix > 0 ? `
             <button id="bp-power-btn" type="button" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400 text-sky-200 font-mono text-[10px] font-extrabold uppercase">
               ⚡ Auto-Sistema (<span id="bp-auto-cnt">${autoFixLeft}</span>)
@@ -265,7 +265,7 @@ function runBossBombPuzzlePhase(agent, decreeHp, onPhaseDone) {
             : 'border-slate-700 hover:border-slate-500';
 
       return `
-        <button data-bp-slot="${slot}" type="button" class="relative rounded-lg overflow-hidden border-2 ${borderCls} transition select-none bg-slate-900">
+        <button data-bp-slot="${slot}" type="button" class="bp-tile relative rounded-lg overflow-hidden border-2 ${borderCls} transition select-none touch-none bg-slate-900 ${isLocked ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'}">
           ${renderBombSliceSvg(piece)}
           ${isLocked ? '<span class="absolute top-0.5 right-0.5 text-[8px] bg-slate-950/85 rounded px-0.5">🔒</span>' : ''}
           ${!isLocked && isCorrect ? '<span class="absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_5px_#10b981]"></span>' : ''}
@@ -273,6 +273,7 @@ function runBossBombPuzzlePhase(agent, decreeHp, onPhaseDone) {
       `;
     }).join('');
 
+    // Drag & Drop fluido + Tap-to-swap sulle tessere del puzzle 5x5
     gridEl.querySelectorAll('[data-bp-slot]').forEach(btn => {
       btn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -282,18 +283,94 @@ function runBossBombPuzzlePhase(agent, decreeHp, onPhaseDone) {
           showToast('🔒 Tessera già bloccata al posto giusto!', 'emerald');
           return;
         }
-        if (selectedSlot === null) {
-          selectedSlot = slot;
-          renderGrid();
-        } else if (selectedSlot === slot) {
-          selectedSlot = null;
-          renderGrid();
-        } else {
-          [board[selectedSlot], board[slot]] = [board[slot], board[selectedSlot]];
-          if (board[selectedSlot] === selectedSlot || board[slot] === slot) haptic('hit');
-          selectedSlot = null;
-          renderGrid();
+
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let dragged = false;
+        let ghost = null;
+
+        const rect = btn.getBoundingClientRect();
+        ghost = document.createElement('div');
+        ghost.className = 'fixed z-50 pointer-events-none -translate-x-1/2 -translate-y-1/2 rounded-lg overflow-hidden border-2 border-amber-300 shadow-2xl scale-110 opacity-95 hidden';
+        ghost.style.width = `${rect.width}px`;
+        ghost.style.height = `${rect.height}px`;
+        ghost.innerHTML = renderBombSliceSvg(board[slot]);
+        document.body.appendChild(ghost);
+
+        const cleanupDrag = () => {
+          if (ghost) { ghost.remove(); ghost = null; }
+          btn.classList.remove('opacity-35');
+          gridEl.querySelectorAll('.bp-tile').forEach(t => t.classList.remove('ring-2', 'ring-emerald-400'));
+        };
+
+        const onMove = (me) => {
+          if (!ghost) return;
+          if (!dragged && Math.hypot(me.clientX - startX, me.clientY - startY) > 7) {
+            dragged = true;
+            ghost.classList.remove('hidden');
+            btn.classList.add('opacity-35');
+          }
+          if (!dragged) return;
+          ghost.style.left = `${me.clientX}px`;
+          ghost.style.top = `${me.clientY}px`;
+
+          gridEl.querySelectorAll('.bp-tile').forEach(t => {
+            const ts = Number(t.dataset.bpSlot);
+            const r = t.getBoundingClientRect();
+            const over = !lockedSlots.has(ts) && ts !== slot && me.clientX >= r.left && me.clientX <= r.right && me.clientY >= r.top && me.clientY <= r.bottom;
+            t.classList.toggle('ring-2', over);
+            t.classList.toggle('ring-emerald-400', over);
+          });
+        };
+
+        const onUp = (ue) => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+
+          let dropSlot = null;
+          if (dragged) {
+            gridEl.querySelectorAll('.bp-tile').forEach(t => {
+              const ts = Number(t.dataset.bpSlot);
+              const r = t.getBoundingClientRect();
+              if (!lockedSlots.has(ts) && meInside(ue.clientX, ue.clientY, r)) {
+                dropSlot = ts;
+              }
+            });
+          }
+          cleanupDrag();
+
+          if (dragged) {
+            if (dropSlot !== null && dropSlot !== slot) {
+              [board[slot], board[dropSlot]] = [board[dropSlot], board[slot]];
+              selectedSlot = null;
+              if (board[slot] === slot || board[dropSlot] === dropSlot) haptic('hit');
+              renderGrid();
+            }
+          } else {
+            // Fallback Tap-to-swap
+            if (selectedSlot === null) {
+              selectedSlot = slot;
+              renderGrid();
+            } else if (selectedSlot === slot) {
+              selectedSlot = null;
+              renderGrid();
+            } else {
+              [board[selectedSlot], board[slot]] = [board[slot], board[selectedSlot]];
+              if (board[selectedSlot] === selectedSlot || board[slot] === slot) haptic('hit');
+              selectedSlot = null;
+              renderGrid();
+            }
+          }
+        };
+
+        function meInside(x, y, r) {
+          return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
         }
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
       });
     });
 
@@ -352,9 +429,9 @@ function runBossBombPuzzlePhase(agent, decreeHp, onPhaseDone) {
     const pts = Math.round((150 + timeLeft * 3) * agent.scoreMultiplier);
     onPhaseDone({
       cleared: true,
-      dmg: 25,
+      dmg: 60,
       pts,
-      toast: `💣 ${agent.name} ha disinnescato la Bomba 5×5! -25 HP (+${pts} pt)`
+      toast: `💣 ${agent.name} ha disinnescato la Bomba 5×5! -60 HP (+${pts} pt)`
     });
   });
 
@@ -378,7 +455,7 @@ function runBossBombPuzzlePhase(agent, decreeHp, onPhaseDone) {
       haptic('error');
       cardEl.classList.add('shake');
       const ok = countCorrect();
-      const dmg = Math.min(18, Math.floor((ok / TOTAL) * 20));
+      const dmg = Math.min(48, Math.round((ok / TOTAL) * 50));
       const pts = Math.round(ok * 5 * agent.scoreMultiplier);
       onPhaseDone({
         cleared: false,
@@ -595,7 +672,7 @@ function runBossSnakePhase(agent, decreeHp, onPhaseDone) {
     } else {
       haptic('hit');
     }
-    const dmg = cleared ? 25 : Math.min(20, eaten * 5);
+    const dmg = cleared ? 60 : Math.min(48, Math.round((eaten / TARGET) * 50));
     const pts = Math.round((eaten * 24 + (cleared ? 50 : 0)) * agent.scoreMultiplier);
     onPhaseDone({
       cleared,
@@ -752,6 +829,8 @@ const RPG_MOVES = {
 function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
   clearLoops();
   const cmdPower = RPG_POWERS[commanderAgent.id];
+  const BOSS_TOTAL_HP = 500;
+  const startBossHp = Math.max(120, Math.min(BOSS_TOTAL_HP, decreeHp || 320));
 
   // Formazione: [0,1] = Avanguardia (davanti), [2,3] = Retroguardia (dietro)
   let formation = ['gigio', 'sami', 'niko', 'morga'];
@@ -777,7 +856,7 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
           <div class="text-center space-y-1">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/80 border border-red-500/60">
               ${getTrumperMiniSvg('w-7 h-7')}
-              <span class="font-mono font-black text-[11px] text-red-200 uppercase">Cat-President Trumper • 340 HP • 2 Fasi</span>
+              <span class="font-mono font-black text-[11px] text-red-200 uppercase">Cat-President Trumper • ${startBossHp}/${BOSS_TOTAL_HP} HP Rimasti</span>
             </div>
             <p class="text-[11px] text-slate-200 leading-relaxed">
               <strong>Trascina le icone dei gatti</strong> (o toccane 2 per scambiarli) tra <strong>Avanguardia</strong> (+20% danno, incassa i colpi) e <strong>Retroguardia</strong> (-35% danni subiti).
@@ -931,8 +1010,9 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
 
   function startRpgBattle() {
     clearLoops();
-    const BOSS_MAX_HP = 360;
-    let bossHp = BOSS_MAX_HP;
+    const BOSS_MAX_HP = BOSS_TOTAL_HP;
+    let bossHp = startBossHp;
+    const enrageThreshold = Math.round(startBossHp * 0.5);
     let bossShield = 0;
     let bossEnraged = false;
     let bossMarked = false;
@@ -971,6 +1051,14 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
       ? '😈 Morga apre con un FSSSSSH! Trumper è intimidito (-30% attacco)!'
       : '⚔️ ATTENZIONE: Trumper contrattacca dopo OGNI singolo gatto! Difenditi con scudi e cure!';
 
+    // Malus comici specifici per il CAT-SEAL colpito da Trumper!
+    const CAT_MALUSES = {
+      gigio: { id: 'sleepy',  badge: '😴 ABBIOCCO',      short: 'Abbiocco (-35% dmg)',         dmgMult: 0.65, noCrit: false, noWeaken: false, selfDmg: 0 },
+      niko:  { id: 'foggy',   badge: '🔦 VISORE OFF',    short: 'Visore appannato (no crit)',  dmgMult: 0.72, noCrit: true,  noWeaken: false, selfDmg: 0 },
+      morga: { id: 'dry',     badge: '😤 GOLA SECCA',    short: 'Gola secca (no soffio)',      dmgMult: 0.72, noCrit: false, noWeaken: true,  selfDmg: 0 },
+      sami:  { id: 'dizzy',   badge: '😵 VERTIGINI',     short: 'Vertigini (-25% dmg & -6 HP)', dmgMult: 0.75, noCrit: false, noWeaken: false, selfDmg: 6 }
+    };
+
     const baseHpMap = { gigio: 135, morga: 110, niko: 100, sami: 95 };
     const party = formation.map((id, slot) => {
       const maxHp = baseHpMap[id] + cmdPower.bonusHp;
@@ -982,7 +1070,8 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
         maxHp,
         shield: false,
         burn: 0,
-        stunned: false
+        stunned: false,
+        malus: null
       };
     });
 
@@ -1033,15 +1122,6 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
                   ${bossMarked ? '<span class="px-1.5 py-0.5 rounded bg-cyan-500/25 border border-cyan-400 text-cyan-200 font-bold">🎯 MARCATO ×1.7</span>' : ''}
                   ${bossWeakTurns > 0 ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/25 border border-purple-400 text-purple-200 font-bold">😈 INTIMIDITO</span>' : ''}
                 </div>
-              </div>
-            </div>
-            <!-- Intento prossima mossa del Boss (chiarissimo!) -->
-            <div class="mt-2 pt-2 border-t border-red-500/35 bg-slate-950/60 rounded-xl px-2.5 py-1.5">
-              <div class="font-mono text-[9px] text-red-300 font-extrabold uppercase tracking-wider">
-                ⚠️ PROSSIMO CONTRATTACCO DI TRUMPER (dopo la tua mossa):
-              </div>
-              <div class="font-mono text-[11px] font-bold text-amber-200 mt-0.5 leading-snug">
-                ${nextBossSkill.name} — <span class="text-slate-200 font-normal">${nextBossSkill.intent}</span>
               </div>
             </div>
           </div>
@@ -1143,11 +1223,12 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
             <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden mt-1 border border-slate-800">
               <div class="h-full ${u.hp <= u.maxHp * 0.35 ? 'bg-red-500' : 'bg-emerald-400'} transition-all" style="width:${Math.max(0, (u.hp / u.maxHp) * 100)}%"></div>
             </div>
-            <div class="flex items-center gap-1 mt-0.5 font-mono text-[8px]">
+            <div class="flex flex-wrap items-center gap-1 mt-0.5 font-mono text-[8px]">
               ${dead ? '<span class="text-red-400 font-bold">💀 FUORI COMBATTIMENTO</span>' : ''}
+              ${!dead && u.malus ? `<span class="text-fuchsia-300 font-bold">${u.malus.badge}</span>` : ''}
               ${!dead && u.burn > 0 ? '<span class="text-orange-400 font-bold">🔥 BRUCIA</span>' : ''}
               ${!dead && u.stunned ? '<span class="text-amber-300 font-bold">💫 STORDITO</span>' : ''}
-              ${!dead && !u.burn && !u.stunned && u.shield ? '<span class="text-sky-300 font-bold">🛡️ SCUDO</span>' : ''}
+              ${!dead && !u.burn && !u.stunned && !u.malus && u.shield ? '<span class="text-sky-300 font-bold">🛡️ SCUDO</span>' : ''}
             </div>
           </div>
         </div>
@@ -1163,8 +1244,9 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
         dmg -= absorbed;
       }
       bossHp = Math.max(0, bossHp - dmg);
-      if (!bossEnraged && bossHp > 0 && bossHp <= BOSS_MAX_HP * 0.5) {
+      if (!bossEnraged && bossHp > 0 && bossHp <= enrageThreshold) {
         bossEnraged = true;
+        if (typeof sfx === 'function') sfx('bossLaugh');
         showToast('🔴 TRUMPER ENTRA IN FURIA OVALE! (+20% Danno + Timbro Supremo!)', 'red');
       }
       return dmg;
@@ -1174,12 +1256,13 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
       if (bossHp <= 0) {
         state.activeSubTimer = setTimeout(() => {
           const aliveCount = party.filter(u => u.hp > 0).length;
-          const pts = Math.round((190 + aliveCount * 25) * commanderAgent.scoreMultiplier);
+          if (aliveCount === 4 && typeof unlockPremietto === 'function') unlockPremietto('boss_all_alive');
+          const pts = Math.round((200 + aliveCount * 30) * commanderAgent.scoreMultiplier);
           onPhaseDone({
             cleared: true,
-            dmg: 25,
+            dmg: startBossHp,
             pts,
-            toast: `🏆 TRUMPER KO! (${aliveCount}/4 agenti in piedi) -25 HP (+${pts} pt)`
+            toast: `🏆 TRUMPER KO! (${aliveCount}/4 agenti in piedi) -${startBossHp} HP (+${pts} pt)`
           });
         }, 700);
         return;
@@ -1225,20 +1308,26 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
             u.hp = Math.min(u.maxHp, u.hp + move.power);
             u.shield = true;
             u.burn = 0;
+            u.malus = null;
           }
         }
         floatPop = { target: actorIdx, text: `+${move.power} HP 🛡️`, color: 'text-emerald-300' };
-        logMsg = `🛡️ ${actor.agent.name} usa ${move.name}: +${move.power} HP, Scudo e cura Bruciature!`;
+        logMsg = `🛡️ ${actor.agent.name} usa ${move.name}: +${move.power} HP, Scudo e cura tutti i malus!`;
       } else {
+        const activeMalus = actor.malus;
+        actor.malus = null; // il malus dura 1 turno d'azione
         let dmg = move.power * cmdPower.dmgMult;
         if (actor.row === 'front') dmg *= 1.2;
+        if (activeMalus) dmg *= activeMalus.dmgMult;
         let isCrit = false;
-        if (roundNum === 1 && cmdPower.firstTurnCrit) {
-          dmg *= 1.8;
-          isCrit = true;
-        } else if (move.critChance && state.rng() < move.critChance) {
-          dmg *= 1.6;
-          isCrit = true;
+        if (!(activeMalus && activeMalus.noCrit)) {
+          if (roundNum === 1 && cmdPower.firstTurnCrit) {
+            dmg *= 1.8;
+            isCrit = true;
+          } else if (move.critChance && state.rng() < move.critChance) {
+            dmg *= 1.6;
+            isCrit = true;
+          }
         }
         if (bossMarked) {
           dmg *= 1.7;
@@ -1248,10 +1337,16 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
         haptic(isCrit ? 'heavy' : 'hit');
         lastBossFlash = true;
 
-        if (move.weaken) bossWeakTurns = Math.max(bossWeakTurns, 2);
+        if (move.weaken && !(activeMalus && activeMalus.noWeaken)) {
+          bossWeakTurns = Math.max(bossWeakTurns, 2);
+          if (actor.id === 'morga' && typeof sfx === 'function') sfx('hiss');
+        }
         if (move.kind === 'mark') bossMarked = true;
         if (move.kind === 'reckless') {
           actor.hp = Math.max(1, actor.hp - move.recoil);
+        }
+        if (activeMalus && activeMalus.selfDmg) {
+          actor.hp = Math.max(1, actor.hp - activeMalus.selfDmg);
         }
 
         floatPop = {
@@ -1259,7 +1354,7 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
           text: isCrit ? `⚡ CRIT -${dealt}!` : `💥 -${dealt}`,
           color: isCrit ? 'text-amber-300' : 'text-white'
         };
-        logMsg = `${isCrit ? '⚡ CRITICO! ' : '💥 '}${actor.agent.name} usa ${move.name}: -${dealt} HP a Trumper!`;
+        logMsg = `${isCrit ? '⚡ CRITICO! ' : '💥 '}${actor.agent.name} usa ${move.name}: -${dealt} HP a Trumper${activeMalus ? ` (${activeMalus.short})` : ''}!`;
       }
 
       renderBattleUi();
@@ -1291,19 +1386,27 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
       } else if (skill.kind === 'aoe_burn' || skill.kind === 'super_aoe') {
         haptic('heavy');
         const hitSummary = [];
+        const malusNotes = [];
         for (const u of allAlive) {
           const idx = party.indexOf(u);
           let d = Math.round(skill.base * rageMult * weakMult * (u.row === 'back' ? 0.65 : 1.0));
+          const hadShield = u.shield;
           if (u.shield) { d = Math.round(d * 0.45); u.shield = false; }
           u.hp = Math.max(0, u.hp - d);
           hitUnitIndices.add(idx);
           hitSummary.push(`${u.agent.name} -${d}`);
           if (u.hp === 0) newlyKo.push(u.agent.name);
-          else if (skill.kind === 'aoe_burn') u.burn = 2;
+          else {
+            if (skill.kind === 'aoe_burn') u.burn = 2;
+            if (!hadShield && state.rng() < 0.35 && CAT_MALUSES[u.id]) {
+              u.malus = CAT_MALUSES[u.id];
+              malusNotes.push(`${u.agent.name}: ${u.malus.badge}`);
+            }
+          }
         }
         bossBanner = {
           title: `😾 TRUMPER SCATENA ${skill.name}!`,
-          detail: `${hitSummary.join(' • ')}${skill.kind === 'aoe_burn' ? ' (+🔥 Bruciatura!)' : ''}`
+          detail: `${hitSummary.join(' • ')}${malusNotes.length ? ` • ${malusNotes.join(', ')}` : ''}`
         };
       } else {
         haptic('error');
@@ -1315,13 +1418,20 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
         if (victim.shield) { d = Math.round(d * 0.45); victim.shield = false; }
         victim.hp = Math.max(0, victim.hp - d);
         hitUnitIndices.add(vIdx);
+        let appliedMalus = null;
         if (victim.hp === 0) newlyKo.push(victim.agent.name);
-        else if (skill.kind === 'stun' && !hadShield) victim.stunned = true;
+        else {
+          if (skill.kind === 'stun' && !hadShield) victim.stunned = true;
+          if (!hadShield && state.rng() < 0.6 && CAT_MALUSES[victim.id]) {
+            victim.malus = CAT_MALUSES[victim.id];
+            appliedMalus = victim.malus;
+          }
+        }
 
         floatPop = { target: vIdx, text: `-${d} HP`, color: 'text-red-400' };
         bossBanner = {
           title: `😾 TRUMPER USA ${skill.name}!`,
-          detail: `Colpisce ${victim.agent.name} per -${d} HP${hadShield ? ' (parato da Scudo!)' : ''}${victim.stunned ? ' + 💫 STORDITO!' : ''}`
+          detail: `Colpisce ${victim.agent.name} per -${d} HP${hadShield ? ' (parato da Scudo!)' : ''}${victim.stunned ? ' + 💫 STORDITO!' : ''}${appliedMalus ? ` + ${appliedMalus.badge}!` : ''}`
         };
       }
 
@@ -1335,7 +1445,8 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
       }
 
       if (newlyKo.length) {
-        haptic('heavy');
+        haptic('heavy', { silent: true });
+        if (typeof sfx === 'function') sfx('bossLaugh');
         showToast(`💀 ${newlyKo.join(', ')} KO! Resisti con gli artigli!`, 'red');
       }
 
@@ -1346,14 +1457,13 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
       const stillAlive = party.some(u => u.hp > 0);
       if (!stillAlive) {
         state.activeSubTimer = setTimeout(() => {
-          const ratio = (BOSS_MAX_HP - bossHp) / BOSS_MAX_HP;
-          const dmg = Math.min(20, Math.round(ratio * 22));
-          const pts = Math.round(ratio * 110 * commanderAgent.scoreMultiplier);
+          const dealt = Math.max(0, startBossHp - bossHp);
+          const pts = Math.round((dealt / startBossHp) * 120 * commanderAgent.scoreMultiplier);
           onPhaseDone({
             cleared: false,
-            dmg,
+            dmg: dealt,
             pts,
-            toast: `💥 Squadra sconfitta da Trumper! Danno parziale al Decreto: -${dmg} HP`
+            toast: `💥 Squadra sconfitta da Trumper! Danno inflitto: -${dealt} HP`
           });
         }, 1150);
         return;

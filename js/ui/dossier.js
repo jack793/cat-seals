@@ -4,6 +4,7 @@
 function renderAgentDossier(agentId, onBack) {
   clearLoops();
   state.inMission = false;
+  if (typeof unlockPremietto === 'function') unlockPremietto('dossier_spy');
 
   const idx = Math.max(0, ROSTER.findIndex(a => a.id === agentId));
   const agent = ROSTER[idx] || ROSTER[0];

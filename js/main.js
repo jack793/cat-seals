@@ -79,6 +79,108 @@ document.getElementById('btn-home').addEventListener('click', () => {
   }
 });
 
+// Audio & Musica toggle + sblocco Web Audio al primo gesto utente + Easter Egg Morgatta
+const musicToggleBtn = document.getElementById('btn-music-toggle');
+const audioToggleBtn = document.getElementById('btn-audio-toggle');
+if (musicToggleBtn && typeof AudioEngine !== 'undefined') {
+  const syncMusicBtn = () => {
+    const off = AudioEngine.isMusicMuted();
+    musicToggleBtn.textContent = off ? '🎵' : '🎵';
+    musicToggleBtn.classList.toggle('opacity-40', off);
+    musicToggleBtn.classList.toggle('line-through', off);
+  };
+  syncMusicBtn();
+  musicToggleBtn.addEventListener('click', () => {
+    const off = AudioEngine.toggleMusicMute();
+    syncMusicBtn();
+    showToast(off ? '🎵 Musica spenta (SFX attivi!)' : '🎵 Musica riattivata!', 'emerald');
+  });
+}
+if (audioToggleBtn && typeof AudioEngine !== 'undefined') {
+  audioToggleBtn.textContent = AudioEngine.isMuted() ? '🔇' : '🔊';
+  audioToggleBtn.addEventListener('click', () => {
+    const isMuted = AudioEngine.toggleMute();
+    audioToggleBtn.textContent = isMuted ? '🔇' : '🔊';
+  });
+}
+let morgaPokeCount = 0;
+document.addEventListener('pointerdown', (e) => {
+  if (typeof AudioEngine !== 'undefined') AudioEngine.unlockFromGesture();
+  // Easter egg Morgatta: soffia OGNI VOLTA che tocchi il suo avatar!
+  if (e.target && e.target.closest && e.target.closest('[data-morga-avatar]')) {
+    if (typeof sfx === 'function') sfx('hiss');
+    morgaPokeCount++;
+    if (morgaPokeCount >= 5 && typeof unlockPremietto === 'function') {
+      unlockPremietto('morga_whisperer');
+    }
+    const pop = document.createElement('div');
+    pop.className = 'float-pop fixed z-50 pointer-events-none font-mono font-black text-xs px-2 py-0.5 rounded-lg bg-purple-600/95 border border-purple-300 text-white shadow-lg';
+    pop.style.left = `${e.clientX}px`;
+    pop.style.top = `${Math.max(24, e.clientY - 14)}px`;
+    pop.textContent = '😈 FSSSSSH!';
+    document.body.appendChild(pop);
+    setTimeout(() => pop.remove(), 760);
+  }
+}, { passive: true });
+
+// Easter-egg Admin: 7 tap in 2 secondi sulla zampa 🐾 in alto a sinistra
+(function initPawAdminTrigger() {
+  const pawEl = document.getElementById('btn-paw-secret');
+  const modal = document.getElementById('dev-auth-modal');
+  const form = document.getElementById('dev-auth-form');
+  const input = document.getElementById('dev-auth-input');
+  const errEl = document.getElementById('dev-auth-err');
+  const closeBtn = document.getElementById('btn-dev-auth-close');
+  if (!pawEl || !modal || !form || !input) return;
+
+  let taps = [];
+
+  function openDevAuth() {
+    state.paused = true;
+    input.value = '';
+    errEl.classList.add('hidden');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    setTimeout(() => input.focus(), 60);
+  }
+
+  function closeDevAuth() {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    state.paused = false;
+  }
+
+  pawEl.addEventListener('click', () => {
+    const now = Date.now();
+    taps = taps.filter(t => now - t <= 2000);
+    taps.push(now);
+    if (taps.length >= 7) {
+      taps = [];
+      if (typeof haptic === 'function') haptic('hit');
+      openDevAuth();
+    }
+  });
+
+  closeBtn.addEventListener('click', closeDevAuth);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeDevAuth(); });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (typeof DEV_ADMIN_CODE !== 'undefined' && input.value.trim() === DEV_ADMIN_CODE) {
+      closeDevAuth();
+      enterDevAdmin();
+    } else {
+      errEl.classList.remove('hidden');
+      if (typeof haptic === 'function') haptic('error');
+      form.classList.remove('shake');
+      void form.offsetWidth;
+      form.classList.add('shake');
+      input.select();
+      input.focus();
+    }
+  });
+})();
+
 // Avvio: schermata stile Call of Duty "ACCESSO MISSIONE" -> Intro (prima apertura) -> CATpitano -> Home
 function bootAfterIntro() {
   if (!dbGetActiveCaptain()) {

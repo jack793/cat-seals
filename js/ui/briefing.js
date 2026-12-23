@@ -360,7 +360,8 @@ function renderBriefing(onComplete) {
 
     if (timerEl) timerEl.textContent = 'AUTODISTRUZIONE TRA: 5.0s';
     if (subEl) subEl.textContent = 'Allontanarsi dal terminale...';
-    haptic('hit');
+    haptic('hit', { silent: true });
+    if (typeof sfx === 'function') sfx('tick');
     triggerShake();
 
     state.activeTimer = setInterval(() => {
@@ -374,13 +375,15 @@ function renderBriefing(onComplete) {
 
       if (wholeSec < lastWholeSec && wholeSec > 0) {
         lastWholeSec = wholeSec;
-        haptic('hit');
+        haptic('hit', { silent: true });
+        if (typeof sfx === 'function') sfx('tick');
         triggerShake();
       }
 
       if (remainingMs <= 0) {
         clearLoops();
-        haptic('heavy');
+        haptic('heavy', { silent: true });
+        if (typeof sfx === 'function') sfx('boom');
         if (iconEl) iconEl.textContent = '💥💨';
         if (timerEl) timerEl.textContent = 'BOOM! DOSSIER DISTRUTTO';
         if (subEl) subEl.textContent = 'Avvio Missione 1...';
