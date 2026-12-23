@@ -4,7 +4,11 @@
 document.getElementById('btn-exit-cancel').addEventListener('click', closeExitModal);
 document.getElementById('btn-exit-confirm').addEventListener('click', () => {
   closeExitModal();
-  renderHome();
+  if (state.devMode) {
+    renderDevMenu();
+  } else {
+    renderHome();
+  }
 });
 
 exitModalEl.addEventListener('click', (e) => {

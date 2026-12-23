@@ -14,6 +14,7 @@ const state = {
   bossDefeated: false,
   inMission: false,
   paused: false,
+  devMode: false,
   seenBriefing: false,
   seenStageIntros: {},
   activeTimer: null,
@@ -78,6 +79,7 @@ function loadSave() {
 }
 
 function writeSave(data) {
+  if (state.devMode) return;
   const db = dbLoad();
   if (typeof data.introSeen === 'boolean') {
     db.introSeen = data.introSeen;

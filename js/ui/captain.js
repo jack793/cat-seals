@@ -100,7 +100,11 @@ function renderCaptainSetup(onDone) {
   });
 
   document.getElementById('btn-login-code').addEventListener('click', () => {
-    const val = document.getElementById('input-existing-code').value;
+    const val = document.getElementById('input-existing-code').value.trim();
+    if (typeof DEV_ADMIN_CODE !== 'undefined' && val === DEV_ADMIN_CODE) {
+      enterDevAdmin();
+      return;
+    }
     const res = dbImportCaptainToken(val);
     if (!res.ok) {
       showToast(res.error, 'red');
@@ -285,7 +289,11 @@ function renderCaptainManager(onBack) {
 
   document.getElementById('form-import-captain').addEventListener('submit', (e) => {
     e.preventDefault();
-    const val = document.getElementById('input-import-code').value;
+    const val = document.getElementById('input-import-code').value.trim();
+    if (typeof DEV_ADMIN_CODE !== 'undefined' && val === DEV_ADMIN_CODE) {
+      enterDevAdmin();
+      return;
+    }
     const res = dbImportCaptainToken(val);
     if (!res.ok) {
       showToast(res.error, 'red');

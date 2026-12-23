@@ -30,7 +30,7 @@ const ACTS = [
         id: 's2',
         type: 'volley_tap',
         title: 'Stage 2: La Schiacciata in Volo',
-        objective: 'Sul volo verso gli USA servono pizza hawaiana! Ferma l’indicatore nella zona verde per murarla via.',
+        objective: 'Sul volo verso gli USA servono pizza hawaiana! Metti a segno 10 murate centrando la zona dorata ★ o verde. Ogni errore costa -50 pt!',
         bestStat: 'speed',
         bestStatLabel: 'Velocità',
         basePoints: 220
@@ -39,7 +39,7 @@ const ACTS = [
         id: 's3',
         type: 'catch',
         title: 'Stage 3: Imboscata in Palestra USA',
-        objective: 'Colpisci al volo tutte le fette di ananas 🍍 prima che cadano sulla pizza di Brina! Evita i croccantini.',
+        objective: 'Gli ananas 🍍 piovono all’improvviso sulla pizza di Brina! Distruggili al volo prima che cadano sulla Margherita, ed evita i croccantini 🥩!',
         bestStat: 'force',
         bestStatLabel: 'Forza/Morsi',
         basePoints: 240
@@ -48,7 +48,7 @@ const ACTS = [
         id: 's4',
         type: 'qte',
         title: 'Stage 4: Il Grande Blocco di Brina',
-        objective: 'Brina sta per dare il morso fatale! Riempi la barra di persuasione felina prima che scada il tempo!',
+        objective: 'Brina sta portando la fetta alla bocca! Replica le 5 sequenze di mosse feline per respingere la pizza prima del morso fatale!',
         bestStat: 'charisma',
         bestStatLabel: 'Carisma/Soffio',
         basePoints: 240

@@ -33,7 +33,19 @@ function renderAgentDossier(agentId, onBack) {
         </button>
       </div>
 
-      <!-- Schermo Terminale Segreto -->
+      <!-- Switch rapido in alto tra i 4 dossier agente -->
+      <div class="grid grid-cols-4 gap-1.5">
+        ${ROSTER.map(a => {
+          const active = a.id === agent.id;
+          return `
+            <button data-switch-agent="${a.id}" class="py-2 px-1 rounded-xl border font-mono text-[10px] font-bold uppercase transition truncate ${active ? `${a.badgeClass} border-2` : 'bg-slate-900/80 hover:bg-slate-800 border-slate-800 text-slate-400'}">
+              ${a.name}
+            </button>
+          `;
+        }).join('')}
+      </div>
+
+      <!-- Schermo Terminale Segreto (supporta swipe laterale) -->
       <div id="dossier-terminal" class="flex-1 flex flex-col justify-between gap-3 terminal-screen border-2 ${agent.borderClass} rounded-3xl p-3.5 sm:p-4 relative overflow-hidden">
         <!-- Barra finestra OS segreto -->
         <div class="flex items-center justify-between gap-2 border-b border-emerald-500/25 pb-2">
@@ -46,7 +58,7 @@ function renderAgentDossier(agentId, onBack) {
             </span>
           </div>
           <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-amber-400/15 border border-amber-400/50 text-amber-300 font-extrabold shrink-0">
-            ×${agent.scoreMultiplier.toFixed(2).replace(/\.00$/, '.0')} PTS
+            ×${agent.scoreMultiplier.toFixed(1)} PTS
           </span>
         </div>
 
@@ -108,22 +120,16 @@ function renderAgentDossier(agentId, onBack) {
           ${agent.bonus ? `<div class="text-[10px] text-emerald-300 pt-1 border-t border-slate-800/80"><strong class="font-mono">✅ BONUS:</strong> ${agent.bonus}</div>` : ''}
           ${agent.malus ? `<div class="text-[10px] text-rose-300"><strong class="font-mono">⚠️ MALUS:</strong> ${agent.malus}</div>` : ''}
         </div>
-      </div>
 
-      <!-- Switch rapido tra i 4 dossier agente -->
-      <div class="grid grid-cols-4 gap-1.5">
-        ${ROSTER.map(a => {
-          const active = a.id === agent.id;
-          return `
-            <button data-switch-agent="${a.id}" class="py-2 px-1 rounded-xl border font-mono text-[10px] font-bold uppercase transition truncate ${active ? `${a.badgeClass} border-2` : 'bg-slate-900/80 hover:bg-slate-800 border-slate-800 text-slate-400'}">
-              ${a.name}
-            </button>
-          `;
-        }).join('')}
+        <!-- Hint swipe mobile -->
+        <div class="text-center font-mono text-[9px] text-emerald-400/60 uppercase tracking-widest pt-0.5">
+          ◀ Scorri lateralmente per cambiare agente ▶
+        </div>
       </div>
     </div>
   `;
 
+  const terminalEl = document.getElementById('dossier-terminal');
   const textEl = document.getElementById('dossier-bio-text');
   const cursorEl = document.getElementById('dossier-bio-cursor');
   const statusEl = document.getElementById('dossier-bio-status');
@@ -144,6 +150,27 @@ function renderAgentDossier(agentId, onBack) {
       finishBioTyping();
     }
   }, 16);
+
+  // Swipe laterale touch per sfogliare i 4 agenti da mobile
+  let touchStartX = 0;
+  let touchStartY = 0;
+  terminalEl.addEventListener('touchstart', (e) => {
+    if (!e.touches || !e.touches.length) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  terminalEl.addEventListener('touchend', (e) => {
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      const nextIdx = dx < 0
+        ? (idx + 1) % ROSTER.length
+        : (idx - 1 + ROSTER.length) % ROSTER.length;
+      renderAgentDossier(ROSTER[nextIdx].id, onBack);
+    }
+  }, { passive: true });
 
   document.getElementById('dossier-bio-box').addEventListener('click', () => {
     if (isTyping) finishBioTyping();

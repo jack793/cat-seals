@@ -159,7 +159,24 @@ function renderTitleScreen(onEnter) {
     e.preventDefault();
     if (entering) return;
 
-    if (pwdInput.value.trim() === act1Password) {
+    const entered = pwdInput.value.trim();
+
+    if (typeof DEV_ADMIN_CODE !== 'undefined' && entered === DEV_ADMIN_CODE) {
+      entering = true;
+      errEl.classList.add('hidden');
+      pwdInput.disabled = true;
+      submitBtn.disabled = true;
+      statusEl.textContent = 'ADMIN OK';
+      statusEl.className = 'text-amber-300 font-extrabold uppercase';
+      submitBtn.textContent = '🛠️ ACCESSO AGENTE-DEV';
+      state.activeSubTimer = setTimeout(() => {
+        clearLoops();
+        enterDevAdmin();
+      }, 300);
+      return;
+    }
+
+    if (entered === act1Password) {
       entering = true;
       errEl.classList.add('hidden');
       pwdInput.disabled = true;
@@ -220,8 +237,8 @@ function renderHome() {
           Operazione <span class="text-emerald-400">Anti-Ananas</span>
         </h2>
         <p class="text-slate-300 text-sm leading-relaxed mb-4">
-          A marzo <strong class="text-white">Brina</strong> vola in America per lavoro e pallavolo.
-          I 4 agenti <span class="font-mono text-emerald-300">CAT-SEALs</span> devono infiltrarsi e impedirle di cedere alla tentazione della <strong>pizza all’ananas</strong>!
+          A marzo la <strong class="text-white">Brina</strong> vola in America per lavoro e pallavolo.
+          I 4 agenti segreti <span class="font-mono text-emerald-300">CAT-SEALs</span> devono infiltrarsi e impedirle di cedere alla tentazione della <strong>pizza all’ananas</strong>!
         </p>
 
         <!-- Record salvati -->

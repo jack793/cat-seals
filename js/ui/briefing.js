@@ -18,7 +18,7 @@ function renderBriefing(onComplete) {
           <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between gap-1">
               <span class="font-black text-xs text-white truncate">${agent.name}</span>
-              <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-amber-300 font-bold">×${agent.scoreMultiplier.toFixed(2).replace(/\.00$/, '.0')}</span>
+              <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-amber-300 font-bold">×${agent.scoreMultiplier.toFixed(1)}</span>
             </div>
             <div class="inline-block text-[8px] font-mono px-1.5 py-0.5 rounded border ${agent.badgeClass} mt-0.5 uppercase font-bold">${agent.tag}</div>
           </div>
@@ -122,7 +122,7 @@ function renderBriefing(onComplete) {
         <div class="grid grid-cols-2 gap-2">
           ${miniAgentCard(
             morga,
-            'Carisma 5, +3s in Palestra USA e ×1.05 punti: domina il Blocco finale.',
+            'Carisma 5, +3s in Palestra USA e ×1.3 punti: seconda solo al Boss.',
             'Statistiche medie su Saggezza e Velocità (3): nessun picco rapido.'
           )}
           ${miniAgentCard(
