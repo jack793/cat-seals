@@ -28,7 +28,12 @@ function triggerPwaInstall() {
       deferredInstallPrompt = null;
     });
   } else {
-    showToast('📱 Su iPhone/Safari: tocca Condividi → "Aggiungi alla schermata Home"', 'gold');
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isIos) {
+      showToast('📱 Safari: tocca Condividi → "Aggiungi alla schermata Home"', 'gold');
+    } else {
+      showToast('📱 Android Chrome: tocca Menu ⋮ in alto → "Installa app" o "Aggiungi a schermata Home"', 'gold');
+    }
   }
 }
 

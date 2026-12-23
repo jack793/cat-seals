@@ -1,9 +1,10 @@
-const CACHE_NAME = 'cat-seals-pwa-v1';
+const CACHE_NAME = 'cat-seals-pwa-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/icon.svg',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
   './css/styles.css'
 ];
 
