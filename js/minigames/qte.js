@@ -296,6 +296,7 @@ function runQteGame(stage, agent, onFinish) {
       seqPos++;
       combo++;
       if (combo > maxCombo) maxCombo = combo;
+      if (maxCombo >= 10 && typeof unlockPremietto === 'function') unlockPremietto('qte_combo_10');
       stagePoints += MOVE_PTS;
       danger = Math.max(6, danger - movePushBack);
 

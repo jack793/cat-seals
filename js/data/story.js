@@ -17,7 +17,7 @@ const STORY_SCENES = {
       {
         speaker: 'narrator',
         sfx: '🚨 BEEP! BEEP!',
-        text: 'Marzo. Una minaccia gialla e tropicale incombe: Brina (Rita) sta per partire per gli Stati Uniti tra lavoro e tornei di pallavolo...'
+        text: 'Marzo. Una minaccia gialla e tropicale incombe: cat-signori, la Brina sta per partire per gli Stati Uniti tra lavoro e tornei di pallavolo...'
       },
       {
         speaker: 'niko',
@@ -27,17 +27,17 @@ const STORY_SCENES = {
       {
         speaker: 'gigio',
         sfx: '💤 ZZZ... HM?',
-        text: 'Calma recluta... sei sempre attaccato a me anche durante il pisolino tattico. Se Brina cede al lato hawaiano, è finita. Attiviamo la squadra CAT-SEALs.'
+        text: 'Calma Shadow... sei sempre attaccato a me anche durante il pisolino tattico. Se Brina cede al lato hawaiano sarà una vera cat-astrofe. Attiviamo la squadra CAT-SEALs.'
       },
       {
         speaker: 'morga',
         sfx: '😈 FSSSSSH!',
-        text: 'Che seccatura. Non voglio nessuno intorno... MA nessuno osa rovinare una pizza sotto il mio naso. E guai a chi tocca il buffet!'
+        text: 'Che seccatura. Non voglio nessuno intorno... MA nessuno osa rovinare una pizza sotto il mio naso. E guai a chi tocca il buffet! FFFHHHHHHH'
       },
       {
         speaker: 'sami',
         sfx: '🔥 CRUNCH!',
-        text: 'Basta chiacchiere! Se si muove lo mordo, se è giallo e pieno di spine lo DISINTEGRO! Andiamo negli USA!'
+        text: 'Basta chiacchiere, CATpitano! Se si muove lo mordo, se è giallo e pieno di spine lo DISINTEGRO in modo micio-diale! Andiamo negli USA!'
       }
     ]
   },
@@ -85,7 +85,7 @@ const STORY_SCENES = {
       {
         speaker: 'niko',
         sfx: '🏐 SLAM!',
-        text: 'Brina è una pallavolista, no? Allora rispondiamo con una MURATA FELINA! Respingiamo quelle fette al volo!'
+        text: 'Brina è una pallavolista, no? Allora rispondiamo con una MURATA FELINA miao-ravigliosa! Respingiamo quelle fette al volo!'
       }
     ]
   },
@@ -181,12 +181,12 @@ const STORY_SCENES = {
       {
         speaker: 'gigio',
         sfx: '🎖️ SALUTE!',
-        text: 'Ottimo lavoro, squadra... e soprattutto: tantissimi auguri, Brina! Spacca tutto negli USA tra lavoro e pallavolo. L’onore della pizza italiana è al sicuro.'
+        text: 'Lavoro purr-fetto, CATpitano... sono davvero soddis-gatto! E soprattutto: tantissimi auguri, Brina! Spacca tutto negli USA tra lavoro e pallavolo. L’onore della pizza italiana è al sicuro.'
       },
       {
         speaker: 'niko',
         sfx: '⚡ SHADOW OUT!',
-        text: 'Ricorda: ovunque tu sia nel mondo, se vedi un’ombra gialla avvicinarsi a una Margherita, lancia il segnale CAT-SEALs. Io e Pastisso saremo già lì!'
+        text: 'Miao-raviglioso! Ricorda: ovunque tu sia nel mondo, se vedi un’ombra gialla avvicinarsi a una Margherita, lancia il segnale CAT-SEALs. Io e Pastisso saremo già lì!'
       },
       {
         speaker: 'sami',

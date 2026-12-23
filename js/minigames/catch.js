@@ -293,6 +293,7 @@ function runCatchGame(stage, agent, onFinish) {
       clearLoops();
       const finalRaw = Math.min(360, Math.max(0, rawPts));
       const victory = caught >= 8 && rawPts >= 120;
+      if (victory && pizzaHits === 0 && typeof unlockPremietto === 'function') unlockPremietto('pizza_clean');
       const summary = `${agent.name} ha distrutto ${caught} ananas al volo (${pizzaHits} caduti sulla pizza, ${kibbleHits} croccantini colpiti, combo max ×${maxCombo})!`;
       onFinish(finalRaw, victory, summary);
     }

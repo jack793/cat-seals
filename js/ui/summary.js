@@ -6,9 +6,9 @@ function renderSummary() {
   const act = getCurrentAct();
   const unlockedSecret = state.score >= act.secretUnlockScore;
   state.inMission = unlockedSecret;
-  const rank = state.score >= 1250 ? 'Leggenda' : state.score >= 850 ? 'Agente' : 'Recluta';
+  const rank = typeof getRankForScore === 'function' ? getRankForScore(state.score) : 'Recluta';
 
-  // Salva record in localStorage
+  // Salva record e storico partita nel DB del CATpitano
   const save = loadSave();
   save.plays = (save.plays || 0) + 1;
   if (state.score > (save.bestScore || 0)) {
@@ -16,6 +16,22 @@ function renderSummary() {
     save.bestRank = rank;
   }
   writeSave(save);
+
+  if (typeof dbRecordMatch === 'function') {
+    dbRecordMatch({
+      score: state.score,
+      rank,
+      seed: state.seedStr,
+      bossCleared: false,
+      stages: state.stageResults
+    });
+  }
+
+  if (typeof unlockPremietto === 'function') {
+    unlockPremietto('first_mission');
+    if (state.score >= 1200) unlockPremietto('rank_agente');
+    if (state.score >= 2000) unlockPremietto('legend_2000');
+  }
 
   screenEl.innerHTML = `
     <div class="flex-1 flex flex-col gap-3 pop-in">
@@ -190,6 +206,7 @@ function renderBossEnding(victory, skipEndingStory = false) {
         save.bestRank = 'Leggenda Supremo';
       }
       writeSave(save);
+      if (typeof unlockPremietto === 'function') unlockPremietto('boss_cleared');
     }
   }
 

@@ -62,11 +62,12 @@ function renderAgentDossier(agentId, onBack) {
           </span>
         </div>
 
-        <!-- Identikit Agente -->
+        <!-- Identikit Agente (tocca il ritratto per ingrandirlo!) -->
         <div class="flex items-center gap-3">
-          <div class="comic-panel rounded-2xl shrink-0">
+          <button id="btn-zoom-avatar" type="button" title="Ingrandisci ritratto" class="relative comic-panel rounded-2xl shrink-0 group cursor-zoom-in active:scale-95 transition">
             ${renderAgentAvatar(agent, 'w-20 h-20 sm:w-22 sm:h-22')}
-          </div>
+            <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-slate-950 border border-emerald-400/70 flex items-center justify-center text-[11px] shadow">🔍</span>
+          </button>
           <div class="min-w-0 flex-1">
             <div class="font-mono text-[9px] text-emerald-400/80 uppercase tracking-widest">${agent.faction}</div>
             <h2 class="font-black text-xl text-white leading-tight truncate">${agent.name}</h2>
@@ -127,6 +128,20 @@ function renderAgentDossier(agentId, onBack) {
         </div>
       </div>
     </div>
+
+    <!-- Lightbox Zoom Immagine Agente -->
+    <div id="avatar-zoom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-sm p-5">
+      <div class="w-full max-w-sm bg-cardDark border-2 ${agent.borderClass} rounded-3xl p-4 text-center shadow-2xl pop-in space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-xs font-black text-white uppercase">${agent.name} • ${agent.tag}</span>
+          <button id="btn-zoom-close" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs font-bold">✕</button>
+        </div>
+        <div class="w-full aspect-square rounded-2xl overflow-hidden border-2 ${agent.borderClass} bg-slate-950">
+          <img src="${agent.img}" alt="${agent.name}" class="w-full h-full object-cover pixel-art block" />
+        </div>
+        <p class="text-xs italic text-amber-200/95">“${agent.quote}”</p>
+      </div>
+    </div>
   `;
 
   const terminalEl = document.getElementById('dossier-terminal');
@@ -175,6 +190,19 @@ function renderAgentDossier(agentId, onBack) {
   document.getElementById('dossier-bio-box').addEventListener('click', () => {
     if (isTyping) finishBioTyping();
   });
+
+  const zoomModal = document.getElementById('avatar-zoom-modal');
+  const closeZoom = () => {
+    zoomModal.classList.add('hidden');
+    zoomModal.classList.remove('flex');
+  };
+  document.getElementById('btn-zoom-avatar').addEventListener('click', (e) => {
+    e.stopPropagation();
+    zoomModal.classList.remove('hidden');
+    zoomModal.classList.add('flex');
+  });
+  document.getElementById('btn-zoom-close').addEventListener('click', closeZoom);
+  zoomModal.addEventListener('click', (e) => { if (e.target === zoomModal) closeZoom(); });
 
   document.getElementById('btn-dossier-close').addEventListener('click', () => {
     clearLoops();

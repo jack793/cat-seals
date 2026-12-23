@@ -7,7 +7,7 @@ const ACTS = [
     title: 'Atto 1: Operazione Marzo USA',
     subtitle: 'Salva Brina dalla pizza all’ananas!',
     accessPassword: 'p4st1s0p4s0',
-    secretUnlockScore: 1000,
+    secretUnlockScore: 2000,
     unlockedByDefault: true,
     eventsPool: [
       'Un collega americano ha appena gridato "Let\'s order Hawaiian!"',
@@ -64,7 +64,7 @@ const ACTS = [
   },
   {
     id: 'act2',
-    title: 'Atto 2: Ritorno in Italia',
+    title: 'Atto 2: Ritorno in Italia Bi**h',
     subtitle: 'Espansione futura — Nuove missioni e boss',
     unlockedByDefault: false,
     comingSoon: true,
@@ -72,7 +72,7 @@ const ACTS = [
   },
   {
     id: 'act3',
-    title: 'Atto 3: Sfida Finale Mondiale',
+    title: 'Atto 3:  TBD  ',
     subtitle: 'Espansione futura — Campagna élite',
     unlockedByDefault: false,
     comingSoon: true,

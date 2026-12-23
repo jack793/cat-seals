@@ -229,24 +229,37 @@ function renderHome() {
   closeExitModal();
   const save = loadSave();
   const captain = dbGetActiveCaptain();
+  const achMap = typeof dbGetAchievements === 'function' ? dbGetAchievements() : {};
+  const unredeemed = Object.values(achMap).filter(v => v && !v.redeemedAt).length;
+  const totalUnlocked = Object.keys(achMap).length;
+
   screenEl.innerHTML = `
     <div class="flex-1 flex flex-col justify-between gap-3.5 pop-in">
-      <!-- Badge CATpitano Attivo -->
-      <button id="btn-captain-profile" class="w-full text-left flex items-center justify-between gap-2 bg-cardDark/90 hover:bg-slate-800/90 border border-emerald-500/35 rounded-2xl px-3.5 py-2.5 transition shadow">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-400/50 flex items-center justify-center text-base shrink-0">🪪</div>
-          <div class="min-w-0">
-            <div class="font-mono text-[9px] text-emerald-400 uppercase tracking-widest">CATpitano Squadra</div>
-            <div class="font-black text-xs text-white truncate">
-              ${captain ? captain.name : 'Non registrato'}
-              ${captain ? `<span class="font-mono font-bold text-[10px] text-amber-300 ml-1.5">${captain.code}</span>` : ''}
+      <!-- Barra CATpitano + Bottone Premietti affiancato -->
+      <div class="flex items-stretch gap-2">
+        <button id="btn-captain-profile" class="flex-1 min-w-0 text-left flex items-center justify-between gap-2 bg-cardDark/90 hover:bg-slate-800/90 border border-emerald-500/35 rounded-2xl px-3 py-2.5 transition shadow">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-400/50 flex items-center justify-center text-base shrink-0">🪪</div>
+            <div class="min-w-0">
+              <div class="font-mono text-[9px] text-emerald-400 uppercase tracking-widest">CATpitano</div>
+              <div class="font-black text-xs text-white truncate">
+                ${captain ? captain.name : 'Non registrato'}
+                ${captain ? `<span class="font-mono font-bold text-[9px] text-amber-300 ml-1">${captain.code}</span>` : ''}
+              </div>
             </div>
           </div>
-        </div>
-        <span class="shrink-0 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 font-mono text-[10px] font-bold text-slate-300 uppercase">
-          ${captain ? 'Profilo ▾' : 'Registra ▶'}
-        </span>
-      </button>
+          <span class="shrink-0 px-2 py-1 rounded-xl bg-slate-900 border border-slate-700 font-mono text-[9px] font-bold text-slate-300 uppercase">
+            ${captain ? '▾' : '▶'}
+          </span>
+        </button>
+
+        <button id="btn-premietti" class="shrink-0 flex flex-col items-center justify-center px-3 py-2 rounded-2xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/55 transition shadow relative">
+          <span class="text-base leading-none">🍖</span>
+          <span class="font-mono text-[9px] font-extrabold text-amber-300 uppercase mt-0.5">Premietti</span>
+          <span class="font-mono text-[8px] text-amber-200/80">${totalUnlocked}/${typeof PREMIETTI !== 'undefined' ? PREMIETTI.length : 10}</span>
+          ${unredeemed > 0 ? `<span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white font-mono text-[9px] font-black flex items-center justify-center shadow">${unredeemed}</span>` : ''}
+        </button>
+      </div>
 
       <!-- Hero Card -->
       <div class="bg-cardDark border border-emerald-500/30 rounded-3xl p-5 shadow-xl relative overflow-hidden">
@@ -263,20 +276,20 @@ function renderHome() {
           I 4 agenti segreti <span class="font-mono text-emerald-300">CAT-SEALs</span> devono infiltrarsi e impedirle di cedere alla tentazione della <strong>pizza all’ananas</strong>!
         </p>
 
-        <!-- Record salvati -->
+        <!-- Record salvati (Grado e Partite cliccabili!) -->
         <div class="grid grid-cols-3 gap-2 mb-4">
           <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2 text-center flex flex-col justify-center">
             <div class="text-[9px] font-mono text-slate-400 uppercase">Record</div>
             <div class="font-mono font-extrabold text-tacticalGold text-sm">${save.bestScore}</div>
           </div>
-          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2 text-center flex flex-col justify-center">
-            <div class="text-[9px] font-mono text-slate-400 uppercase">Grado</div>
+          <button id="btn-show-ranks" type="button" class="bg-slate-900/70 hover:bg-slate-800 active:scale-95 transition border border-emerald-500/35 rounded-xl p-2 text-center flex flex-col justify-center">
+            <div class="text-[9px] font-mono text-emerald-300/80 uppercase">Grado 🎖️</div>
             <div class="font-mono font-extrabold text-emerald-300 text-[11px] sm:text-xs leading-tight break-words">${save.bestRank}</div>
-          </div>
-          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-2 text-center flex flex-col justify-center">
-            <div class="text-[9px] font-mono text-slate-400 uppercase">Partite</div>
+          </button>
+          <button id="btn-show-history" type="button" class="bg-slate-900/70 hover:bg-slate-800 active:scale-95 transition border border-sky-400/35 rounded-xl p-2 text-center flex flex-col justify-center">
+            <div class="text-[9px] font-mono text-sky-300/80 uppercase">Partite 📋</div>
             <div class="font-mono font-extrabold text-white text-sm">${save.plays}</div>
-          </div>
+          </button>
         </div>
 
         <button id="btn-start" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20">
@@ -327,7 +340,87 @@ function renderHome() {
         `).join('')}
       </div>
     </div>
+
+    <!-- Modale Info (Gradi o Storico Partite) -->
+    <div id="home-info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+      <div class="w-full max-w-md max-h-[82vh] flex flex-col bg-cardDark border-2 border-emerald-500/50 rounded-3xl p-5 shadow-2xl pop-in">
+        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+          <h3 id="home-info-title" class="font-mono font-black text-sm text-emerald-300 uppercase"></h3>
+          <button id="btn-home-info-close" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs font-bold">✕</button>
+        </div>
+        <div id="home-info-body" class="mt-3 overflow-y-auto space-y-2 pr-0.5"></div>
+      </div>
+    </div>
   `;
+
+  const infoModal = document.getElementById('home-info-modal');
+  const infoTitle = document.getElementById('home-info-title');
+  const infoBody = document.getElementById('home-info-body');
+  const closeInfoModal = () => {
+    infoModal.classList.add('hidden');
+    infoModal.classList.remove('flex');
+  };
+  document.getElementById('btn-home-info-close').addEventListener('click', closeInfoModal);
+  infoModal.addEventListener('click', (e) => { if (e.target === infoModal) closeInfoModal(); });
+
+  document.getElementById('btn-show-ranks').addEventListener('click', () => {
+    infoTitle.textContent = '🎖️ Gradi & Fasce Punteggio';
+    infoBody.innerHTML = RANKS.map(r => {
+      const isMine = save.bestRank === r.name;
+      return `
+        <div class="rounded-2xl border p-3 ${isMine ? 'bg-emerald-500/15 border-emerald-400' : 'bg-slate-900/80 border-slate-800'}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-black text-xs text-white">${r.icon} ${r.name} ${isMine ? '<span class="text-[9px] font-mono text-emerald-300">(TUO)</span>' : ''}</div>
+            <span class="font-mono text-[10px] font-bold text-amber-300 shrink-0">${r.rangeLabel}</span>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-1">${r.desc}</p>
+        </div>
+      `;
+    }).join('');
+    infoModal.classList.remove('hidden');
+    infoModal.classList.add('flex');
+  });
+
+  document.getElementById('btn-show-history').addEventListener('click', () => {
+    infoTitle.textContent = '📋 Storico Partite';
+    const history = (captain && Array.isArray(captain.history)) ? captain.history : [];
+    if (!history.length) {
+      infoBody.innerHTML = `
+        <div class="text-center py-6 font-mono text-xs text-slate-400">
+          Nessuna partita completata registrata ancora.<br/>Avvia Atto 1 per iniziare il tuo dossier! 🐾
+        </div>
+      `;
+    } else {
+      infoBody.innerHTML = history.map((m, idx) => {
+        const dt = new Date(m.date);
+        const dateStr = isNaN(dt.getTime()) ? '' : dt.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[10px] text-slate-400">#${history.length - idx} • ${dateStr} • ${m.seed || ''}</span>
+              <span class="font-mono font-black text-sm text-tacticalGold">${m.score} pt</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-bold text-emerald-300">Grado: ${m.rank}</span>
+              ${m.bossCleared ? '<span class="text-[9px] font-mono px-2 py-0.5 rounded bg-amber-400/20 border border-amber-400/60 text-amber-300 font-bold">👑 BOSS KO</span>' : ''}
+            </div>
+            ${m.stages && m.stages.length ? `
+              <div class="pt-1 border-t border-slate-800/90 space-y-0.5">
+                ${m.stages.map(s => `
+                  <div class="flex items-center justify-between text-[10px] text-slate-300">
+                    <span class="truncate">${s.success ? '✅' : '💥'} ${s.stage} (${s.agent})</span>
+                    <span class="font-mono text-amber-300 ml-2">+${s.points}</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+    infoModal.classList.remove('hidden');
+    infoModal.classList.add('flex');
+  });
 
   document.getElementById('btn-captain-profile').addEventListener('click', () => {
     if (dbGetActiveCaptain()) {
@@ -335,6 +428,9 @@ function renderHome() {
     } else {
       renderCaptainSetup(renderHome);
     }
+  });
+  document.getElementById('btn-premietti').addEventListener('click', () => {
+    if (typeof renderPremietti === 'function') renderPremietti(renderHome);
   });
   document.getElementById('btn-start').addEventListener('click', () => startNewMission('act1'));
   document.getElementById('btn-replay-intro').addEventListener('click', () => renderStory('intro', renderHome));

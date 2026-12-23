@@ -202,11 +202,14 @@ function renderStory(sceneId, onComplete) {
         </div>
       </div>
 
-      <!-- Nuvoletta dialogo stile fumetto -->
-      <div class="comic-bubble bg-slate-950/90 border-2 ${meta.bubbleBorder} rounded-2xl p-3.5 ${hasSplash ? 'min-h-[86px]' : 'min-h-[112px]'} flex flex-col justify-between">
-        <p class="text-[13px] sm:text-sm text-slate-100 leading-relaxed font-medium">
-          <span id="story-text"></span><span id="story-cursor" class="type-cursor text-emerald-400 font-mono">▌</span>
-        </p>
+      <!-- Nuvoletta dialogo stile fumetto (altezza riservata fin da subito: zero salti!) -->
+      <div class="comic-bubble bg-slate-950/90 border-2 ${meta.bubbleBorder} rounded-2xl p-3.5 ${hasSplash ? 'min-h-[96px]' : 'min-h-[116px]'} flex flex-col justify-between">
+        <div class="grid">
+          <p class="col-start-1 row-start-1 text-[13px] sm:text-sm leading-relaxed font-medium opacity-0 select-none pointer-events-none" aria-hidden="true">${panel.text}▌</p>
+          <p class="col-start-1 row-start-1 text-[13px] sm:text-sm text-slate-100 leading-relaxed font-medium">
+            <span id="story-text"></span><span id="story-cursor" class="type-cursor text-emerald-400 font-mono">▌</span>
+          </p>
+        </div>
         <div id="story-hint" class="text-right text-[10px] font-mono text-slate-500 mt-1.5">
           Trasmissione radio...
         </div>

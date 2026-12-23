@@ -287,6 +287,7 @@ function runVolleyTapGame(stage, agent, onFinish) {
     if (hits >= TARGET_HITS) {
       finished = true;
       clearLoops();
+      if (perfects >= 5 && typeof unlockPremietto === 'function') unlockPremietto('volley_gold_5');
       const finalRaw = Math.max(0, stagePoints);
       const victory = stagePoints >= 100;
       const summary = `${agent.name} ha chiuso ${TARGET_HITS} murate (${perfects} ★ Perfette, ${misses} errori, combo max ×${maxCombo})!`;

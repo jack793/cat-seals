@@ -53,14 +53,15 @@ function renderBriefing(onComplete) {
           </div>
           <div class="bg-slate-900/90 border border-sky-400/40 rounded-xl p-2.5 text-center">
             <div class="text-lg">🎖️</div>
-            <div class="font-mono font-extrabold text-xs text-sky-300 mt-0.5">3 GRADI</div>
+            <div class="font-mono font-extrabold text-xs text-sky-300 mt-0.5">4 GRADI</div>
             <div class="text-[10px] text-slate-400 mt-0.5">Recluta → Leggenda</div>
           </div>
         </div>
-        <div class="bg-slate-900/70 border border-slate-800 rounded-xl px-3 py-2 font-mono text-[10px] text-slate-300 flex items-center justify-between">
-          <span>Recluta: <strong class="text-slate-200">&lt;850</strong></span>
-          <span>Agente: <strong class="text-emerald-300">850+</strong></span>
-          <span>Leggenda: <strong class="text-amber-300">1250+</strong></span>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-xl px-2.5 py-2 font-mono text-[9.5px] text-slate-300 flex flex-wrap items-center justify-between gap-1">
+          <span>Recluta: <strong class="text-slate-200">&lt;1200</strong></span>
+          <span>Agente: <strong class="text-emerald-300">1200+</strong></span>
+          <span>Scelto: <strong class="text-sky-300">1700+</strong></span>
+          <span>Leggenda: <strong class="text-amber-300">2000+</strong></span>
         </div>
       `
     },
@@ -95,7 +96,7 @@ function renderBriefing(onComplete) {
       code: 'FILE 03 // DOSSIER AGENTI (1/2)',
       title: 'FAZIONE I GENI',
       prompt: '> DECODIFICA PROFILI: GIGIO & NIKO...',
-      text: 'Il cuore strategico di casa i Geni: Gigio è il Boss veterano, saggio e flemmatico, che rallenta il mondo con il suo pisolino tattico; Niko è la sua ombra fedele (SHADOW), sempre un passo dietro a Pastisso ma scattante come un fulmine!',
+      text: 'Il cuore strategico a casa dei Geni: Gigio è il Boss veterano, saggio e flemmatico, che rallenta il mondo con il suo pisolino tattico; Niko è la sua ombra fedele (SHADOW), sempre un passo dietro a Pastisso ma scattante come un fulmine!',
       cta: 'Scheda Squadra (2/2) ▶',
       visualHtml: `
         <div class="grid grid-cols-2 gap-2">
@@ -231,13 +232,16 @@ function renderBriefing(onComplete) {
           <div>
             <h2 id="briefing-title" class="font-mono font-black text-sm sm:text-base text-white uppercase tracking-wide mb-2"></h2>
 
-            <!-- Box testo macchina da scrivere stile computer segreto -->
-            <div class="bg-slate-950/90 border border-emerald-500/40 rounded-2xl p-3 min-h-[104px] flex flex-col justify-between">
+            <!-- Box testo macchina da scrivere (altezza fissa riservata: zero salti!) -->
+            <div class="bg-slate-950/90 border border-emerald-500/40 rounded-2xl p-3 min-h-[112px] flex flex-col justify-between">
               <div>
                 <div id="briefing-prompt" class="font-mono text-[10px] text-emerald-400/80 mb-1"></div>
-                <p class="font-mono text-xs sm:text-[13px] text-emerald-100 leading-relaxed">
-                  <span id="briefing-text"></span><span id="briefing-cursor" class="type-cursor text-emerald-400 font-mono">█</span>
-                </p>
+                <div class="grid">
+                  <p id="briefing-ghost" class="col-start-1 row-start-1 font-mono text-xs sm:text-[13px] leading-relaxed opacity-0 select-none pointer-events-none" aria-hidden="true"></p>
+                  <p class="col-start-1 row-start-1 font-mono text-xs sm:text-[13px] text-emerald-100 leading-relaxed">
+                    <span id="briefing-text"></span><span id="briefing-cursor" class="type-cursor text-emerald-400 font-mono">█</span>
+                  </p>
+                </div>
               </div>
               <div id="briefing-hint" class="text-right text-[9px] font-mono text-emerald-500/70 mt-1.5">
                 DECRITTAZIONE IN CORSO...
@@ -270,6 +274,7 @@ function renderBriefing(onComplete) {
   const counterEl = document.getElementById('briefing-counter');
   const titleEl = document.getElementById('briefing-title');
   const promptEl = document.getElementById('briefing-prompt');
+  const ghostEl = document.getElementById('briefing-ghost');
   const textEl = document.getElementById('briefing-text');
   const cursorEl = document.getElementById('briefing-cursor');
   const hintEl = document.getElementById('briefing-hint');
@@ -299,6 +304,7 @@ function renderBriefing(onComplete) {
     counterEl.textContent = `${stepIndex + 1}/${BRIEFING_STEPS.length}`;
     titleEl.textContent = step.title;
     promptEl.textContent = step.prompt;
+    if (ghostEl) ghostEl.textContent = step.text + '█';
     textEl.textContent = '';
     cursorEl.style.display = 'inline-block';
     hintEl.textContent = 'DECRITTAZIONE IN CORSO...';

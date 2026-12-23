@@ -12,6 +12,12 @@ function launchMinigame(stage, agent) {
     state.stageResults.push({ stage: stage.title, agent: agent.name, points: finalPoints, success });
     updateHUD();
 
+    if (typeof unlockPremietto === 'function') {
+      if (success && agent.id === 'gigio') unlockPremietto('win_gigio');
+      if (success && riskBonus >= 90) unlockPremietto('high_risk_win');
+      if (!success) unlockPremietto('fusa_consolazione');
+    }
+
     screenEl.innerHTML = `
       <div class="flex-1 flex flex-col items-center justify-center pop-in">
         <div class="w-full bg-cardDark border ${success ? 'border-emerald-500/50' : 'border-red-500/50'} rounded-3xl p-6 text-center shadow-2xl">

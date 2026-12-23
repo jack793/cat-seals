@@ -91,13 +91,59 @@ function dbCreateCaptain(rawName) {
     plays: 0,
     act1Unlocked: Boolean(db.pendingAct1Unlock),
     unlockedActs: ['act1'],
-    history: []
+    history: [],
+    achievements: {}
   };
   db.pendingAct1Unlock = false;
   db.captains[code] = captain;
   db.activeCaptainCode = code;
   dbSave(db);
   return captain;
+}
+
+function dbRecordMatch(entry) {
+  if (state && state.devMode) return;
+  const db = dbLoad();
+  const c = db.activeCaptainCode ? db.captains[db.activeCaptainCode] : null;
+  if (!c) return;
+  if (!Array.isArray(c.history)) c.history = [];
+  c.history.unshift({
+    date: new Date().toISOString(),
+    score: entry.score || 0,
+    rank: entry.rank || 'Recluta',
+    seed: entry.seed || '',
+    bossCleared: Boolean(entry.bossCleared),
+    stages: Array.isArray(entry.stages) ? entry.stages : []
+  });
+  if (c.history.length > 30) c.history.length = 30;
+  dbSave(db);
+}
+
+function dbGetAchievements() {
+  const c = dbGetActiveCaptain();
+  return (c && c.achievements && typeof c.achievements === 'object') ? c.achievements : {};
+}
+
+function dbUnlockAchievement(achId) {
+  if (state && state.devMode) return false;
+  const db = dbLoad();
+  const c = db.activeCaptainCode ? db.captains[db.activeCaptainCode] : null;
+  if (!c) return false;
+  if (!c.achievements || typeof c.achievements !== 'object') c.achievements = {};
+  if (c.achievements[achId]) return false;
+  c.achievements[achId] = { unlockedAt: new Date().toISOString(), redeemedAt: null };
+  dbSave(db);
+  return true;
+}
+
+function dbRedeemAchievement(achId) {
+  const db = dbLoad();
+  const c = db.activeCaptainCode ? db.captains[db.activeCaptainCode] : null;
+  if (!c || !c.achievements || !c.achievements[achId]) return false;
+  if (c.achievements[achId].redeemedAt) return false;
+  c.achievements[achId].redeemedAt = new Date().toISOString();
+  dbSave(db);
+  return true;
 }
 
 function dbIsAct1Unlocked() {

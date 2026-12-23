@@ -9,9 +9,9 @@ html, body {
   background-color: #0b1117;
   color: #f1f5f9;
   font-family: 'Inter', sans-serif;
-  touch-action: manipulation;
-  overscroll-behavior-y: contain;
+  touch-action: pan-y;
   overflow-x: hidden;
+  overflow-y: auto;
 }
 
 /* Effetto scanline sottile da visore tattico */
