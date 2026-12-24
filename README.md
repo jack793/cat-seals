@@ -1,0 +1,70 @@
+# 🐾 CAT-SEALs: Operazione Anti-Ananas 🍍❌
+
+> *"Nessun croccantino verrà tassato sotto la nostra sorveglianza."*  
+> — **GIGIO [BOSS]**, Comandante Supremo della Ciotola
+
+![Stato Missione](https://img.shields.io/badge/STATO-TOP%20SECRET-red?style=for-the-badge)
+![Pizza](https://img.shields.io/badge/ANANAS%20SULLA%20PIZZA-VIETATO-orange?style=for-the-badge)
+![Crocchette](https://img.shields.io/badge/PREZZO%20CROCCHETTE-GRATIS-brightgreen?style=for-the-badge)
+![Piattaforma](https://img.shields.io/badge/MOBILE-FIRST-blue?style=for-the-badge)
+
+---
+
+## 📋 Briefing della Missione
+
+Benvenuto nei file classificati dell'**Operazione Anti-Ananas** (Atto 1).  
+L'infame **Cat-President Trumper** ha firmato il terribile *Decreto Pay-Per-Bite* per imporre i prezzi a consumo sulle crocchette e rendere obbligatoria la pizza all'ananas.
+
+C'è solo una squadra in grado di fermarlo: i **CAT-SEALs**, pronti a infiltrarsi oltre oceano a supporto di **Brina** per ristabilire l'ordine felino e la sacralità della Margherita.
+
+### 🎮 [Gioca ora alla Missione!](https://jack793.github.io/cat-seals/)
+*(Consigliato da smartphone, preferibilmente con un gatto che ti guarda male mentre clicchi)*
+
+---
+
+## 🐱 La Squadra (Roster Agenti)
+
+| Agente | Callsign | Ruolo Tattico | Specialità |
+| :--- | :---: | :--- | :--- |
+| **Gigio** | `BOSS` | Comandante Veterano | Sguardo di puro disprezzo e tattica da divano |
+| **Niko** | `SHADOW` | Allievo / Ombra del Boss | Velocità 5, infiltrazione molesta e agguati alle caviglie |
+| **Morgatta** | `DEMON` | Soffio demoniaco | Sopracciglia incazzate e combo anti-ananas |
+| **Samira** | `CHAOS` | Specialista Imprevedibile | Distrazione nemica tramite caos puro e miagolii a caso |
+
+---
+
+## ⚔️ Obiettivi Tattici & Boss Fight
+
+Il gioco è strutturato per essere scalabile (pronto per futuri **Atti 2 & 3**) e culmina nello scontro finale a 4 fasi contro **Cat-President Trumper**:
+
+1. **Cannone Tattico** — Mira e spara verso il decreto Trumper 5 volte per distruggere il *Pay-Per-Bite*, occhio alle munizioni...
+2. **Bomba all’Ananas** — Disinnesca con artigli precisi una gigantesca bomba all'ananas prima che esploda su tutte le pizze
+3. **Cat-Snake Tattico** — Recupera tutti i decreti senza sbattere il muso attorno alle pareti e agli ostacoli, in stile strisciante
+4. **Battaglia Finale RPG** — Eccoci alla battaglia finale contro *CAT-President Trumper* : riuscirai a sconfiggerlo schierando la squadra CAT-Seals al completo?
+
+---
+
+## 🛠️ Specifiche Tecniche (Sezione Nerd)
+
+* **Zero Dipendenze:** Puro **HTML5 / CSS3 / Vanilla JS** per compatibilità massima e caricamento istantaneo su GitHub Pages.
+* **Architettura Modulare:** Engine riutilizzabile per nuove missioni, minigiochi ed espansioni future.
+* **Rigiocabilità:** Generazione missioni con PRNG e salvataggio progressi in locale tramite `localStorage`.
+* **Mobile-First:** Ottimizzato per essere giocato con un pollice solo (mentre l'altra mano accarezza il gatto).
+
+---
+
+## 🚀 Deploy su GitHub Pages
+
+1. Clona la repo:
+   ```bash
+   git clone https://github.com/jack793/cat-seals.git
+   ```
+2. Apri `index.html` in locale oppure attiva **GitHub Pages** dal branch `main`.
+3. Non dare da mangiare ai gatti dopo la mezzanotte (o ti chiederanno comunque il bis alle 5 del mattino).
+
+---
+
+<p align="center">
+  <i>Creato con ❤️, voxel e zero ananas per il Secret Santa di Brina.</i><br>
+  <b>VITTORIA! CAT-SEALs TRIUMPH!</b>
+</p>
