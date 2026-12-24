@@ -92,7 +92,8 @@ function dbCreateCaptain(rawName) {
     act1Unlocked: Boolean(db.pendingAct1Unlock),
     unlockedActs: ['act1'],
     history: [],
-    achievements: {}
+    achievements: {},
+    challengeRecords: {}
   };
   db.pendingAct1Unlock = false;
   db.captains[code] = captain;
@@ -116,6 +117,23 @@ function dbRecordMatch(entry) {
     stages: Array.isArray(entry.stages) ? entry.stages : []
   });
   if (c.history.length > 30) c.history.length = 30;
+  dbSave(db);
+}
+
+function dbGetChallengeRecord(seed) {
+  const captain = dbGetActiveCaptain();
+  return Number(captain?.challengeRecords?.[seed]) || 0;
+}
+
+function dbRecordChallenge(seed, score) {
+  if (state && state.devMode) return;
+  const db = dbLoad();
+  const captain = db.activeCaptainCode ? db.captains[db.activeCaptainCode] : null;
+  if (!captain || !seed || !Number.isFinite(score)) return;
+  if (!captain.challengeRecords || typeof captain.challengeRecords !== 'object') {
+    captain.challengeRecords = {};
+  }
+  captain.challengeRecords[seed] = Math.max(Number(captain.challengeRecords[seed]) || 0, score);
   dbSave(db);
 }
 
@@ -296,7 +314,8 @@ function dbImportCaptainToken(rawToken) {
         act1Unlocked: Boolean(p.u) || Boolean(existing?.act1Unlocked),
         unlockedActs: ['act1'],
         history: mergedHist,
-        achievements: mergedAch
+        achievements: mergedAch,
+        challengeRecords: existing?.challengeRecords || {}
       };
       db.captains[captain.code] = captain;
       db.activeCaptainCode = captain.code;

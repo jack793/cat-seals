@@ -151,7 +151,7 @@ function runCatchGame(stage, agent, onFinish) {
     const xPct = 10 + state.rng() * 80;
     // Compare all'improvviso nella fascia alta (tra 10px e 56px)
     const startY = 10 + state.rng() * 46;
-    const baseFallSpeed = (125 + elapsedRatio * 85 + state.rng() * 35) * speedScale;
+    const baseFallSpeed = (125 + elapsedRatio * 85 + state.rng() * 35) * speedScale * getStagePaceMultiplier();
     const fallSpeed = kind === 'gold_pineapple' ? baseFallSpeed * 1.28 : baseFallSpeed;
     const driftAmp = (state.rng() - 0.5) * 26;
     const phase = state.rng() * Math.PI * 2;

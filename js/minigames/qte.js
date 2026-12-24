@@ -52,7 +52,7 @@ function runQteGame(stage, agent, onFinish) {
 
   // Carisma/Soffio frena la mano di Brina e aumenta la spinta indietro
   const gigioSlow = agent.id === 'gigio' ? 0.84 : 1.0;
-  const baseAdvanceRate = (13.0 - agent.stats.charisma * 0.75) * gigioSlow; // %/sec
+  const baseAdvanceRate = (13.0 - agent.stats.charisma * 0.75) * gigioSlow * getStagePaceMultiplier(); // %/sec
   const movePushBack = 2.4 + agent.stats.charisma * 0.45;
   const wavePushBack = 10 + agent.stats.charisma * 1.8;
 

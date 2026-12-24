@@ -37,7 +37,7 @@ function renderBriefing(onComplete) {
       code: 'FILE 01 // OBIETTIVO',
       title: 'TRASMISSIONE TOP SECRET',
       prompt: '> ACCESSO CONSENTITO. BENVENUTO NEL BRIEFING CAT-SEALs.',
-      text: 'Buongiorno, Agente. La tua missione, se deciderai di accettarla: affrontare 4 operazioni negli USA per impedire a Brina di mangiare pizza all’ananas. Scegli l’agente giusto per ogni prova e accumula punti!',
+      text: 'Buongiorno, Agente. La tua missione, se deciderai di accettarla: affrontare 4 operazioni negli USA per impedire a Brina di mangiare pizza all’ananas. Scegli l’agente giusto e, prima di ogni prova, decidi se affrontare l’evento con prudenza o rischiare per più punti. Le vittorie riveleranno informazioni utili per il boss!',
       cta: 'Decritta Statistiche ▶',
       visualHtml: `
         <div class="grid grid-cols-3 gap-2">

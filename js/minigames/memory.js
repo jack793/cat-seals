@@ -13,7 +13,7 @@ function runMemoryGame(stage, agent, onFinish) {
     [deck[i], deck[j]] = [deck[j], deck[i]];
   }
   // Saggezza dà più tempo (Sami 71s, Niko 77s, Morga 83s, Gigio 105s)
-  let timeLeft = 65 + agent.stats.wisdom * 6 + (agent.id === 'gigio' ? 10 : 0);
+  let timeLeft = (65 + agent.stats.wisdom * 6 + (agent.id === 'gigio' ? 10 : 0)) / getStagePaceMultiplier();
   let flipped = [];
   let matched = 0;
   let locked = false;

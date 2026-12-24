@@ -39,6 +39,11 @@ const state = {
   activeSubTimer: null,
   activeRaf: null,
   currentEvent: '',
+  eventApproach: 'steady',
+  challengeMode: false,
+  challengeRule: null,
+  secretEndingUnlocked: false,
+  missionIntel: {},
 };
 
 // Hash stringa -> numero per PRNG deterministico basato sul Codice Missione
@@ -71,6 +76,29 @@ function generateSeedCode() {
     code += chars[Math.floor(Math.random() * chars.length)];
   }
   return code;
+}
+
+function normalizeMissionSeed(value) {
+  const code = String(value || '').trim().toUpperCase().replace(/\s+/g, '');
+  return /^CS-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/.test(code) ? code : null;
+}
+
+function getChallengeRule(seedCode) {
+  const seedFn = xmur3(`challenge:${seedCode}`);
+  const random = mulberry32(seedFn());
+  return random() < 0.5
+    ? { id: 'allarme', name: 'Allarme Rosso', desc: 'Ritmo più serrato in tutte le prove.' }
+    : { id: 'staffetta', name: 'Staffetta Obbligata', desc: 'Ogni stage richiede un agente diverso.' };
+}
+
+function getStagePaceMultiplier() {
+  const eventPace = state.eventApproach === 'bold' ? 1.15 : 0.92;
+  const challengePace = state.challengeMode && state.challengeRule?.id === 'allarme' ? 1.15 : 1;
+  return eventPace * challengePace;
+}
+
+function getEventPointsBonus() {
+  return state.eventApproach === 'bold' ? 70 : 0;
 }
 
 function loadSave() {
@@ -119,6 +147,21 @@ function getCurrentAct() {
 
 function getAgent(id) {
   return ROSTER.find(a => a.id === id) || ROSTER[0];
+}
+
+function getSquadCombo(previousAgentId, agent) {
+  if (!previousAgentId || previousAgentId === agent.id) return null;
+  const previous = getAgent(previousAgentId);
+  const handoff = {
+    gigio: 'ha già preparato il piano',
+    niko: 'ha aperto la strada a tutta velocità',
+    morga: 'ha bloccato il bersaglio con il suo soffio',
+    sami: 'ha già morso il problema'
+  }[previous.id];
+  return {
+    points: 35,
+    text: `${previous.name} ${handoff}. ${agent.name}, tocca a te!`
+  };
 }
 
 function clearLoops() {
@@ -182,7 +225,7 @@ function getRiskBonus(agent, stage) {
   return 0;
 }
 
-function startNewMission(actId = 'act1') {
+function startNewMission(actId = 'act1', seedCode = null, challengeMode = false) {
   clearLoops();
   state.actId = actId;
   state.stageIndex = 0;
@@ -195,7 +238,13 @@ function startNewMission(actId = 'act1') {
   state.seenBriefing = false;
   state.seenStageIntros = {};
   state.dossierViewed = new Set();
-  state.seedStr = generateSeedCode();
+  state.seedStr = seedCode || generateSeedCode();
+  state.challengeMode = Boolean(challengeMode);
+  state.challengeRule = state.challengeMode ? getChallengeRule(state.seedStr) : null;
+  state.eventApproach = 'steady';
+  state.currentEvent = '';
+  state.secretEndingUnlocked = false;
+  state.missionIntel = {};
   const seedFn = xmur3(state.seedStr);
   state.rng = mulberry32(seedFn());
   updateHUD();
