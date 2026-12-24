@@ -1,11 +1,12 @@
-const CACHE_NAME = 'cat-seals-pwa-v3';
+const CACHE_NAME = 'cat-seals-pwa-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/icon-192.png',
   './assets/icon-512.png',
-  './css/styles.css'
+  './css/styles.css',
+  './js/ui/avatars.js'
 ];
 
 self.addEventListener('install', (event) => {
