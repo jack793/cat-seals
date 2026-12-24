@@ -78,10 +78,17 @@ function launchDevStage(stage) {
     document.getElementById('btn-dev-back').addEventListener('click', renderDevMenu);
   };
 
-  if (stage.type === 'memory') return runMemoryGame(stage, agent, onDevFinish);
-  if (stage.type === 'volley_tap') return runVolleyTapGame(stage, agent, onDevFinish);
-  if (stage.type === 'catch') return runCatchGame(stage, agent, onDevFinish);
-  if (stage.type === 'qte') return runQteGame(stage, agent, onDevFinish);
+  const startDevActual = () => {
+    if (stage.type === 'memory') return runMemoryGame(stage, agent, onDevFinish);
+    if (stage.type === 'volley_tap') return runVolleyTapGame(stage, agent, onDevFinish);
+    if (stage.type === 'catch') return runCatchGame(stage, agent, onDevFinish);
+    if (stage.type === 'qte') return runQteGame(stage, agent, onDevFinish);
+  };
+
+  if (typeof renderMinigameTutorial === 'function') {
+    return renderMinigameTutorial(stage.type, agent, startDevActual);
+  }
+  return startDevActual();
 }
 
 function launchDevBoss() {

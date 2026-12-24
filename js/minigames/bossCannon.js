@@ -236,10 +236,16 @@ function renderSecretBoss() {
       const agent = getAgent(pickedAgentId);
       if (typeof sfx === 'function') sfx('hit');
       const done = (res) => handlePhaseComplete(agent, res);
-      if (currentPhase.id === 'cannon') return runCannonTurn(agent);
-      if (currentPhase.id === 'bomb') return runBossBombPuzzlePhase(agent, decreeHp, done);
-      if (currentPhase.id === 'snake') return runBossSnakePhase(agent, decreeHp, done);
-      if (currentPhase.id === 'rpg') return runBossRpgPhase(agent, decreeHp, done);
+      const startBossPhase = () => {
+        if (currentPhase.id === 'cannon') return runCannonTurn(agent);
+        if (currentPhase.id === 'bomb') return runBossBombPuzzlePhase(agent, decreeHp, done);
+        if (currentPhase.id === 'snake') return runBossSnakePhase(agent, decreeHp, done);
+        if (currentPhase.id === 'rpg') return runBossRpgPhase(agent, decreeHp, done);
+      };
+      if (typeof renderMinigameTutorial === 'function') {
+        return renderMinigameTutorial(currentPhase.id, agent, startBossPhase);
+      }
+      return startBossPhase();
     });
   }
 
