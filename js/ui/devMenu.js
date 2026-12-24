@@ -95,6 +95,7 @@ function launchDevBoss() {
   clearLoops();
   state.devMode = true;
   state.inMission = true;
+  state.banishedBossAgentId = null;
   state.actId = 'act1';
   state.seedStr = generateSeedCode();
   state.rng = mulberry32(xmur3(state.seedStr)());

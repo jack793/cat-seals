@@ -135,17 +135,136 @@ function renderSummary(skipCalcScreen = false) {
               🏠 Home
             </button>
           </div>
+          <!-- Tasto segreto compromesso con Morgatta (appare dopo 3 secondi!) -->
+          <button id="btn-morga-secret" type="button" class="hidden w-full mt-2.5 py-3 px-3 rounded-2xl bg-purple-950/80 hover:bg-purple-900/90 active:scale-[0.98] transition border-2 border-purple-400/70 text-purple-200 font-mono font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-purple-600/25 pop-in select-pulse">
+            🐾 ...Pssst! C’è una scorciatoia rischiosa 👀
+          </button>
         `}
       </div>
     </div>
   `;
 
   if (unlockedSecret) {
-    document.getElementById('btn-secret-boss').addEventListener('click', () => renderStory('boss', renderSecretBoss));
+    document.getElementById('btn-secret-boss').addEventListener('click', () => {
+      state.banishedBossAgentId = null;
+      renderStory('boss', renderSecretBoss);
+    });
   } else {
     document.getElementById('btn-replay').addEventListener('click', () => startNewMission('act1'));
     document.getElementById('btn-summary-home').addEventListener('click', () => renderHome());
+
+    // Dopo 3 secondi sul riepilogo, compare il tasto segreto per il compromesso con Morgatta
+    const secretBtn = document.getElementById('btn-morga-secret');
+    state.activeSubTimer = setTimeout(() => {
+      if (secretBtn) {
+        secretBtn.classList.remove('hidden');
+        if (typeof sfx === 'function') sfx('click');
+      }
+    }, 3000);
+
+    if (secretBtn) {
+      secretBtn.addEventListener('click', () => renderMorgaBargain());
+    }
   }
+}
+
+// Compromesso Segreto: accarezza la Morgatta per forzare l'accesso allo Stage 5 (a tuo rischio!)
+function renderMorgaBargain() {
+  clearLoops();
+  const morga = getAgent('morga');
+
+  screenEl.innerHTML = `
+    <div class="flex-1 flex flex-col justify-center gap-3 pop-in">
+      <div id="bargain-card" class="terminal-screen border-2 border-purple-500/70 rounded-3xl p-5 text-center shadow-2xl space-y-4">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/60 font-mono text-[10px] font-extrabold text-purple-200 uppercase tracking-widest">
+          😈 COMPROMESSO SEGRETO • ALTO RISCHIO
+        </div>
+
+        <div class="flex justify-center">
+          <div class="comic-panel rounded-2xl">
+            ${renderAgentAvatar(morga, 'w-24 h-24')}
+          </div>
+        </div>
+
+        <h2 class="font-mono font-black text-lg text-white uppercase">
+          Vuoi forzare l’accesso alla Missione Segreta?
+        </h2>
+
+        <p class="text-xs text-slate-200 leading-relaxed">
+          Non hai raggiunto i <strong>1.500 punti</strong>, ma esiste un patto proibito:
+          <strong class="text-purple-300">accarezzare la Morgatta</strong> per rubare il pass della Casa Bianca!
+        </p>
+
+        <div class="bg-red-950/60 border border-red-500/50 rounded-2xl p-3 text-[11px] text-red-200 leading-snug">
+          ⚠️ <strong>ATTENZIONE:</strong> Morgatta odia le coccole! Quasi certamente soffierà e <strong>scapperà lei dalla squadra</strong> oppure <strong>caccerà via un altro agente</strong>, lasciandoti solo <strong>3 CAT-SEALs</strong> per affrontare tutte e 4 le fasi finali!
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <button id="btn-pet-morga" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-600 via-fuchsia-500 to-amber-400 hover:brightness-110 active:scale-95 transition text-slate-950 font-mono font-black text-sm uppercase tracking-wider shadow-lg select-pulse">
+            🖐️ Accarezza la Morgatta (A TUO RISCHIO!)
+          </button>
+          <button id="btn-bargain-back" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-mono text-xs font-bold uppercase">
+            ← Torna al Riepilogo
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('btn-bargain-back').addEventListener('click', () => renderSummary(true));
+
+  document.getElementById('btn-pet-morga').addEventListener('click', () => {
+    if (typeof sfx === 'function') sfx('hiss');
+    if (typeof haptic === 'function') haptic('heavy', { silent: true });
+
+    // 50% scappa Morgatta stessa, 50% caccia via uno degli altri 3 agenti
+    const others = ROSTER.filter(a => a.id !== 'morga');
+    const banished = Math.random() < 0.5
+      ? morga
+      : others[Math.floor(Math.random() * others.length)];
+    state.banishedBossAgentId = banished.id;
+
+    const isMorgaSelf = banished.id === 'morga';
+    const card = document.getElementById('bargain-card');
+    if (card) {
+      card.classList.add('shake');
+      card.innerHTML = `
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/20 border border-red-400/60 font-mono text-[10px] font-extrabold text-red-200 uppercase tracking-widest">
+          😈 FSSSSSSSHHH!!
+        </div>
+
+        <div class="flex justify-center">
+          <div class="relative comic-panel rounded-2xl">
+            ${renderAgentAvatar(banished, 'w-24 h-24')}
+            <span class="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-red-600 border border-red-300 font-mono text-[10px] font-black text-white uppercase">SCAPPATO!</span>
+          </div>
+        </div>
+
+        <h2 class="font-mono font-black text-lg text-amber-300 uppercase">
+          ${isMorgaSelf ? 'Morgatta è fuggita sull’armadio!' : `Morgatta ha cacciato ${banished.name}!`}
+        </h2>
+
+        <p class="text-xs text-slate-200 leading-relaxed">
+          ${isMorgaSelf
+            ? 'Appena l’hai sfiorata, <strong>Morgatta</strong> ha lanciato un soffio leggendario ed è sparita! Però il pass per la Casa Bianca è caduto a terra...'
+            : `<strong>Morgatta</strong> si è infuriata così tanto per la carezza che ha soffiato via <strong>${banished.name}</strong> fuori dal covo! Il pass per la Casa Bianca però è tuo...`}
+        </p>
+
+        <div class="bg-slate-950/90 border border-amber-400/40 rounded-2xl p-3 font-mono text-[11px] text-amber-200">
+          🚫 <strong>${banished.name}</strong> non sarà disponibile nei micro-giochi finali.<br/>
+          Dovrai battere Trumper con i <strong>3 CAT-SEALs rimasti</strong>!
+        </div>
+
+        <button id="btn-bargain-go" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-red-600 to-amber-500 hover:brightness-110 active:scale-95 transition text-white font-mono font-black text-sm uppercase tracking-wider shadow-lg">
+          🔥 Entra nello Studio Ovale (3 Agenti)
+        </button>
+      `;
+
+      document.getElementById('btn-bargain-go').addEventListener('click', () => {
+        renderStory('boss', renderSecretBoss);
+      });
+    }
+  });
 }
 
 // Lo Stage 5 (renderSecretBoss) è implementato in js/minigames/bossCannon.js

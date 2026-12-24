@@ -212,6 +212,7 @@ function renderTitleScreen(onEnter) {
 function renderHome() {
   clearLoops();
   state.inMission = false;
+  state.banishedBossAgentId = null;
   closeExitModal();
   if (typeof setMusic === 'function') setMusic('menu');
   const save = loadSave();

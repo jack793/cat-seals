@@ -28,6 +28,7 @@ const state = {
   selectedAgentId: null,
   stageResults: [],
   bossDefeated: false,
+  banishedBossAgentId: null,
   inMission: false,
   paused: false,
   devMode: false,
@@ -189,6 +190,7 @@ function startNewMission(actId = 'act1') {
   state.selectedAgentId = null;
   state.stageResults = [];
   state.bossDefeated = false;
+  state.banishedBossAgentId = null;
   state.inMission = true;
   state.seenBriefing = false;
   state.seenStageIntros = {};

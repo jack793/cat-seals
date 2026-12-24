@@ -831,9 +831,11 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
   const cmdPower = RPG_POWERS[commanderAgent.id];
   const BOSS_TOTAL_HP = 500;
   const startBossHp = Math.max(120, Math.min(BOSS_TOTAL_HP, decreeHp || 320));
+  const banishedId = state.banishedBossAgentId || null;
 
   // Formazione: [0,1] = Avanguardia (davanti), [2,3] = Retroguardia (dietro)
-  let formation = ['gigio', 'sami', 'niko', 'morga'];
+  // Se un agente è scappato per il compromesso con Morgatta, il suo slot resta vuoto (null)
+  let formation = ['gigio', 'sami', 'niko', 'morga'].map(id => (id === banishedId ? null : id));
   let tapSelected = null;
 
   function renderFormationPrep() {
@@ -898,9 +900,18 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
     `;
 
     function renderDraggableSlot(slot) {
-      const a = getAgent(formation[slot]);
+      const id = formation[slot];
       const isFront = slot < 2;
       const isSel = tapSelected === slot;
+      if (!id) {
+        return `
+          <div data-drop-slot="${slot}" class="rpg-drop-slot relative rounded-2xl border-2 border-dashed ${isSel ? 'border-amber-300 bg-slate-800/70' : 'border-slate-700/80 bg-slate-950/60'} p-2.5 flex flex-col items-center justify-center gap-1 transition min-h-[112px] touch-none opacity-75">
+            <span class="text-2xl pointer-events-none">🐾</span>
+            <div class="font-mono text-[9px] text-slate-400 font-bold uppercase text-center pointer-events-none">POSTO VUOTO<br/>(SCAPPATO)</div>
+          </div>
+        `;
+      }
+      const a = getAgent(id);
       return `
         <div data-drop-slot="${slot}" class="rpg-drop-slot relative rounded-2xl border-2 ${isSel ? 'border-amber-300 ring-2 ring-amber-300 bg-slate-800/90' : isFront ? 'border-rose-500/40 bg-slate-900/75' : 'border-sky-500/40 bg-slate-900/75'} p-2.5 flex flex-col items-center justify-center gap-1.5 transition min-h-[112px] touch-none cursor-grab active:cursor-grabbing">
           <div class="relative pointer-events-none">
@@ -933,6 +944,17 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
       slotEl.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         dragSlot = Number(slotEl.dataset.dropSlot);
+        if (!formation[dragSlot]) {
+          // Click su slot vuoto se c'è già un gatto selezionato -> sposta lì
+          if (tapSelected !== null && tapSelected !== dragSlot) {
+            [formation[tapSelected], formation[dragSlot]] = [formation[dragSlot], formation[tapSelected]];
+            tapSelected = null;
+            haptic('hit');
+            renderFormationPrep();
+          }
+          dragSlot = null;
+          return;
+        }
         startX = e.clientX;
         startY = e.clientY;
         moved = false;
@@ -1061,10 +1083,25 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
 
     const baseHpMap = { gigio: 135, morga: 110, niko: 100, sami: 95 };
     const party = formation.map((id, slot) => {
+      if (!id) {
+        return {
+          id: null,
+          agent: null,
+          absent: true,
+          row: slot < 2 ? 'front' : 'back',
+          hp: 0,
+          maxHp: 0,
+          shield: false,
+          burn: 0,
+          stunned: false,
+          malus: null
+        };
+      }
       const maxHp = baseHpMap[id] + cmdPower.bonusHp;
       return {
         id,
         agent: getAgent(id),
+        absent: false,
         row: slot < 2 ? 'front' : 'back',
         hp: maxHp,
         maxHp,
@@ -1074,6 +1111,7 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
         malus: null
       };
     });
+    actorIdx = Math.max(0, party.findIndex(u => !u.absent && u.hp > 0));
 
     function findNextActorAfter(currentIdx) {
       for (let step = 1; step <= party.length; step++) {
@@ -1198,6 +1236,13 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
 
     function renderTokenUnit(idx) {
       const u = party[idx];
+      if (u.absent) {
+        return `
+          <div class="relative flex items-center justify-center gap-2 p-2 rounded-2xl border-2 border-dashed border-slate-800 bg-slate-950/50 opacity-50 min-h-[64px]">
+            <span class="font-mono text-[9px] text-slate-500 font-bold uppercase">😾 AGENTE SCAPPATO</span>
+          </div>
+        `;
+      }
       const isTurn = !busy && idx === actorIdx && u.hp > 0;
       const dead = u.hp <= 0;
       const lunging = activeLungeIdx === idx;
