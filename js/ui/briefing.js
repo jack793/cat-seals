@@ -103,12 +103,12 @@ function renderBriefing(onComplete) {
           ${miniAgentCard(
             gigio,
             'Rallenta il tempo (+10s Bagagli, +1.5s Blocco, volo lento) e ×1.5 punti se vince!',
-            'Velocità 1 e Forza 2: fatica nelle prove di riflessi puri.'
+            'Velocità 1 e Forza 2: fatica nelle prove di riflessi puri (na volta nessun Geko gli scappava, ora gli dormono in parte).'
           )}
           ${miniAgentCard(
             niko,
             'Velocità 5: riflessi lampo, imbattibile nella Schiacciata in Volo.',
-            'Saggezza 2 e ×1.0 punti: meno tempo nei Bagagli e nessun moltiplicatore.'
+            'Saggezza 2 e ×1.1 punti: meno tempo nel controllo Bagagli, ma tutto il giorno per giocare.'
           )}
         </div>
       `
@@ -124,12 +124,12 @@ function renderBriefing(onComplete) {
           ${miniAgentCard(
             morga,
             'Carisma 5, +3s in Palestra USA e ×1.3 punti: seconda solo al Boss.',
-            'Statistiche medie su Saggezza e Velocità (3): nessun picco rapido.'
+            'Statistiche medie su Saggezza e Velocità (3): nessun picco rapido, ma ti soffia anche solo per salutarti.'
           )}
           ${miniAgentCard(
             sami,
-            'Forza 5, Velocità 4 e ×1.10 punti: distrugge gli ananas in Palestra USA.',
-            'Saggezza 1 e Carisma 2: pochissimo tempo nel Controllo Bagagli.'
+            'Forza 5 e Velocità 4: distrugge gli ananas in Palestra USA. ×1.0 punti.',
+            'Saggezza 1 e Carisma 2: pochissimo tempo nel Controllo Bagagli (perché sta rubando il cibo della Morga).'
           )}
         </div>
       `
