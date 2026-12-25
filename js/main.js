@@ -3,16 +3,6 @@
  *************************************************************************/
 let deferredInstallPrompt = null;
 
-function updateAppViewportHeight() {
-  const viewportHeight = window.visualViewport?.height || window.innerHeight;
-  document.documentElement.style.setProperty('--app-viewport-height', `${viewportHeight}px`);
-}
-
-updateAppViewportHeight();
-window.addEventListener('resize', updateAppViewportHeight, { passive: true });
-window.visualViewport?.addEventListener('resize', updateAppViewportHeight, { passive: true });
-window.addEventListener('orientationchange', updateAppViewportHeight, { passive: true });
-
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;

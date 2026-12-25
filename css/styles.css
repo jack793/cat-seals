@@ -13,34 +13,6 @@ html, body {
   overflow-x: hidden;
 }
 
-body {
-  height: var(--app-viewport-height, 100vh);
-  min-height: 0;
-  overflow-y: hidden;
-}
-
-#app {
-  height: 100vh;
-  height: var(--app-viewport-height, 100dvh);
-  min-height: 0;
-}
-
-#screen {
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-}
-
-#screen:has(.story-screen),
-#screen:has(.tutorial-screen) {
-  overflow: hidden;
-}
-
-.story-screen,
-.tutorial-screen {
-  height: 100%;
-}
-
 .story-stage {
   min-height: 0;
 }
@@ -66,11 +38,7 @@ body {
 }
 
 .stage-confirm-button {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
   flex-shrink: 0;
-  box-shadow: 0 -0.8rem 1rem rgba(11, 17, 23, 0.9);
 }
 
 @media (max-height: 760px) {
@@ -189,22 +157,16 @@ body {
 
   .tutorial-card {
     justify-content: flex-start;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .tutorial-card > div:last-child {
-    display: none;
-  }
-
-  .stage-select-screen .agent-stat-grid {
-    display: none;
   }
 }
 
 @media (max-height: 500px) {
   .story-splash-box {
-    display: none;
+    max-height: min(12dvh, 80px);
+  }
+
+  .story-splash-img {
+    max-height: min(12dvh, 80px);
   }
 }
 
