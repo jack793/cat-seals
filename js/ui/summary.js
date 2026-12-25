@@ -6,6 +6,8 @@ function renderSummary(skipCalcScreen = false) {
   const act = getCurrentAct();
   const unlockedSecret = state.score >= act.secretUnlockScore;
   state.inMission = unlockedSecret;
+  if (unlockedSecret) saveActiveMission();
+  else clearActiveMission();
   const rank = typeof getRankForScore === 'function' ? getRankForScore(state.score) : 'Recluta';
   const perfectMission = state.stageResults.length === act.stages.length && state.stageResults.every(result => result.success);
   const uniqueAgents = new Set(state.stageResults.map(result => result.agentId).filter(Boolean));
@@ -170,7 +172,11 @@ function renderSummary(skipCalcScreen = false) {
 
   if (unlockedSecret) {
     document.getElementById('btn-secret-boss').addEventListener('click', () => {
-      state.banishedBossAgentId = null;
+      state.inBoss = true;
+      state.bossProgress = null;
+      state.preBossScore = state.score;
+      state.stageCompletedPending = false;
+      saveActiveMission();
       renderStory('boss', renderSecretBoss);
     });
   } else {
@@ -301,6 +307,11 @@ function renderMorgaBargain() {
       `;
 
       document.getElementById('btn-bargain-go').addEventListener('click', () => {
+        state.inBoss = true;
+        state.bossProgress = null;
+        state.preBossScore = state.score;
+        state.stageCompletedPending = false;
+        saveActiveMission();
         renderStory('boss', renderSecretBoss);
       });
     }
@@ -430,6 +441,7 @@ function renderBossEnding(victory, skipEndingStory = false) {
   if (!state.devMode) {
     const save = loadSave();
     if (victory) {
+      clearActiveMission();
       save.secretCleared = true;
       if (state.score > (save.bestScore || 0)) {
         save.bestScore = state.score;
@@ -484,6 +496,11 @@ function renderBossEnding(victory, skipEndingStory = false) {
         state.score = state.preBossScore;
         updateHUD();
       }
+      state.inMission = true;
+      state.inBoss = true;
+      state.bossProgress = null;
+      state.stageCompletedPending = false;
+      saveActiveMission();
       renderSecretBoss();
     });
   }

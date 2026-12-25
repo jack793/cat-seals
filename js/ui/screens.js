@@ -6,6 +6,7 @@ const exitModalEl = document.getElementById('exit-modal');
 
 function openExitModal() {
   state.paused = true;
+  saveActiveMission();
   exitModalEl.classList.remove('hidden');
   exitModalEl.classList.add('flex');
 }
@@ -211,6 +212,7 @@ function renderTitleScreen(onEnter) {
 
 function renderHome() {
   clearLoops();
+  const activeMission = loadActiveMission();
   state.inMission = false;
   state.banishedBossAgentId = null;
   closeExitModal();
@@ -280,9 +282,18 @@ function renderHome() {
           </button>
         </div>
 
-        <button id="btn-start" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20">
-          ▶ Avvia Atto 1: Marzo USA
-        </button>
+        ${activeMission ? `
+          <div class="bg-sky-500/10 border border-sky-400/50 rounded-2xl p-3 mb-2">
+            <div class="font-mono text-[10px] font-black text-sky-200 uppercase tracking-wider">📡 Missione salvata</div>
+            <p class="text-[11px] text-slate-300 mt-1">${activeMission.inBoss ? 'Assalto allo Studio Ovale' : activeMission.stageIndex >= ACTS.find(a => a.id === activeMission.actId).stages.length ? 'Resoconto missione pronto' : `Stage ${activeMission.stageIndex + 1} di ${ACTS.find(a => a.id === activeMission.actId).stages.length}`} • ${activeMission.score} pt • Codice ${activeMission.seedStr}</p>
+            <button id="btn-resume-mission" type="button" class="w-full mt-2 py-3 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 text-slate-950 font-mono font-black text-xs uppercase tracking-wider">▶ Riprendi missione</button>
+            <button id="btn-new-mission" type="button" class="w-full mt-1.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-mono text-[10px] font-bold uppercase">Abbandona salvataggio e inizia da capo</button>
+          </div>
+        ` : `
+          <button id="btn-start" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20">
+            ▶ Avvia Atto 1: Marzo USA
+          </button>
+        `}
         <button id="btn-open-challenge" class="w-full py-2.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-400/50 text-sky-200 font-mono text-[11px] font-bold uppercase tracking-wider transition mt-2">
           🏁 Gioca / Condividi una Sfida
         </button>
@@ -439,7 +450,19 @@ function renderHome() {
   document.getElementById('btn-premietti').addEventListener('click', () => {
     if (typeof renderPremietti === 'function') renderPremietti(renderHome);
   });
-  document.getElementById('btn-start').addEventListener('click', () => startNewMission('act1'));
+  const startButton = document.getElementById('btn-start');
+  if (startButton) startButton.addEventListener('click', () => startNewMission('act1'));
+  const resumeButton = document.getElementById('btn-resume-mission');
+  if (resumeButton) resumeButton.addEventListener('click', resumeActiveMission);
+  const newMissionButton = document.getElementById('btn-new-mission');
+  if (newMissionButton) {
+    newMissionButton.addEventListener('click', () => {
+      if (window.confirm('Abbandonare la missione salvata e iniziare una nuova Operazione Anti-Ananas?')) {
+        clearActiveMission();
+        startNewMission('act1');
+      }
+    });
+  }
   const challengeModal = document.getElementById('challenge-modal');
   const challengeForm = document.getElementById('challenge-form');
   const challengeInput = document.getElementById('challenge-code');
@@ -508,14 +531,17 @@ function renderStageSelect() {
 
   // Evento contestuale allo stage e deterministico per il codice missione.
   const stageEvents = act.eventsPool.filter(event => event.stageId === stage.id);
-  state.currentEvent = stageEvents[Math.floor(state.rng() * stageEvents.length)];
-  state.eventApproach = 'steady';
+  if (!state.currentEvent || state.currentEvent.stageId !== stage.id) {
+    state.currentEvent = stageEvents[Math.floor(state.rng() * stageEvents.length)];
+    state.eventApproach = 'steady';
+  }
   state.selectedAgentId = null;
   const previousResult = state.stageResults[state.stageResults.length - 1];
   const deployedIds = new Set(state.stageResults.map(result => result.agentId).filter(Boolean));
+  saveActiveMission();
 
   screenEl.innerHTML = `
-    <div class="flex-1 flex flex-col gap-3 pop-in">
+    <div class="stage-select-screen flex-1 min-h-0 flex flex-col gap-3 pop-in">
       <!-- Progress bar stage -->
       <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 px-1">
         <span>MISSIONE <strong class="text-emerald-400">${state.stageIndex + 1}/${act.stages.length}</strong></span>
@@ -579,7 +605,7 @@ function renderStageSelect() {
       </div>
 
       <!-- Pulsante Conferma Schieramento -->
-      <button id="btn-confirm-agent" type="button" disabled class="w-full py-3.5 rounded-2xl bg-slate-900 border-2 border-slate-800 text-slate-500 font-mono font-black text-xs sm:text-sm uppercase tracking-wider transition cursor-not-allowed">
+      <button id="btn-confirm-agent" type="button" disabled class="stage-confirm-button w-full py-3.5 rounded-2xl bg-slate-900 border-2 border-slate-800 text-slate-500 font-mono font-black text-xs sm:text-sm uppercase tracking-wider transition cursor-not-allowed">
         👆 Seleziona un agente per iniziare
       </button>
     </div>
@@ -593,6 +619,7 @@ function renderStageSelect() {
   document.querySelectorAll('[data-event-approach]').forEach(btn => {
     btn.addEventListener('click', () => {
       state.eventApproach = btn.dataset.eventApproach;
+      saveActiveMission();
       document.querySelectorAll('[data-event-approach]').forEach(option => {
         const selected = option.dataset.eventApproach === state.eventApproach;
         option.className = `event-approach py-2 rounded-xl border font-mono text-[10px] font-bold uppercase ${selected
@@ -611,6 +638,7 @@ function renderStageSelect() {
       const ag = getAgent(id);
       const combo = previousResult ? getSquadCombo(previousResult.agentId, ag) : null;
       state.selectedAgentId = id;
+      saveActiveMission();
       if (typeof sfx === 'function') sfx('click');
 
       cards.forEach(c => {

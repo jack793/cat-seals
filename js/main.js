@@ -3,6 +3,16 @@
  *************************************************************************/
 let deferredInstallPrompt = null;
 
+function updateAppViewportHeight() {
+  const viewportHeight = window.visualViewport?.height || window.innerHeight;
+  document.documentElement.style.setProperty('--app-viewport-height', `${viewportHeight}px`);
+}
+
+updateAppViewportHeight();
+window.addEventListener('resize', updateAppViewportHeight, { passive: true });
+window.visualViewport?.addEventListener('resize', updateAppViewportHeight, { passive: true });
+window.addEventListener('orientationchange', updateAppViewportHeight, { passive: true });
+
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
@@ -46,13 +56,20 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 // Chiede conferma prima di un refresh/chiusura accidentale durante una missione
 window.addEventListener('beforeunload', (e) => {
   if (state.inMission && !state.devMode) {
+    saveActiveMission();
     e.preventDefault();
     e.returnValue = '';
   }
 });
 
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveActiveMission();
+});
+window.addEventListener('pagehide', saveActiveMission);
+
 document.getElementById('btn-exit-cancel').addEventListener('click', closeExitModal);
 document.getElementById('btn-exit-confirm').addEventListener('click', () => {
+  saveActiveMission();
   closeExitModal();
   if (state.devMode) {
     renderDevMenu();

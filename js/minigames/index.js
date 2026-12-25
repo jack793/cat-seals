@@ -21,7 +21,10 @@ function launchMinigame(stage, agent) {
     const finalPoints = Math.round((rawScore + riskBonus + eventBonus + comboBonus) * mult);
     state.score += finalPoints;
     state.stageResults.push({ stage: stage.title, stageId: stage.id, agent: agent.name, agentId: agent.id, points: finalPoints, success });
+    state.stageCompletedPending = true;
     updateHUD();
+    state.stageRngStartCalls = state.rngCalls;
+    saveActiveMission();
 
     if (typeof unlockPremietto === 'function') {
       if (success && agent.id === 'gigio' && stage.id === 's1') unlockPremietto('win_gigio');
@@ -56,6 +59,7 @@ function launchMinigame(stage, agent) {
 
     document.getElementById('btn-next-stage').addEventListener('click', () => {
       state.stageIndex++;
+      state.stageCompletedPending = false;
       renderStageSelect();
     });
   };
@@ -67,6 +71,7 @@ function launchMinigame(stage, agent) {
     if (stage.type === 'qte') return runQteGame(stage, agent, onFinish);
   };
 
+  saveActiveMission();
   if (typeof renderMinigameTutorial === 'function') {
     return renderMinigameTutorial(stage.type, agent, startActualStage);
   }

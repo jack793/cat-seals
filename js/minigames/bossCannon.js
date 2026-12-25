@@ -81,18 +81,21 @@ function getTrumperMiniSvg(sizeClass = 'w-12 h-12') {
 function renderSecretBoss() {
   clearLoops();
   state.inMission = true;
+  state.inBoss = true;
   if (typeof setMusic === 'function') setMusic('boss');
   if (typeof sfx === 'function') sfx('bossLaugh');
-  if (!state.devMode) {
+  if (!state.devMode && !Number.isFinite(state.preBossScore)) {
     state.preBossScore = state.score;
   }
 
   const act = getCurrentAct();
   const boss = act.secretBoss;
   const BOSS_TOTAL_HP = state.challengeMode && state.challengeRule?.id === 'allarme' ? 560 : 500;
-  let phase = 0; // 0..3 (4 fasi totali)
-  let decreeHp = BOSS_TOTAL_HP;
-  const usedAgents = {}; // { gigio: 'ok' | 'hit' }
+  let phase = state.bossProgress?.phase || 0;
+  let decreeHp = state.bossProgress?.decreeHp ?? BOSS_TOTAL_HP;
+  const usedAgents = { ...(state.bossProgress?.usedAgents || {}) };
+  state.bossProgress = { phase, decreeHp, usedAgents };
+  saveActiveMission();
 
   const BOSS_PHASES = [
     {
@@ -134,6 +137,8 @@ function renderSecretBoss() {
     }
     showToast(`${result.toast}${intelBonus ? ` Intel: +${intelBonus} danni!` : ''}`, result.cleared ? 'emerald' : 'red');
     phase++;
+    state.bossProgress = { phase, decreeHp, usedAgents };
+    saveActiveMission();
     state.activeSubTimer = setTimeout(renderTurnPicker, 900);
   }
 
@@ -257,6 +262,8 @@ function renderSecretBoss() {
       if (typeof sfx === 'function') sfx('hit');
       const done = (res) => handlePhaseComplete(agent, res);
       const startBossPhase = () => {
+        state.bossProgress.phaseRngStartCalls = state.rngCalls;
+        saveActiveMission();
         if (currentPhase.id === 'cannon') return runCannonTurn(agent);
         if (currentPhase.id === 'bomb') return runBossBombPuzzlePhase(agent, decreeHp, done);
         if (currentPhase.id === 'snake') return runBossSnakePhase(agent, decreeHp, done);

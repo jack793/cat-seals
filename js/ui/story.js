@@ -93,7 +93,7 @@ function renderStory(sceneId, onComplete) {
   // Renderizza la cornice della scena una sola volta (evita flicker dello splash tra le battute)
   const firstMeta = getSpeakerMeta(scene.panels[0].speaker);
   screenEl.innerHTML = `
-    <div class="flex-1 flex flex-col justify-between gap-2.5 pop-in">
+    <div class="story-screen flex-1 min-h-0 flex flex-col justify-between gap-2.5 pop-in">
       <!-- Intestazione capitolo fumetto -->
       <div class="flex items-center justify-between gap-2 px-1">
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/50 text-amber-300 font-mono text-[10px] font-extrabold uppercase tracking-wider truncate">
@@ -105,7 +105,7 @@ function renderStory(sceneId, onComplete) {
       </div>
 
       <!-- Tavola Fumetto -->
-      <div id="story-stage" class="flex-1 flex flex-col justify-between gap-3 bg-cardDark/95 border-2 ${firstMeta.borderClass} rounded-3xl p-3.5 sm:p-4 comic-panel relative overflow-hidden cursor-pointer select-none">
+      <div id="story-stage" class="story-stage flex-1 min-h-0 flex flex-col justify-between gap-3 bg-cardDark/95 border-2 ${firstMeta.borderClass} rounded-3xl p-3.5 sm:p-4 comic-panel relative overflow-hidden cursor-pointer select-none">
         <!-- Titolo scena -->
         <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
           <h2 class="font-mono font-black text-sm sm:text-base text-white uppercase tracking-tight truncate">
@@ -116,8 +116,8 @@ function renderStory(sceneId, onComplete) {
 
         ${hasSplash ? `
           <!-- Splash Art a fumetti del capitolo (con segnaposto elegante se l'immagine non è ancora presente) -->
-          <div id="story-splash-box" class="w-full rounded-2xl overflow-hidden border-2 border-slate-950 bg-slate-950 comic-panel">
-            <img id="story-splash-img" src="${scene.splash}" alt="${scene.title}" class="w-full h-auto block object-cover" onerror="this.classList.add('hidden'); var p=document.getElementById('story-splash-placeholder'); if(p) p.classList.remove('hidden');" />
+          <div id="story-splash-box" class="story-splash-box w-full rounded-2xl overflow-hidden border-2 border-slate-950 bg-slate-950 comic-panel">
+            <img id="story-splash-img" src="${scene.splash}" alt="${scene.title}" class="story-splash-img w-full h-auto block object-cover" onerror="this.classList.add('hidden'); var p=document.getElementById('story-splash-placeholder'); if(p) p.classList.remove('hidden');" />
             <div id="story-splash-placeholder" class="hidden w-full aspect-[3/2] bg-gradient-to-br from-slate-900 via-emerald-950/40 to-amber-950/40 flex flex-col items-center justify-center p-5 text-center border border-dashed border-amber-400/50 rounded-2xl">
               <div class="text-4xl mb-2">🏆🐾🍕</div>
               <div class="font-mono font-black text-xs text-amber-300 uppercase tracking-widest">VIGNETTA FINALE IN ARRIVO</div>
@@ -127,15 +127,15 @@ function renderStory(sceneId, onComplete) {
         ` : ''}
 
         <!-- Contenuto dinamico: speaker + nuvoletta dialogo + indicatori -->
-        <div id="story-panel-content" class="flex flex-col gap-2.5 ${hasSplash ? '' : 'flex-1 justify-center gap-4'}"></div>
+        <div id="story-panel-content" class="story-panel-content flex flex-col gap-2.5 ${hasSplash ? '' : 'flex-1 justify-center gap-4'}"></div>
       </div>
 
       <!-- Pulsanti Indietro / Avanti -->
-      <div class="grid grid-cols-3 gap-2">
-        <button id="btn-story-prev" class="py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-mono font-extrabold text-xs uppercase tracking-wider transition disabled:opacity-35 disabled:cursor-not-allowed">
+      <div class="story-controls grid grid-cols-3 gap-2">
+        <button id="btn-story-prev" class="py-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-mono font-extrabold text-xs uppercase tracking-wider transition disabled:opacity-35 disabled:cursor-not-allowed">
           ◀ Indietro
         </button>
-        <button id="btn-story-next" class="col-span-2 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20">
+        <button id="btn-story-next" class="col-span-2 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20">
           Avanti ▶
         </button>
       </div>
@@ -212,7 +212,7 @@ function renderStory(sceneId, onComplete) {
       </div>
 
       <!-- Nuvoletta dialogo stile fumetto (altezza riservata fin da subito: zero salti!) -->
-      <div class="comic-bubble bg-slate-950/90 border-2 ${meta.bubbleBorder} rounded-2xl p-3.5 ${hasSplash ? 'min-h-[96px]' : 'min-h-[116px]'} flex flex-col justify-between">
+      <div class="story-bubble comic-bubble bg-slate-950/90 border-2 ${meta.bubbleBorder} rounded-2xl p-3.5 ${hasSplash ? 'min-h-[96px]' : 'min-h-[116px]'} flex flex-col justify-between">
         <div class="grid">
           <p class="col-start-1 row-start-1 text-[13px] sm:text-sm leading-relaxed font-medium opacity-0 select-none pointer-events-none" aria-hidden="true">${panel.text}▌</p>
           <p class="col-start-1 row-start-1 text-[13px] sm:text-sm text-slate-100 leading-relaxed font-medium">
