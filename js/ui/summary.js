@@ -43,8 +43,8 @@ function renderSummary(skipCalcScreen = false) {
 
     if (typeof unlockPremietto === 'function') {
       unlockPremietto('first_mission');
-      if (save.plays >= 5) unlockPremietto('veteran_3');
-      if (state.score >= 1250) unlockPremietto('rank_agente');
+      if (save.plays >= 10) unlockPremietto('veteran_3');
+      if (state.score >= 1500) unlockPremietto('rank_agente');
       if (state.score >= 2000) unlockPremietto('legend_2000');
       const uniqueAgents = new Set((state.stageResults || []).map(r => r.agent));
       if (uniqueAgents.size >= 4) unlockPremietto('all_four_squad');
@@ -439,6 +439,8 @@ function renderBossEnding(victory, skipEndingStory = false) {
   }
 
   if (!state.devMode) {
+    const rank = victory ? 'Miaestà dei CAT-SEALs' : getRankForScore(state.score);
+    if (dbGetActiveCaptain()) dbFinalizeLatestMatch(state.seedStr, state.score, rank, victory);
     const save = loadSave();
     if (victory) {
       clearActiveMission();

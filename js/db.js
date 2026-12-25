@@ -120,6 +120,42 @@ function dbRecordMatch(entry) {
   dbSave(db);
 }
 
+function dbFinalizeLatestMatch(seed, score, rank, bossCleared) {
+  if (state && state.devMode) return false;
+  const db = dbLoad();
+  const c = db.activeCaptainCode ? db.captains[db.activeCaptainCode] : null;
+  const match = (Array.isArray(c?.history) ? c.history : []).find(item => item.seed === seed);
+  if (!match) {
+    console.error('Impossibile aggiornare lo storico: partita CAT-SEALs non trovata.', { seed });
+    return false;
+  }
+
+  const bossStageName = 'Stage 5: Boss Segreto';
+  const stages = (Array.isArray(match.stages) ? match.stages : [])
+    .filter(stage => stage.stage !== bossStageName);
+  const stagePoints = stages.reduce((total, stage) => total + (Number(stage.points) || 0), 0);
+  const bossPoints = score - stagePoints;
+  if (!Number.isFinite(bossPoints) || bossPoints < 0) {
+    console.error('Impossibile aggiornare lo storico: punteggio boss non valido.', { seed, score, stagePoints });
+    return false;
+  }
+  if (bossPoints > 0 || bossCleared) {
+    stages.push({
+      stage: bossStageName,
+      agent: 'CAT-SEALs',
+      points: bossPoints,
+      success: Boolean(bossCleared)
+    });
+  }
+
+  match.score = score;
+  match.rank = rank;
+  match.bossCleared = Boolean(bossCleared);
+  match.stages = stages;
+  dbSave(db);
+  return true;
+}
+
 function dbGetChallengeRecord(seed) {
   const captain = dbGetActiveCaptain();
   return Number(captain?.challengeRecords?.[seed]) || 0;
