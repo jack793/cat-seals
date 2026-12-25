@@ -7,7 +7,7 @@ const ACTS = [
     title: 'Atto 1: Operazione Marzo USA',
     subtitle: 'Salva Brina dalla pizza all’ananas!',
     accessPassword: 'p4st1s0p4s0',
-    secretUnlockScore: 1500,
+    secretUnlockScore: 2000,
     unlockedByDefault: true,
     eventsPool: [
       { stageId: 's1', text: 'Allarme dogana: il borsone di Brina contiene un’anomalia tropicale.' },

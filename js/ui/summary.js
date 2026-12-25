@@ -8,7 +8,7 @@ function renderSummary(skipCalcScreen = false) {
   state.inMission = unlockedSecret;
   if (unlockedSecret) saveActiveMission();
   else clearActiveMission();
-  const rank = typeof getRankForScore === 'function' ? getRankForScore(state.score) : 'Recluta';
+  const rank = typeof getRankForScore === 'function' ? getRankForScore(state.score) : 'Gattino Recluta';
   const perfectMission = state.stageResults.length === act.stages.length && state.stageResults.every(result => result.success);
   const uniqueAgents = new Set(state.stageResults.map(result => result.agentId).filter(Boolean));
   const allDossiersRead = Boolean(dbGetAchievements().dossier_spy);
@@ -45,7 +45,7 @@ function renderSummary(skipCalcScreen = false) {
       unlockPremietto('first_mission');
       if (save.plays >= 5) unlockPremietto('veteran_3');
       if (state.score >= 1250) unlockPremietto('rank_agente');
-      if (state.score >= 1800) unlockPremietto('legend_2000');
+      if (state.score >= 2000) unlockPremietto('legend_2000');
       const uniqueAgents = new Set((state.stageResults || []).map(r => r.agent));
       if (uniqueAgents.size >= 4) unlockPremietto('all_four_squad');
       const allWon = state.stageResults && state.stageResults.length >= 4 && state.stageResults.every(r => r.success);
@@ -445,7 +445,7 @@ function renderBossEnding(victory, skipEndingStory = false) {
       save.secretCleared = true;
       if (state.score > (save.bestScore || 0)) {
         save.bestScore = state.score;
-        save.bestRank = 'Leggenda Supremo';
+        save.bestRank = 'Miaestà dei CAT-SEALs';
       }
       writeSave(save);
       if (typeof unlockPremietto === 'function') unlockPremietto('boss_cleared');

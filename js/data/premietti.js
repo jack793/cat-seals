@@ -15,7 +15,7 @@ const PREMIETTI = [
     id: 'rank_agente',
     icon: '😈',
     title: 'Mano di Ferro',
-    condition: 'Raggiungi almeno 1.250 punti (Grado Agente Scelto).',
+    condition: 'Raggiungi almeno 1.250 punti (Grado Agente Purr-scelto).',
     reward: 'Buono per 1 carezza alla Morgatta... se riesci a non farti soffiare!',
     who: 'Con Morgatta'
   },
@@ -70,8 +70,8 @@ const PREMIETTI = [
   {
     id: 'legend_2000',
     icon: '👑',
-    title: 'Leggenda dell’Atto 1',
-    condition: 'Raggiungi almeno 1.800 punti in una singola missione!',
+    title: 'Miaestà dell’Atto 1',
+    condition: 'Raggiungi almeno 2.000 punti in una singola missione!',
     reward: 'Buono VIP: gelato o dolce a scelta offerto dal Dev (Fratello Jack)!',
     who: 'Con Fratello Jack'
   },

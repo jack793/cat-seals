@@ -50,6 +50,7 @@ Il gioco è strutturato per essere scalabile (pronto per futuri **Atti 2 & 3**) 
 * Completa tutti gli stage senza sconfitte, schiera i quattro agenti e consulta tutti i dossier per sbloccare l’epilogo segreto.
 * Da **Gioca / Condividi una Sfida** puoi generare o inserire un codice `CS-XXXXXX`. Il codice riproduce eventi e regola speciale; condividi poi il risultato per confrontarti con gli amici. I record restano locali al profilo/dispositivo, senza classifica online.
 * La missione in corso viene salvata automaticamente quando esci o metti l’app in background. Dalla Base Segreta puoi riprendere punteggio, squadra, seed e progresso del boss; se eri dentro un minigioco, lo stage riparte dall’inizio.
+* Raggiungi **2.000 punti** per sbloccare lo stage segreto; il grado più alto dipende dal punteggio e il titolo speciale da boss sconfitto è riservato alla vittoria finale.
 
 ---
 
