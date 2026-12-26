@@ -7,14 +7,17 @@ const ACTS = [
     title: 'Atto 1: Operazione Marzo USA',
     subtitle: 'Salva Brina dalla pizza all’ananas!',
     accessPassword: 'p4st1s0p4s0',
-    secretUnlockScore: 1500,
+    secretUnlockScore: 2000,
     unlockedByDefault: true,
     eventsPool: [
-      'Un collega americano ha appena gridato "Let\'s order Hawaiian!"',
-      'Il volo per gli USA ha turbolenze: la pizza vola ovunque!',
-      'Allarme dogana: qualcuno ha nascosto un ananas nel borsone da volley!',
-      'Offerta shock in palestra USA: 2x1 sulla pizza con ananas e bacon.',
-      'Brina ha appena chiesto: "Ma davvero l\'ananas è così male?"'
+      { stageId: 's1', text: 'Allarme dogana: il borsone di Brina contiene un’anomalia tropicale.' },
+      { stageId: 's1', text: 'Il nastro bagagli accelera: la squadra ha poco tempo per trovare l’intruso.' },
+      { stageId: 's2', text: 'Turbolenza sull’Atlantico: una fetta hawaiana sfreccia in cabina!' },
+      { stageId: 's2', text: 'Lo steward avanza col carrello: ogni schiacciata deve essere precisa.' },
+      { stageId: 's3', text: 'Pioggia di ananas in palestra: la Margherita è nella zona d’impatto.' },
+      { stageId: 's3', text: 'Tra i bersagli sono finite le provviste della squadra: occhi aperti!' },
+      { stageId: 's4', text: 'Brina avvicina la fetta alla bocca: è l’ultima occasione per fermarla.' },
+      { stageId: 's4', text: 'La Hawaiian Special fuma sul tavolo: ogni esitazione avvicina il morso.' }
     ],
     stages: [
       {

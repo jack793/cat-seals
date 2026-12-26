@@ -37,7 +37,7 @@ function renderBriefing(onComplete) {
       code: 'FILE 01 // OBIETTIVO',
       title: 'TRASMISSIONE TOP SECRET',
       prompt: '> ACCESSO CONSENTITO. BENVENUTO NEL BRIEFING CAT-SEALs.',
-      text: 'Buongiorno, Agente. La tua missione, se deciderai di accettarla: affrontare 4 operazioni negli USA per impedire a Brina di mangiare pizza all’ananas. Scegli l’agente giusto per ogni prova e accumula punti!',
+      text: 'Buongiorno, Agente. La tua missione, se deciderai di accettarla: affrontare 4 operazioni negli USA per impedire a Brina di mangiare pizza all’ananas. Scegli l’agente giusto e, prima di ogni prova, decidi se affrontare l’evento con prudenza o rischiare per più punti. Le vittorie riveleranno informazioni utili per il boss!',
       cta: 'Decritta Statistiche ▶',
       visualHtml: `
         <div class="grid grid-cols-3 gap-2">
@@ -53,15 +53,16 @@ function renderBriefing(onComplete) {
           </div>
           <div class="bg-slate-900/90 border border-sky-400/40 rounded-xl p-2.5 text-center">
             <div class="text-lg">🎖️</div>
-            <div class="font-mono font-extrabold text-xs text-sky-300 mt-0.5">4 GRADI</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">Recluta → Leggenda</div>
+            <div class="font-mono font-extrabold text-xs text-sky-300 mt-0.5">5 GRADI</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Da Gattino a Miaestà</div>
           </div>
         </div>
         <div class="bg-slate-900/70 border border-slate-800 rounded-xl px-2.5 py-2 font-mono text-[9.5px] text-slate-300 flex flex-wrap items-center justify-between gap-1">
-          <span>Recluta: <strong class="text-slate-200">&lt;1000</strong></span>
-          <span>Agente: <strong class="text-emerald-300">1000+</strong></span>
-          <span>Scelto: <strong class="text-sky-300">1250+</strong></span>
+          <span>Gattino: <strong class="text-slate-200">&lt;1000</strong></span>
+          <span>Zampante: <strong class="text-emerald-300">1000+</strong></span>
+          <span>Purr-scelto: <strong class="text-sky-300">1250+</strong></span>
           <span>Leggenda: <strong class="text-amber-300">1500+</strong></span>
+          <span>Miaestà: <strong class="text-yellow-200">2000+</strong></span>
         </div>
       `
     },

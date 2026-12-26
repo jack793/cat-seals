@@ -8,6 +8,11 @@ function renderPremietti(onBack) {
   const unlockedMap = dbGetAchievements();
   const unlockedCount = Object.keys(unlockedMap).length;
   const redeemedCount = Object.values(unlockedMap).filter(v => v && v.redeemedAt).length;
+  const difficultyClass = {
+    Facile: 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300',
+    Media: 'bg-sky-500/15 border-sky-400/50 text-sky-300',
+    Difficile: 'bg-rose-500/15 border-rose-400/50 text-rose-300'
+  };
 
   screenEl.innerHTML = `
     <div class="flex-1 flex flex-col gap-3 pop-in">
@@ -53,9 +58,12 @@ function renderPremietti(onBack) {
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center justify-between gap-2">
                     <div class="font-black text-xs sm:text-sm ${isUnlocked ? 'text-white' : 'text-slate-400'}">${p.title}</div>
-                    <span class="shrink-0 font-mono text-[9px] px-2 py-0.5 rounded-full border ${isRedeemed ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300' : isUnlocked ? 'bg-amber-400/15 border-amber-400/60 text-amber-300' : 'bg-slate-900 border-slate-700 text-slate-500'} font-bold uppercase">
-                      ${isRedeemed ? '✅ Riscosso' : isUnlocked ? '🎟️ Pronto' : 'Bloccato'}
-                    </span>
+                    <div class="shrink-0 flex items-center gap-1">
+                      <span class="font-mono text-[9px] px-2 py-0.5 rounded-full border ${difficultyClass[p.difficulty]} font-bold uppercase">${p.difficulty}</span>
+                      <span class="font-mono text-[9px] px-2 py-0.5 rounded-full border ${isRedeemed ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300' : isUnlocked ? 'bg-amber-400/15 border-amber-400/60 text-amber-300' : 'bg-slate-900 border-slate-700 text-slate-500'} font-bold uppercase">
+                        ${isRedeemed ? '✅ Riscosso' : isUnlocked ? '🎟️ Pronto' : 'Bloccato'}
+                      </span>
+                    </div>
                   </div>
                   <div class="font-mono text-[10px] text-slate-400 mt-0.5">${p.condition}</div>
                   <div class="mt-2 p-2.5 rounded-xl bg-slate-950/80 border ${isUnlocked ? 'border-amber-400/30' : 'border-slate-800/80'}">

@@ -6,6 +6,7 @@ const exitModalEl = document.getElementById('exit-modal');
 
 function openExitModal() {
   state.paused = true;
+  saveActiveMission();
   exitModalEl.classList.remove('hidden');
   exitModalEl.classList.add('flex');
 }
@@ -211,6 +212,7 @@ function renderTitleScreen(onEnter) {
 
 function renderHome() {
   clearLoops();
+  const activeMission = loadActiveMission();
   state.inMission = false;
   state.banishedBossAgentId = null;
   closeExitModal();
@@ -280,8 +282,20 @@ function renderHome() {
           </button>
         </div>
 
-        <button id="btn-start" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20">
-          ▶ Avvia Atto 1: Marzo USA
+        ${activeMission ? `
+          <div class="bg-sky-500/10 border border-sky-400/50 rounded-2xl p-3 mb-2">
+            <div class="font-mono text-[10px] font-black text-sky-200 uppercase tracking-wider">📡 Missione salvata</div>
+            <p class="text-[11px] text-slate-300 mt-1">${activeMission.inBoss ? 'Assalto allo Studio Ovale' : activeMission.stageIndex >= ACTS.find(a => a.id === activeMission.actId).stages.length ? 'Resoconto missione pronto' : `Stage ${activeMission.stageIndex + 1} di ${ACTS.find(a => a.id === activeMission.actId).stages.length}`} • ${activeMission.score} pt • Codice ${activeMission.seedStr}</p>
+            <button id="btn-resume-mission" type="button" class="w-full mt-2 py-3 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 text-slate-950 font-mono font-black text-xs uppercase tracking-wider">▶ Riprendi missione</button>
+            <button id="btn-new-mission" type="button" class="w-full mt-1.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-mono text-[10px] font-bold uppercase">Abbandona salvataggio e inizia da capo</button>
+          </div>
+        ` : `
+          <button id="btn-start" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20">
+            ▶ Avvia Atto 1: Marzo USA
+          </button>
+        `}
+        <button id="btn-open-challenge" class="w-full py-2.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-400/50 text-sky-200 font-mono text-[11px] font-bold uppercase tracking-wider transition mt-2">
+          🏁 Gioca / Condividi una Sfida
         </button>
         <div class="grid grid-cols-2 gap-2 mt-2">
           <button id="btn-replay-intro" class="py-2 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-slate-700/80 text-slate-300 font-mono text-[10px] font-bold uppercase tracking-wider transition">
@@ -327,6 +341,22 @@ function renderHome() {
           </div>
         `).join('')}
       </div>
+    </div>
+
+    <div id="challenge-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+      <form id="challenge-form" class="w-full max-w-sm bg-cardDark border-2 border-sky-400/60 rounded-3xl p-5 shadow-2xl pop-in space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-mono font-black text-sm text-sky-200 uppercase">🏁 Sfida CAT-SEALs</h3>
+          <button id="btn-challenge-close" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 text-slate-200 font-mono text-xs font-bold">✕</button>
+        </div>
+        <p class="text-xs text-slate-300">Inserisci un codice condiviso o generane uno. Stesso codice = stessi eventi e stessa regola speciale.</p>
+        <input id="challenge-code" type="text" maxlength="9" autocomplete="off" placeholder="CS-ABC234" class="w-full px-3 py-3 rounded-xl bg-slate-950 border border-sky-400/50 text-white font-mono font-bold text-center tracking-widest uppercase" />
+        <div id="challenge-error" class="hidden text-xs text-red-300 font-mono text-center">Codice non valido. Usa il formato CS-ABC234.</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-generate-challenge" type="button" class="py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[10px] font-bold uppercase">🎲 Genera codice</button>
+          <button type="submit" class="py-2.5 rounded-xl bg-sky-400 text-slate-950 font-mono text-[10px] font-black uppercase">▶ Avvia sfida</button>
+        </div>
+      </form>
     </div>
 
     <!-- Modale Info (Gradi o Storico Partite) -->
@@ -420,7 +450,51 @@ function renderHome() {
   document.getElementById('btn-premietti').addEventListener('click', () => {
     if (typeof renderPremietti === 'function') renderPremietti(renderHome);
   });
-  document.getElementById('btn-start').addEventListener('click', () => startNewMission('act1'));
+  const startButton = document.getElementById('btn-start');
+  if (startButton) startButton.addEventListener('click', () => startNewMission('act1'));
+  const resumeButton = document.getElementById('btn-resume-mission');
+  if (resumeButton) resumeButton.addEventListener('click', resumeActiveMission);
+  const newMissionButton = document.getElementById('btn-new-mission');
+  if (newMissionButton) {
+    newMissionButton.addEventListener('click', () => {
+      if (window.confirm('Abbandonare la missione salvata e iniziare una nuova Operazione Anti-Ananas?')) {
+        clearActiveMission();
+        startNewMission('act1');
+      }
+    });
+  }
+  const challengeModal = document.getElementById('challenge-modal');
+  const challengeForm = document.getElementById('challenge-form');
+  const challengeInput = document.getElementById('challenge-code');
+  const challengeError = document.getElementById('challenge-error');
+  const closeChallengeModal = () => {
+    challengeModal.classList.add('hidden');
+    challengeModal.classList.remove('flex');
+  };
+  document.getElementById('btn-open-challenge').addEventListener('click', () => {
+    challengeModal.classList.remove('hidden');
+    challengeModal.classList.add('flex');
+    challengeInput.value = generateSeedCode();
+    challengeError.classList.add('hidden');
+    challengeInput.focus();
+  });
+  document.getElementById('btn-challenge-close').addEventListener('click', closeChallengeModal);
+  challengeModal.addEventListener('click', (e) => { if (e.target === challengeModal) closeChallengeModal(); });
+  document.getElementById('btn-generate-challenge').addEventListener('click', () => {
+    challengeInput.value = generateSeedCode();
+    challengeError.classList.add('hidden');
+  });
+  challengeForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const code = normalizeMissionSeed(challengeInput.value);
+    if (!code) {
+      challengeError.classList.remove('hidden');
+      challengeInput.focus();
+      return;
+    }
+    closeChallengeModal();
+    startNewMission('act1', code, true);
+  });
   document.getElementById('btn-replay-intro').addEventListener('click', () => renderStory('intro', renderHome));
   document.getElementById('btn-replay-briefing').addEventListener('click', () => renderBriefing(renderHome));
   const installBtn = document.getElementById('btn-install-pwa');
@@ -455,16 +529,23 @@ function renderStageSelect() {
     return;
   }
 
-  // Evento casuale basato sul seed
-  state.currentEvent = act.eventsPool[Math.floor(state.rng() * act.eventsPool.length)];
+  // Evento contestuale allo stage e deterministico per il codice missione.
+  const stageEvents = act.eventsPool.filter(event => event.stageId === stage.id);
+  if (!state.currentEvent || state.currentEvent.stageId !== stage.id) {
+    state.currentEvent = stageEvents[Math.floor(state.rng() * stageEvents.length)];
+    state.eventApproach = 'steady';
+  }
   state.selectedAgentId = null;
+  const previousResult = state.stageResults[state.stageResults.length - 1];
+  const deployedIds = new Set(state.stageResults.map(result => result.agentId).filter(Boolean));
+  saveActiveMission();
 
   screenEl.innerHTML = `
-    <div class="flex-1 flex flex-col gap-3 pop-in">
+    <div class="stage-select-screen flex-1 min-h-0 flex flex-col gap-3 pop-in">
       <!-- Progress bar stage -->
       <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 px-1">
         <span>MISSIONE <strong class="text-emerald-400">${state.stageIndex + 1}/${act.stages.length}</strong></span>
-        <span>CODICE: <strong class="text-slate-200">${state.seedStr}</strong></span>
+        <span>${state.challengeMode ? `🏁 ${state.challengeRule.name} • ` : ''}CODICE: <strong class="text-slate-200">${state.seedStr}</strong></span>
       </div>
       <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
         <div class="h-full bg-emerald-400 transition-all" style="width:${((state.stageIndex) / act.stages.length) * 100}%"></div>
@@ -480,20 +561,30 @@ function renderStageSelect() {
         </div>
         <p class="text-xs text-slate-300 leading-relaxed mb-2.5">${stage.objective}</p>
         <div class="bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2 text-[11px] text-red-200 font-mono">
-          ⚠️ NEWS: "${state.currentEvent}"
+          ⚠️ NEWS: "${state.currentEvent.text}"
         </div>
+        <div class="grid grid-cols-2 gap-2 mt-2">
+          <button data-event-approach="steady" type="button" class="event-approach py-2 rounded-xl border font-mono text-[10px] font-bold uppercase ${state.eventApproach === 'steady' ? 'bg-emerald-500/15 border-emerald-400 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+            🛡️ Prudente • più facile
+          </button>
+          <button data-event-approach="bold" type="button" class="event-approach py-2 rounded-xl border font-mono text-[10px] font-bold uppercase ${state.eventApproach === 'bold' ? 'bg-rose-500/15 border-rose-400 text-rose-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+            🔥 Audace • più dura, +70 pt
+          </button>
+        </div>
+        ${state.challengeMode ? `<div class="mt-2 text-[10px] font-mono text-sky-200">REGOLA SFIDA: ${state.challengeRule.desc}</div>` : ''}
       </div>
 
       <!-- Griglia selezione 4 CAT-SEALs (pulsa in attesa della selezione + conferma) -->
       <div id="stage-select-prompt" class="text-center text-[11px] font-mono text-amber-300 font-bold uppercase tracking-wider mt-0.5 animate-pulse">
         👆 Scegli l’agente da mandare in campo:
       </div>
+      <div id="squad-combo-prompt" class="hidden text-center text-[11px] font-mono text-sky-200 bg-sky-500/10 border border-sky-400/30 rounded-xl px-3 py-2"></div>
 
       <div class="grid grid-cols-2 gap-2.5">
         ${ROSTER.map(a => {
           const risk = getRiskBonus(a, stage);
           return `
-            <button data-agent="${a.id}" type="button" class="agent-card select-pulse text-left bg-cardDark hover:bg-slate-800/90 active:scale-[0.98] transition border-2 ${a.borderClass} rounded-2xl p-2.5 flex flex-col shadow-md">
+            <button data-agent="${a.id}" type="button" ${state.challengeMode && state.challengeRule.id === 'staffetta' && deployedIds.has(a.id) ? 'disabled' : ''} class="agent-card ${state.challengeMode && state.challengeRule.id === 'staffetta' && deployedIds.has(a.id) ? 'opacity-35 cursor-not-allowed' : 'select-pulse'} text-left bg-cardDark hover:bg-slate-800/90 active:scale-[0.98] transition border-2 ${a.borderClass} rounded-2xl p-2.5 flex flex-col shadow-md">
               <div class="flex items-center gap-2">
                 ${renderAgentAvatar(a, 'w-12 h-12')}
                 <div class="min-w-0 flex-1">
@@ -503,6 +594,7 @@ function renderStageSelect() {
                 </div>
               </div>
               ${renderStatBars(a.stats)}
+              ${state.challengeMode && state.challengeRule.id === 'staffetta' && deployedIds.has(a.id) ? '<div class="mt-2 text-[9px] font-mono text-slate-500">✓ GIÀ SCHIERATO</div>' : ''}
               <div class="mt-2 pt-1.5 border-t border-slate-800/80">
                 <div class="text-[9px] font-bold text-slate-200 truncate">✨ ${a.traitName}</div>
                 ${risk > 0 ? `<div class="text-[9px] font-mono text-amber-300 mt-0.5">🎲 Bonus Rischio: +${risk} pt</div>` : `<div class="text-[9px] font-mono text-emerald-400 mt-0.5">✓ Agente Ideale</div>`}
@@ -513,21 +605,40 @@ function renderStageSelect() {
       </div>
 
       <!-- Pulsante Conferma Schieramento -->
-      <button id="btn-confirm-agent" type="button" disabled class="w-full py-3.5 rounded-2xl bg-slate-900 border-2 border-slate-800 text-slate-500 font-mono font-black text-xs sm:text-sm uppercase tracking-wider transition cursor-not-allowed">
+      <button id="btn-confirm-agent" type="button" disabled class="stage-confirm-button w-full py-3.5 rounded-2xl bg-slate-900 border-2 border-slate-800 text-slate-500 font-mono font-black text-xs sm:text-sm uppercase tracking-wider transition cursor-not-allowed">
         👆 Seleziona un agente per iniziare
       </button>
     </div>
   `;
 
   const promptEl = document.getElementById('stage-select-prompt');
+  const comboPromptEl = document.getElementById('squad-combo-prompt');
   const confirmBtn = document.getElementById('btn-confirm-agent');
   const cards = document.querySelectorAll('.agent-card');
 
+  document.querySelectorAll('[data-event-approach]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.eventApproach = btn.dataset.eventApproach;
+      saveActiveMission();
+      document.querySelectorAll('[data-event-approach]').forEach(option => {
+        const selected = option.dataset.eventApproach === state.eventApproach;
+        option.className = `event-approach py-2 rounded-xl border font-mono text-[10px] font-bold uppercase ${selected
+          ? state.eventApproach === 'bold'
+            ? 'bg-rose-500/15 border-rose-400 text-rose-200'
+            : 'bg-emerald-500/15 border-emerald-400 text-emerald-200'
+          : 'bg-slate-900 border-slate-700 text-slate-400'}`;
+      });
+    });
+  });
+
   cards.forEach(btn => {
     btn.addEventListener('click', () => {
+      if (btn.disabled) return;
       const id = btn.getAttribute('data-agent');
       const ag = getAgent(id);
+      const combo = previousResult ? getSquadCombo(previousResult.agentId, ag) : null;
       state.selectedAgentId = id;
+      saveActiveMission();
       if (typeof sfx === 'function') sfx('click');
 
       cards.forEach(c => {
@@ -540,6 +651,12 @@ function renderStageSelect() {
         promptEl.classList.remove('animate-pulse', 'text-amber-300');
         promptEl.classList.add('text-emerald-300');
         promptEl.textContent = `✓ ${ag.name} pronto! Conferma per partire:`;
+      }
+      if (comboPromptEl && combo) {
+        comboPromptEl.textContent = `🤝 STAFFETTA: ${combo.text} (+${combo.points} pt se vinci)`;
+        comboPromptEl.classList.remove('hidden');
+      } else if (comboPromptEl) {
+        comboPromptEl.classList.add('hidden');
       }
 
       confirmBtn.disabled = false;

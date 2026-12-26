@@ -42,13 +42,23 @@ Il gioco è strutturato per essere scalabile (pronto per futuri **Atti 2 & 3**) 
 3. **Cat-Snake Tattico** — Recupera tutti i decreti senza sbattere il muso attorno alle pareti e agli ostacoli, in stile strisciante
 4. **Battaglia Finale RPG** — Eccoci alla battaglia finale contro *CAT-President Trumper* : riuscirai a sconfiggerlo schierando la squadra CAT-Seals al completo?
 
+### 🔁 Eventi, segreti e sfide
+
+* Prima di ogni stage scegli un approccio **prudente** (prova più gestibile) o **audace** (prova più difficile, bonus punti se riesci).
+* Le vittorie rivelano informazioni utili: lo stage collegato a una fase del boss permette di infliggere danni extra in quella fase.
+* Schierare agenti diversi di seguito attiva una battuta di squadra e un piccolo bonus; nelle sfide **Staffetta Obbligata** non puoi riutilizzare lo stesso agente.
+* Completa tutti gli stage senza sconfitte, schiera i quattro agenti e consulta tutti i dossier per sbloccare l’epilogo segreto.
+* Da **Gioca / Condividi una Sfida** puoi generare o inserire un codice `CS-XXXXXX`. Il codice riproduce eventi e regola speciale; condividi poi il risultato per confrontarti con gli amici. I record restano locali al profilo/dispositivo, senza classifica online.
+* La missione in corso viene salvata automaticamente dopo aver completato il primo stage, quando esci o metti l’app in background. Dalla Base Segreta puoi riprendere punteggio, squadra, seed e progresso del boss; se eri dentro un minigioco, lo stage riparte dall’inizio.
+* Raggiungi **2.000 punti** per sbloccare lo stage segreto; il grado più alto dipende dal punteggio e il titolo speciale da boss sconfitto è riservato alla vittoria finale.
+
 ---
 
 ## 🛠️ Specifiche Tecniche (Sezione Nerd)
 
 * **Zero Dipendenze:** Puro **HTML5 / CSS3 / Vanilla JS** per compatibilità massima e caricamento istantaneo su GitHub Pages.
 * **Architettura Modulare:** Engine riutilizzabile per nuove missioni, minigiochi ed espansioni future.
-* **Rigiocabilità:** Generazione missioni con PRNG e salvataggio progressi in locale tramite `localStorage`.
+* **Rigiocabilità:** Generazione missioni con PRNG, sfide riproducibili e record locali tramite `localStorage`.
 * **Mobile-First:** Ottimizzato per essere giocato con un pollice solo (mentre l'altra mano accarezza il gatto).
 
 ---

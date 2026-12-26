@@ -199,5 +199,39 @@ const STORY_SCENES = {
         text: 'FSSSSSH!! Non abituatevi a tutti questi abbracci! Io l’ho fatto solo per il buffet illimitato di croccantini... ...però buona fortuna in America, Brina. FSSSSSH!'
       }
     ]
+  },
+
+  secretEnding: {
+    chapter: 'EPILOGO SEGRETO • ARCHIVIO CAT-SEALs',
+    title: 'Protocollo Segreto: Vittoria Totale',
+    splash: 'assets/story/1-Win.png',
+    ctaLabel: 'Rientra alla Base 🐾',
+    panels: [
+      {
+        speaker: 'narrator',
+        sfx: '🔐 ACCESSO AUTORIZZATO!',
+        text: 'Dopo aver consultato ogni dossier e aver completato la missione senza perdere un colpo, la squadra usa la falla scoperta per annullare il decreto dall’interno!'
+      },
+      {
+        speaker: 'niko',
+        sfx: '⚡ DECRIPTATO!',
+        text: 'Quattro agenti, quattro file, una sola missione purr-fetta! Ho trovato il cavillo: i croccantini restano a buffet!'
+      },
+      {
+        speaker: 'gigio',
+        sfx: '💤 PIANO RIUSCITO!',
+        text: 'Ottimo lavoro, CATpitano. La strategia era così precisa che quasi non ho dovuto interrompere il pisolino.'
+      },
+      {
+        speaker: 'morga',
+        sfx: '😈 FSSSSSH!',
+        text: 'E il buffet resta illimitato. Per una volta ammetto che tutta questa collaborazione è servita... ma non montatevi la testa!'
+      },
+      {
+        speaker: 'sami',
+        sfx: '🔥 CAT-SEALs!',
+        text: 'Decreto smontato, pizza salva e squadra al completo! Questa sì che è una missione da leggenda!'
+      }
+    ]
   }
 };

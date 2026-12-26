@@ -6,7 +6,17 @@ function renderSummary(skipCalcScreen = false) {
   const act = getCurrentAct();
   const unlockedSecret = state.score >= act.secretUnlockScore;
   state.inMission = unlockedSecret;
-  const rank = typeof getRankForScore === 'function' ? getRankForScore(state.score) : 'Recluta';
+  if (unlockedSecret) saveActiveMission();
+  else clearActiveMission();
+  const rank = typeof getRankForScore === 'function' ? getRankForScore(state.score) : 'Gattino Recluta';
+  const perfectMission = state.stageResults.length === act.stages.length && state.stageResults.every(result => result.success);
+  const uniqueAgents = new Set(state.stageResults.map(result => result.agentId).filter(Boolean));
+  const allDossiersRead = Boolean(dbGetAchievements().dossier_spy);
+  state.secretEndingUnlocked = perfectMission && uniqueAgents.size === ROSTER.length && allDossiersRead;
+  state.missionIntel = Object.fromEntries(state.stageResults.map(result => [
+    result.stageId,
+    { success: result.success, agentId: result.agentId }
+  ]));
 
   // Salva record, storico e Premietti una sola volta all'ingresso
   if (!skipCalcScreen) {
@@ -27,12 +37,15 @@ function renderSummary(skipCalcScreen = false) {
         stages: state.stageResults
       });
     }
+    if (state.challengeMode && typeof dbRecordChallenge === 'function') {
+      dbRecordChallenge(state.seedStr, state.score);
+    }
 
     if (typeof unlockPremietto === 'function') {
       unlockPremietto('first_mission');
-      if (save.plays >= 5) unlockPremietto('veteran_3');
-      if (state.score >= 1250) unlockPremietto('rank_agente');
-      if (state.score >= 1800) unlockPremietto('legend_2000');
+      if (save.plays >= 10) unlockPremietto('veteran_3');
+      if (state.score >= 1500) unlockPremietto('rank_agente');
+      if (state.score >= 2000) unlockPremietto('legend_2000');
       const uniqueAgents = new Set((state.stageResults || []).map(r => r.agent));
       if (uniqueAgents.size >= 4) unlockPremietto('all_four_squad');
       const allWon = state.stageResults && state.stageResults.length >= 4 && state.stageResults.every(r => r.success);
@@ -98,8 +111,9 @@ function renderSummary(skipCalcScreen = false) {
         <h2 class="font-black text-2xl text-white mt-1">Grado: <span class="text-emerald-400">${rank}</span></h2>
         <div class="font-mono font-black text-5xl text-tacticalGold my-3">${state.score} <span class="text-base text-slate-400">pt</span></div>
         <div class="inline-block px-3 py-1 rounded-full bg-slate-900 border border-slate-700 font-mono text-xs text-slate-300 mb-4">
-          CODICE MISSIONE: <strong class="text-white">${state.seedStr}</strong>
+          ${state.challengeMode ? `🏁 SFIDA ${state.challengeRule.name} • ` : ''}CODICE MISSIONE: <strong class="text-white">${state.seedStr}</strong>
         </div>
+        ${state.challengeMode ? `<div class="text-[10px] font-mono text-sky-200 -mt-2 mb-3">Record locale su questo profilo: ${dbGetChallengeRecord(state.seedStr)} pt</div>` : ''}
 
         <!-- Riepilogo stage -->
         <div class="space-y-1.5 text-left mb-4">
@@ -110,6 +124,18 @@ function renderSummary(skipCalcScreen = false) {
             </div>
           `).join('')}
         </div>
+
+        ${state.secretEndingUnlocked ? `
+          <div class="bg-purple-500/15 border border-purple-400/60 rounded-2xl p-3 mb-4 text-left">
+            <div class="font-mono font-black text-[11px] text-purple-200 uppercase">🐾 Protocollo segreto decifrato!</div>
+            <p class="text-[11px] text-slate-200 mt-1">Tutti i dossier, tutti gli agenti e una missione perfetta: la squadra ha trovato una falla nel decreto.</p>
+          </div>
+        ` : ''}
+        ${state.challengeMode ? `
+          <button id="btn-share-challenge" type="button" class="w-full py-2.5 mb-3 rounded-xl bg-sky-500/15 border border-sky-400/50 text-sky-100 font-mono text-[10px] font-bold uppercase">
+            📤 Condividi codice e punteggio
+          </button>
+        ` : ''}
 
         ${unlockedSecret ? `
           <div class="bg-red-500/15 border-2 border-red-500/70 rounded-2xl p-3.5 mb-4">
@@ -146,7 +172,11 @@ function renderSummary(skipCalcScreen = false) {
 
   if (unlockedSecret) {
     document.getElementById('btn-secret-boss').addEventListener('click', () => {
-      state.banishedBossAgentId = null;
+      state.inBoss = true;
+      state.bossProgress = null;
+      state.preBossScore = state.score;
+      state.stageCompletedPending = false;
+      saveActiveMission();
       renderStory('boss', renderSecretBoss);
     });
   } else {
@@ -165,6 +195,22 @@ function renderSummary(skipCalcScreen = false) {
     if (secretBtn) {
       secretBtn.addEventListener('click', () => renderMorgaBargain());
     }
+
+  }
+
+  const shareChallengeBtn = document.getElementById('btn-share-challenge');
+  if (shareChallengeBtn) {
+    shareChallengeBtn.addEventListener('click', () => {
+      const text = `CAT-SEALs: ho fatto ${state.score} pt nella sfida ${state.seedStr} (${state.challengeRule.name}). Tocca a te!`;
+      if (!navigator.clipboard?.writeText) {
+        showToast(`Condividi: ${state.seedStr} • ${state.score} pt`, 'gold');
+        return;
+      }
+      navigator.clipboard.writeText(text).then(
+        () => showToast('📋 Sfida e punteggio copiati!', 'emerald'),
+        () => showToast(`Condividi: ${state.seedStr} • ${state.score} pt`, 'gold')
+      );
+    });
   }
 }
 
@@ -261,6 +307,11 @@ function renderMorgaBargain() {
       `;
 
       document.getElementById('btn-bargain-go').addEventListener('click', () => {
+        state.inBoss = true;
+        state.bossProgress = null;
+        state.preBossScore = state.score;
+        state.stageCompletedPending = false;
+        saveActiveMission();
         renderStory('boss', renderSecretBoss);
       });
     }
@@ -368,10 +419,15 @@ function renderBossEnding(victory, skipEndingStory = false) {
   state.inMission = false;
 
   // Alla vittoria parte la musica calma/allegra/epica e il Fumetto Finale Glorioso!
-  if (victory && !skipEndingStory && typeof STORY_SCENES !== 'undefined' && STORY_SCENES.ending) {
+  if (state.challengeMode && typeof dbRecordChallenge === 'function') {
+    dbRecordChallenge(state.seedStr, state.score);
+  }
+
+  const endingScene = state.secretEndingUnlocked ? 'secretEnding' : 'ending';
+  if (victory && !skipEndingStory && typeof STORY_SCENES !== 'undefined' && STORY_SCENES[endingScene]) {
     if (typeof setMusic === 'function') setMusic('victory');
     haptic('victory');
-    renderStory('ending', () => renderBossEnding(true, true));
+    renderStory(endingScene, () => renderBossEnding(true, true));
     return;
   }
 
@@ -383,12 +439,15 @@ function renderBossEnding(victory, skipEndingStory = false) {
   }
 
   if (!state.devMode) {
+    const rank = victory ? 'Miaestà dei CAT-SEALs' : getRankForScore(state.score);
+    if (dbGetActiveCaptain()) dbFinalizeLatestMatch(state.seedStr, state.score, rank, victory);
     const save = loadSave();
     if (victory) {
+      clearActiveMission();
       save.secretCleared = true;
       if (state.score > (save.bestScore || 0)) {
         save.bestScore = state.score;
-        save.bestRank = 'Leggenda Supremo';
+        save.bestRank = 'Miaestà dei CAT-SEALs';
       }
       writeSave(save);
       if (typeof unlockPremietto === 'function') unlockPremietto('boss_cleared');
@@ -401,11 +460,13 @@ function renderBossEnding(victory, skipEndingStory = false) {
         ${state.devMode ? `<div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/50 font-mono text-[10px] font-extrabold text-amber-300 uppercase mb-2">🛠️ TEST SANDBOX • NON SALVATO</div>` : ''}
         <div class="text-6xl mb-3">${victory ? '🎉🏆🎉' : '😿'}</div>
         <h2 class="font-mono font-black text-2xl ${victory ? 'text-amber-300' : 'text-red-400'} uppercase">
-          ${victory ? 'Festa Finale: Decreto Annullato!' : 'Trumper resiste...'}
+          ${victory ? (state.secretEndingUnlocked ? 'Protocollo Segreto: Decreto Smontato!' : 'Festa Finale: Decreto Annullato!') : 'Trumper resiste...'}
         </h2>
         <p class="text-sm text-slate-200 leading-relaxed mt-3 mb-4">
           ${victory
-            ? 'I 4 <strong>CAT-SEALs</strong> hanno salvato il gusto italiano di Brina E il <strong>buffet illimitato di croccantini</strong>! La Morga ringrazia (senza smettere di soffiare).'
+            ? state.secretEndingUnlocked
+              ? 'I CAT-SEALs hanno sfruttato la falla nei dossier per smontare il decreto dall’interno: Brina salva, buffet illimitato e una leggenda segreta alla Base!'
+              : 'I 4 <strong>CAT-SEALs</strong> hanno salvato il gusto italiano di Brina E il <strong>buffet illimitato di croccantini</strong>! La Morga ringrazia (senza smettere di soffiare).'
             : 'Cat-President Trumper è scappato per un pelo. Riprova per distruggere definitivamente il decreto Pay-per-Bite!'}
         </p>
         <div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-4 mb-5">
@@ -437,6 +498,11 @@ function renderBossEnding(victory, skipEndingStory = false) {
         state.score = state.preBossScore;
         updateHUD();
       }
+      state.inMission = true;
+      state.inBoss = true;
+      state.bossProgress = null;
+      state.stageCompletedPending = false;
+      saveActiveMission();
       renderSecretBoss();
     });
   }

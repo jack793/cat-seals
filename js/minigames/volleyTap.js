@@ -27,7 +27,7 @@ function runVolleyTapGame(stage, agent, onFinish) {
   let zoneCenter = 50;
 
   // Velocità base in % al secondo (delta-time: identica su 60Hz e 120Hz)
-  const baseSpeedPct = agent.id === 'gigio' ? 72 : 108 - agent.stats.speed * 5;
+  const baseSpeedPct = (agent.id === 'gigio' ? 72 : 108 - agent.stats.speed * 5) * getStagePaceMultiplier();
 
   function pickNextZone() {
     const halfGood = goodWidth / 2;

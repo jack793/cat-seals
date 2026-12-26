@@ -81,18 +81,21 @@ function getTrumperMiniSvg(sizeClass = 'w-12 h-12') {
 function renderSecretBoss() {
   clearLoops();
   state.inMission = true;
+  state.inBoss = true;
   if (typeof setMusic === 'function') setMusic('boss');
   if (typeof sfx === 'function') sfx('bossLaugh');
-  if (!state.devMode) {
+  if (!state.devMode && !Number.isFinite(state.preBossScore)) {
     state.preBossScore = state.score;
   }
 
   const act = getCurrentAct();
   const boss = act.secretBoss;
-  const BOSS_TOTAL_HP = 500;
-  let phase = 0; // 0..3 (4 fasi totali)
-  let decreeHp = BOSS_TOTAL_HP;
-  const usedAgents = {}; // { gigio: 'ok' | 'hit' }
+  const BOSS_TOTAL_HP = state.challengeMode && state.challengeRule?.id === 'allarme' ? 560 : 500;
+  let phase = state.bossProgress?.phase || 0;
+  let decreeHp = state.bossProgress?.decreeHp ?? BOSS_TOTAL_HP;
+  const usedAgents = { ...(state.bossProgress?.usedAgents || {}) };
+  state.bossProgress = { phase, decreeHp, usedAgents };
+  saveActiveMission();
 
   const BOSS_PHASES = [
     {
@@ -122,14 +125,20 @@ function renderSecretBoss() {
   ];
 
   function handlePhaseComplete(agent, result) {
-    decreeHp = Math.max(0, decreeHp - result.dmg);
+    const intelStageId = ['s2', 's1', 's3', 's4'][phase];
+    const intel = state.missionIntel[intelStageId];
+    const intelBonus = intel?.success ? 20 : 0;
+    const totalDamage = result.dmg + intelBonus;
+    decreeHp = Math.max(0, decreeHp - totalDamage);
     usedAgents[agent.id] = result.cleared ? 'ok' : 'hit';
     if (!state.devMode) {
       state.score += result.pts;
       updateHUD();
     }
-    showToast(result.toast, result.cleared ? 'emerald' : 'red');
+    showToast(`${result.toast}${intelBonus ? ` Intel: +${intelBonus} danni!` : ''}`, result.cleared ? 'emerald' : 'red');
     phase++;
+    state.bossProgress = { phase, decreeHp, usedAgents };
+    saveActiveMission();
     state.activeSubTimer = setTimeout(renderTurnPicker, 900);
   }
 
@@ -173,6 +182,12 @@ function renderSecretBoss() {
             <span class="text-[10px] font-mono text-emerald-300 font-bold shrink-0">Scegli chi mandare!</span>
           </div>
           <p class="text-[11px] text-slate-200 leading-relaxed">${currentPhase.subtitle}</p>
+          ${state.missionIntel[['s2', 's1', 's3', 's4'][phase]]?.success
+            ? '<div class="font-mono text-[10px] text-emerald-300 font-bold">📡 INTEL DALLA MISSIONE: vulnerabilità identificata • +20 danni in questa fase</div>'
+            : '<div class="font-mono text-[10px] text-amber-200">TRUMPER: “Non avete raccolto abbastanza informazioni su questa fase!”</div>'}
+          ${state.secretEndingUnlocked && phase === 3
+            ? '<div class="font-mono text-[10px] text-purple-200 font-bold">🐾 PROTOCOLLO SEGRETO: i dossier CAT-SEALs hanno trovato una falla nel decreto!</div>'
+            : ''}
           ${reopenSurvivors ? `<div class="pt-1 font-mono text-[10px] text-purple-300 font-bold">⚡ Squadra ridotta a 3: scegli chi dei superstiti guida l’assalto finale!</div>` : ''}
         </div>
 
@@ -247,6 +262,8 @@ function renderSecretBoss() {
       if (typeof sfx === 'function') sfx('hit');
       const done = (res) => handlePhaseComplete(agent, res);
       const startBossPhase = () => {
+        state.bossProgress.phaseRngStartCalls = state.rngCalls;
+        saveActiveMission();
         if (currentPhase.id === 'cannon') return runCannonTurn(agent);
         if (currentPhase.id === 'bomb') return runBossBombPuzzlePhase(agent, decreeHp, done);
         if (currentPhase.id === 'snake') return runBossSnakePhase(agent, decreeHp, done);
@@ -436,24 +453,16 @@ function renderSecretBoss() {
       clearLoops();
 
       const dmg = cleared ? 60 : Math.min(48, hits * 12);
-      decreeHp = Math.max(0, decreeHp - dmg);
-      usedAgents[agent.id] = cleared ? 'ok' : 'hit';
-
       const turnPts = Math.round((hits * 24 + (cleared ? 50 + ammo * 8 : 0)) * agent.scoreMultiplier);
-      if (!state.devMode) {
-        state.score += turnPts;
-        updateHUD();
-      }
-
-      if (cleared) {
-        showToast(`🎯 ${agent.name} sfonda il Decreto! -${dmg} HP (+${turnPts} pt)`, 'emerald');
-      } else {
-        wrapEl.classList.add('shake');
-        showToast(`💥 Colpi esauriti per ${agent.name}! Danno parziale: -${dmg} HP`, 'red');
-      }
-
-      phase++;
-      state.activeSubTimer = setTimeout(renderTurnPicker, 900);
+      if (!cleared) wrapEl.classList.add('shake');
+      handlePhaseComplete(agent, {
+        dmg,
+        pts: turnPts,
+        cleared,
+        toast: cleared
+          ? `🎯 ${agent.name} sfonda il Decreto! -${dmg} HP (+${turnPts} pt)`
+          : `💥 Colpi esauriti per ${agent.name}! Danno parziale: -${dmg} HP`
+      });
     }
 
     function drawAimLine() {

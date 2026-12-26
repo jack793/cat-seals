@@ -2,21 +2,21 @@
  * ENGINE — PRNG con seed, stato partita, localStorage, utility
  *************************************************************************/
 const STORAGE_KEY = 'cat_seals_save_v1';
+const ACTIVE_MISSION_KEY = 'cat_seals_active_mission_v1';
 
-// Fasce di punteggio ufficiali dei Gradi CAT-SEALs (sblocco segreto a 1500 pt)
+// Fasce di punteggio ufficiali dei Gradi CAT-SEALs (sblocco segreto a 2000 pt)
 const RANKS = [
-  { id: 'recluta',  name: 'Recluta',          icon: '🐱', min: 0,    max: 999,  rangeLabel: '0 – 999 pt',       desc: 'Primo approccio alla vita da agente felino.' },
-  { id: 'agente',   name: 'Agente',           icon: '🐾', min: 1000, max: 1249, rangeLabel: '1.000 – 1.249 pt', desc: 'Operativo affidabile, la Margherita è al sicuro.' },
-  { id: 'scelto',   name: 'Agente Scelto',    icon: '⚡', min: 1250, max: 1499, rangeLabel: '1.250 – 1.499 pt', desc: 'Riflessi micio-diali, quasi al vertice della squadra!' },
-  { id: 'leggenda', name: 'Leggenda',         icon: '🏆', min: 1500, max: null, rangeLabel: '1.500+ pt',        desc: 'Livello massimo di autorizzazione operativa!' },
-  { id: 'supremo',  name: 'Leggenda Supremo', icon: '👑', min: null, max: null, rangeLabel: 'Impresa Finale',   desc: 'Riservato a chi completa l’operazione più segreta di tutte.' }
+  { id: 'recluta',  name: 'Gattino Recluta',       icon: '🐱', min: 0,    max: 999,  rangeLabel: '0 – 999 pt',       desc: 'La prima zampata nel mondo delle operazioni feline.' },
+  { id: 'agente',   name: 'Agente Zampante',      icon: '🐾', min: 1000, max: 1249, rangeLabel: '1.000 – 1.249 pt', desc: 'Operativo affidabile: la Margherita è in buone zampe.' },
+  { id: 'scelto',   name: 'Agente Purr-scelto',   icon: '⚡', min: 1250, max: 1499, rangeLabel: '1.250 – 1.499 pt', desc: 'Riflessi felini e fusa tattiche da vero professionista.' },
+  { id: 'leggenda', name: 'Leggenda Felina',      icon: '🏆', min: 1500, max: 1999, rangeLabel: '1.500 – 1.999 pt', desc: 'Una leggenda con baffi, artigli e nervi d’acciaio.' },
+  { id: 'suprema',  name: 'Miaestà Suprema',       icon: '👑', min: 2000, max: null, rangeLabel: '2.000+ pt',        desc: 'Il grado più alto: solo una squadra purr-fetta può ottenerlo.' },
+  { id: 'boss',     name: 'Miaestà dei CAT-SEALs', icon: '🐈‍⬛', min: null, max: null, rangeLabel: 'Boss segreto sconfitto', desc: 'Riservato a chi completa e vince l’operazione più segreta.' }
 ];
 
 function getRankForScore(score) {
-  if (score >= 1500) return 'Leggenda';
-  if (score >= 1250) return 'Agente Scelto';
-  if (score >= 1000) return 'Agente';
-  return 'Recluta';
+  return RANKS.find(rank => rank.min !== null && score >= rank.min && (rank.max === null || score <= rank.max))?.name
+    || RANKS[0].name;
 }
 
 const state = {
@@ -39,6 +39,17 @@ const state = {
   activeSubTimer: null,
   activeRaf: null,
   currentEvent: '',
+  eventApproach: 'steady',
+  challengeMode: false,
+  challengeRule: null,
+  secretEndingUnlocked: false,
+  missionIntel: {},
+  rngCalls: 0,
+  inBoss: false,
+  bossProgress: null,
+  preBossScore: null,
+  stageCompletedPending: false,
+  stageRngStartCalls: 0,
 };
 
 // Hash stringa -> numero per PRNG deterministico basato sul Codice Missione
@@ -71,6 +82,40 @@ function generateSeedCode() {
     code += chars[Math.floor(Math.random() * chars.length)];
   }
   return code;
+}
+
+function createMissionRng(seed, calls = 0) {
+  const seedFn = xmur3(seed);
+  const random = mulberry32(seedFn());
+  state.rngCalls = 0;
+  state.rng = () => {
+    state.rngCalls++;
+    return random();
+  };
+  for (let i = 0; i < calls; i++) state.rng();
+}
+
+function normalizeMissionSeed(value) {
+  const code = String(value || '').trim().toUpperCase().replace(/\s+/g, '');
+  return /^CS-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/.test(code) ? code : null;
+}
+
+function getChallengeRule(seedCode) {
+  const seedFn = xmur3(`challenge:${seedCode}`);
+  const random = mulberry32(seedFn());
+  return random() < 0.5
+    ? { id: 'allarme', name: 'Allarme Rosso', desc: 'Ritmo più serrato in tutte le prove.' }
+    : { id: 'staffetta', name: 'Staffetta Obbligata', desc: 'Ogni stage richiede un agente diverso.' };
+}
+
+function getStagePaceMultiplier() {
+  const eventPace = state.eventApproach === 'bold' ? 1.15 : 0.92;
+  const challengePace = state.challengeMode && state.challengeRule?.id === 'allarme' ? 1.15 : 1;
+  return eventPace * challengePace;
+}
+
+function getEventPointsBonus() {
+  return state.eventApproach === 'bold' ? 70 : 0;
 }
 
 function loadSave() {
@@ -119,6 +164,152 @@ function getCurrentAct() {
 
 function getAgent(id) {
   return ROSTER.find(a => a.id === id) || ROSTER[0];
+}
+
+function getSquadCombo(previousAgentId, agent) {
+  if (!previousAgentId || previousAgentId === agent.id) return null;
+  const previous = getAgent(previousAgentId);
+  const handoff = {
+    gigio: 'ha già preparato il piano',
+    niko: 'ha aperto la strada a tutta velocità',
+    morga: 'ha bloccato il bersaglio con il suo soffio',
+    sami: 'ha già morso il problema'
+  }[previous.id];
+  return {
+    points: 35,
+    text: `${previous.name} ${handoff}. ${agent.name}, tocca a te!`
+  };
+}
+
+function clearActiveMission() {
+  try {
+    localStorage.removeItem(ACTIVE_MISSION_KEY);
+  } catch (error) {
+    console.error('Impossibile cancellare il salvataggio della missione CAT-SEALs.', error);
+  }
+}
+
+function saveActiveMission() {
+  if (!state.inMission || state.devMode || !state.seedStr || state.stageResults.length === 0) return;
+  const activeCaptain = dbGetActiveCaptain();
+  const checkpoint = {
+    version: 1,
+    actId: state.actId,
+    stageIndex: state.stageIndex + (state.stageCompletedPending ? 1 : 0),
+    stageCompletedPending: state.stageCompletedPending,
+    score: state.score,
+    seedStr: state.seedStr,
+    rngCalls: state.rngCalls,
+    stageRngStartCalls: state.stageRngStartCalls,
+    stageResults: state.stageResults,
+    challengeMode: state.challengeMode,
+    eventApproach: state.eventApproach,
+    currentEvent: state.currentEvent,
+    inBoss: state.inBoss,
+    bossProgress: state.bossProgress,
+    banishedBossAgentId: state.banishedBossAgentId,
+    preBossScore: state.preBossScore,
+    secretEndingUnlocked: state.secretEndingUnlocked,
+    captainCode: activeCaptain?.code || null,
+    savedAt: new Date().toISOString()
+  };
+  try {
+    localStorage.setItem(ACTIVE_MISSION_KEY, JSON.stringify(checkpoint));
+  } catch (error) {
+    console.error('Impossibile salvare la missione CAT-SEALs in corso.', error);
+  }
+}
+
+function loadActiveMission() {
+  try {
+    const raw = localStorage.getItem(ACTIVE_MISSION_KEY);
+    if (!raw) return null;
+    const checkpoint = JSON.parse(raw);
+    const act = ACTS.find(item => item.id === checkpoint.actId);
+    if (
+      checkpoint.version !== 1 ||
+      !act ||
+      !normalizeMissionSeed(checkpoint.seedStr) ||
+      !Number.isInteger(checkpoint.stageIndex) ||
+      checkpoint.stageIndex < 0 ||
+      checkpoint.stageIndex > act.stages.length ||
+      !Number.isFinite(checkpoint.score) ||
+      !Array.isArray(checkpoint.stageResults)
+    ) {
+      clearActiveMission();
+      return null;
+    }
+    return checkpoint;
+  } catch (error) {
+    console.error('Impossibile leggere il salvataggio della missione CAT-SEALs.', error);
+    clearActiveMission();
+    return null;
+  }
+}
+
+function resumeActiveMission() {
+  const checkpoint = loadActiveMission();
+  if (!checkpoint) return false;
+
+  if (checkpoint.captainCode && dbGetActiveCaptain()?.code !== checkpoint.captainCode) {
+    if (!dbSelectCaptain(checkpoint.captainCode)) {
+      showToast('Il CATpitano della missione salvata non è disponibile su questo dispositivo.', 'red');
+      return false;
+    }
+  }
+
+  clearLoops();
+  state.actId = checkpoint.actId;
+  state.stageIndex = checkpoint.stageIndex;
+  state.stageCompletedPending = false;
+  state.score = checkpoint.score;
+  state.seedStr = checkpoint.seedStr;
+  state.stageResults = checkpoint.stageResults;
+  state.selectedAgentId = null;
+  state.challengeMode = Boolean(checkpoint.challengeMode);
+  state.challengeRule = state.challengeMode ? getChallengeRule(state.seedStr) : null;
+  state.eventApproach = checkpoint.eventApproach === 'bold' ? 'bold' : 'steady';
+  state.currentEvent = checkpoint.currentEvent || '';
+  state.inBoss = Boolean(checkpoint.inBoss);
+  state.bossProgress = checkpoint.bossProgress || null;
+  state.banishedBossAgentId = checkpoint.banishedBossAgentId || null;
+  state.preBossScore = Number.isFinite(checkpoint.preBossScore) ? checkpoint.preBossScore : null;
+  const resumeAfterCompletedStage = checkpoint.stageCompletedPending ||
+    checkpoint.stageIndex >= getCurrentAct().stages.length;
+  state.stageRngStartCalls = resumeAfterCompletedStage
+    ? checkpoint.rngCalls || 0
+    : checkpoint.stageRngStartCalls || 0;
+  state.secretEndingUnlocked = Boolean(checkpoint.secretEndingUnlocked);
+  state.inMission = true;
+  state.seenBriefing = true;
+  state.seenStageIntros = Object.fromEntries(
+    getCurrentAct().stages.slice(0, Math.min(state.stageIndex + 1, getCurrentAct().stages.length))
+      .map(stage => [stage.id, true])
+  );
+  state.dossierViewed = new Set();
+  state.missionIntel = Object.fromEntries(state.stageResults.map(result => [
+    result.stageId,
+    { success: result.success, agentId: result.agentId }
+  ]));
+  createMissionRng(
+    state.seedStr,
+    state.inBoss && Number.isFinite(state.bossProgress?.phaseRngStartCalls)
+      ? state.bossProgress.phaseRngStartCalls
+      : resumeAfterCompletedStage
+        ? checkpoint.rngCalls || 0
+        : state.stageRngStartCalls
+  );
+  updateHUD();
+
+  if (state.inBoss) {
+    renderSecretBoss();
+  } else if (state.stageIndex >= getCurrentAct().stages.length) {
+    renderSummary(true);
+  } else {
+    renderStageSelect();
+  }
+  showToast('🐾 Missione ripresa dal checkpoint tattico!', 'emerald');
+  return true;
 }
 
 function clearLoops() {
@@ -182,8 +373,9 @@ function getRiskBonus(agent, stage) {
   return 0;
 }
 
-function startNewMission(actId = 'act1') {
+function startNewMission(actId = 'act1', seedCode = null, challengeMode = false) {
   clearLoops();
+  clearActiveMission();
   state.actId = actId;
   state.stageIndex = 0;
   state.score = 0;
@@ -195,9 +387,20 @@ function startNewMission(actId = 'act1') {
   state.seenBriefing = false;
   state.seenStageIntros = {};
   state.dossierViewed = new Set();
-  state.seedStr = generateSeedCode();
-  const seedFn = xmur3(state.seedStr);
-  state.rng = mulberry32(seedFn());
+  state.seedStr = seedCode || generateSeedCode();
+  state.challengeMode = Boolean(challengeMode);
+  state.challengeRule = state.challengeMode ? getChallengeRule(state.seedStr) : null;
+  state.eventApproach = 'steady';
+  state.currentEvent = '';
+  state.secretEndingUnlocked = false;
+  state.missionIntel = {};
+  state.inBoss = false;
+  state.bossProgress = null;
+  state.preBossScore = null;
+  state.stageCompletedPending = false;
+  state.stageRngStartCalls = 0;
+  createMissionRng(state.seedStr);
   updateHUD();
+  saveActiveMission();
   renderStageSelect();
 }

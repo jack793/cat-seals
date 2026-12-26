@@ -13,6 +13,163 @@ html, body {
   overflow-x: hidden;
 }
 
+.story-stage {
+  min-height: 0;
+}
+
+.story-splash-box {
+  flex: 0 1 auto;
+  max-height: min(30dvh, 260px);
+}
+
+.story-splash-img {
+  width: 100%;
+  max-height: min(30dvh, 260px);
+  object-fit: contain;
+}
+
+.story-panel-content {
+  min-height: 0;
+}
+
+.story-controls,
+.tutorial-ready {
+  flex: 0 0 auto;
+}
+
+.stage-confirm-button {
+  flex-shrink: 0;
+}
+
+@media (max-height: 760px) {
+  #app {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  #app > header {
+    margin-bottom: 0.5rem;
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  #app > footer {
+    margin-top: 0.35rem;
+    padding-top: 0.15rem;
+    padding-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .story-screen,
+  .tutorial-screen {
+    gap: 0.5rem;
+  }
+
+  .story-stage {
+    gap: 0.5rem;
+    padding: 0.65rem;
+    border-radius: 1.1rem;
+  }
+
+  .story-stage > div:first-child {
+    padding-bottom: 0.35rem;
+  }
+
+  .story-splash-box,
+  .story-splash-img {
+    max-height: min(22dvh, 170px);
+  }
+
+  .story-panel-content {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .story-bubble {
+    min-height: 0 !important;
+    padding: 0.65rem;
+  }
+
+  .story-controls button {
+    min-height: 2.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .tutorial-card {
+    gap: 0.65rem;
+    padding: 0.7rem;
+  }
+
+  .tutorial-card ol {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .tutorial-card ol li {
+    padding: 0.5rem;
+  }
+
+  .tutorial-card > div:last-child {
+    padding: 0.45rem 0.65rem;
+  }
+
+  .tutorial-ready {
+    min-height: 2.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .stage-select-screen {
+    gap: 0.5rem;
+  }
+
+  .stage-select-screen .agent-card {
+    padding: 0.5rem;
+  }
+
+  .stage-confirm-button {
+    min-height: 2.9rem;
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+  }
+}
+
+@media (max-height: 620px) {
+  .story-splash-box {
+    max-height: min(14dvh, 100px);
+  }
+
+  .story-splash-img {
+    max-height: min(14dvh, 100px);
+  }
+
+  .story-stage {
+    justify-content: flex-start;
+  }
+
+  .story-panel-content {
+    justify-content: center;
+  }
+
+  .tutorial-card {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-height: 500px) {
+  .story-splash-box {
+    max-height: min(12dvh, 80px);
+  }
+
+  .story-splash-img {
+    max-height: min(12dvh, 80px);
+  }
+}
+
 /* Effetto scanline sottile da visore tattico */
 .tactical-bg {
   background-image:

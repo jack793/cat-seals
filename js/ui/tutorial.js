@@ -102,7 +102,7 @@ function renderMinigameTutorial(tutorialKey, agent, onReady) {
   clearLoops();
 
   screenEl.innerHTML = `
-    <div class="flex-1 flex flex-col justify-between gap-3 pop-in">
+    <div class="tutorial-screen flex-1 min-h-0 flex flex-col justify-between gap-3 pop-in">
       <!-- Top bar Tutorial -->
       <div class="flex items-center justify-between gap-2 px-1">
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/50 text-amber-300 font-mono text-[10px] font-extrabold uppercase tracking-wider">
@@ -115,7 +115,7 @@ function renderMinigameTutorial(tutorialKey, agent, onReady) {
       </div>
 
       <!-- Scheda Istruzioni a Passi -->
-      <div id="tut-card" class="flex-1 flex flex-col justify-center gap-4 terminal-screen border-2 ${agent.borderClass} rounded-3xl p-4 sm:p-5 shadow-2xl">
+      <div id="tut-card" class="tutorial-card flex-1 min-h-0 flex flex-col justify-center gap-4 terminal-screen border-2 ${agent.borderClass} rounded-3xl p-4 sm:p-5 shadow-2xl">
         <div class="text-center">
           <div class="text-4xl mb-1.5">${tut.icon}</div>
           <h2 class="font-mono font-black text-lg sm:text-xl text-white uppercase tracking-wide">
@@ -143,7 +143,7 @@ function renderMinigameTutorial(tutorialKey, agent, onReady) {
       </div>
 
       <!-- Bottone I'M READY! -->
-      <button id="btn-tut-ready" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:brightness-110 active:scale-[0.98] transition text-slate-950 font-mono font-black text-base uppercase tracking-widest shadow-lg shadow-emerald-500/25 select-pulse cursor-pointer">
+      <button id="btn-tut-ready" type="button" class="tutorial-ready w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:brightness-110 active:scale-[0.98] transition text-slate-950 font-mono font-black text-base uppercase tracking-widest shadow-lg shadow-emerald-500/25 select-pulse cursor-pointer">
         🔥 I'M READY!
       </button>
     </div>
