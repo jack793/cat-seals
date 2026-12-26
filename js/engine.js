@@ -190,7 +190,7 @@ function clearActiveMission() {
 }
 
 function saveActiveMission() {
-  if (!state.inMission || state.devMode || !state.seedStr) return;
+  if (!state.inMission || state.devMode || !state.seedStr || state.stageResults.length === 0) return;
   const activeCaptain = dbGetActiveCaptain();
   const checkpoint = {
     version: 1,
@@ -375,6 +375,7 @@ function getRiskBonus(agent, stage) {
 
 function startNewMission(actId = 'act1', seedCode = null, challengeMode = false) {
   clearLoops();
+  clearActiveMission();
   state.actId = actId;
   state.stageIndex = 0;
   state.score = 0;
