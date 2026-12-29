@@ -75,15 +75,22 @@ function dbGetActiveCaptain() {
   return db.captains[db.activeCaptainCode] || null;
 }
 
-function dbCreateCaptain(rawName) {
+function dbGetCaptainTitle(captain) {
+  if (captain?.gender === 'sterilizzata') return 'CATpitana';
+  if (captain?.gender === 'castrato') return 'CATpitano';
+  return 'CATpitano/a';
+}
+
+function dbCreateCaptain(rawName, gender) {
   const name = (rawName || '').trim().slice(0, 20);
-  if (!name) return null;
+  if (!name || !['castrato', 'sterilizzata'].includes(gender)) return null;
 
   const db = dbLoad();
   const code = generateCaptainCode(name, db.captains);
   const captain = {
     code,
     name,
+    gender,
     createdAt: new Date().toISOString(),
     bestScore: 0,
     bestRank: 'Nessuno',
@@ -100,6 +107,16 @@ function dbCreateCaptain(rawName) {
   db.activeCaptainCode = code;
   dbSave(db);
   return captain;
+}
+
+function dbUpdateCaptainGender(code, gender) {
+  if (!['castrato', 'sterilizzata'].includes(gender)) return false;
+  const db = dbLoad();
+  const captain = db.captains[code];
+  if (!captain) return false;
+  captain.gender = gender;
+  dbSave(db);
+  return true;
 }
 
 function dbRecordMatch(entry) {
@@ -266,6 +283,7 @@ function dbExportCaptainToken(captain) {
   const payload = {
     c: captain.code,
     n: captain.name,
+    g: captain.gender || null,
     b: captain.bestScore || 0,
     r: captain.bestRank || 'Nessuno',
     s: captain.secretCleared ? 1 : 0,
@@ -342,6 +360,7 @@ function dbImportCaptainToken(rawToken) {
       const captain = {
         code,
         name: String(p.n).slice(0, 20),
+        gender: ['castrato', 'sterilizzata'].includes(p.g) ? p.g : existing?.gender || null,
         createdAt: existing?.createdAt || new Date().toISOString(),
         bestScore: Math.max(Number(p.b) || 0, existing?.bestScore || 0),
         bestRank: (Number(p.b) || 0) >= (existing?.bestScore || 0) ? (p.r || 'Nessuno') : existing.bestRank,

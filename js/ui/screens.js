@@ -64,7 +64,7 @@ function renderTitleScreen(onEnter) {
           </p>
           ${captain ? `
             <div class="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/85 border border-emerald-500/40 font-mono text-[10px] text-slate-200">
-              <span>🪪 CATpitano:</span>
+              <span>🪪 ${dbGetCaptainTitle(captain)}:</span>
               <strong class="text-amber-300">${captain.name}</strong>
               <span class="text-slate-500">• ${captain.code}</span>
             </div>
@@ -231,7 +231,7 @@ function renderHome() {
           <div class="flex items-center gap-2 min-w-0">
             <div class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-400/50 flex items-center justify-center text-base shrink-0">🪪</div>
             <div class="min-w-0">
-              <div class="font-mono text-[9px] text-emerald-400 uppercase tracking-widest">CATpitano</div>
+              <div class="font-mono text-[9px] text-emerald-400 uppercase tracking-widest">${captain ? dbGetCaptainTitle(captain) : 'CATpitano/a'}</div>
               <div class="font-black text-xs text-white truncate">
                 ${captain ? captain.name : 'Non registrato'}
                 ${captain ? `<span class="font-mono font-bold text-[9px] text-amber-300 ml-1">${captain.code}</span>` : ''}

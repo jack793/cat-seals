@@ -169,9 +169,14 @@ function renderStory(sceneId, onComplete) {
     if (hintEl) hintEl.textContent = panelIndex + 1 < scene.panels.length ? 'Tocca per continuare ▶' : 'Pronto all’azione!';
   }
 
+  function getCaptainAwarePanelText(panel) {
+    return panel.text.replaceAll('CATpitano', dbGetCaptainTitle(dbGetActiveCaptain()));
+  }
+
   function renderPanel() {
     clearLoops();
     const panel = scene.panels[panelIndex];
+    const panelText = getCaptainAwarePanelText(panel);
     const meta = getSpeakerMeta(panel.speaker);
     const isLast = panelIndex + 1 >= scene.panels.length;
     charIndex = 0;
@@ -214,7 +219,7 @@ function renderStory(sceneId, onComplete) {
       <!-- Nuvoletta dialogo stile fumetto (altezza riservata fin da subito: zero salti!) -->
       <div class="story-bubble comic-bubble bg-slate-950/90 border-2 ${meta.bubbleBorder} rounded-2xl p-3.5 ${hasSplash ? 'min-h-[96px]' : 'min-h-[116px]'} flex flex-col justify-between">
         <div class="grid">
-          <p class="col-start-1 row-start-1 text-[13px] sm:text-sm leading-relaxed font-medium opacity-0 select-none pointer-events-none" aria-hidden="true">${panel.text}▌</p>
+          <p class="col-start-1 row-start-1 text-[13px] sm:text-sm leading-relaxed font-medium opacity-0 select-none pointer-events-none" aria-hidden="true">${panelText}▌</p>
           <p class="col-start-1 row-start-1 text-[13px] sm:text-sm text-slate-100 leading-relaxed font-medium">
             <span id="story-text"></span><span id="story-cursor" class="type-cursor text-emerald-400 font-mono">▌</span>
           </p>
@@ -238,17 +243,18 @@ function renderStory(sceneId, onComplete) {
     state.activeTimer = setInterval(() => {
       if (state.paused) return;
       charIndex++;
-      textEl.textContent = panel.text.slice(0, charIndex);
-      if (charIndex >= panel.text.length) {
-        finishTyping(panel.text);
+      textEl.textContent = panelText.slice(0, charIndex);
+      if (charIndex >= panelText.length) {
+        finishTyping(panelText);
       }
     }, 22);
   }
 
   const advance = () => {
     const panel = scene.panels[panelIndex];
+    const panelText = getCaptainAwarePanelText(panel);
     if (isTyping) {
-      finishTyping(panel.text);
+      finishTyping(panelText);
       return;
     }
     if (panelIndex + 1 < scene.panels.length) {
