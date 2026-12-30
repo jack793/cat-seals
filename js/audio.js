@@ -139,6 +139,15 @@ const AudioEngine = (() => {
       bassType: 'sawtooth',
       leadType: 'triangle'
     },
+    signal: {
+      tempoMs: 205,
+      bass: [82.4, 0, 123.5, 0, 98, 0, 110, 0, 82.4, 0, 123.5, 0, 146.8, 0, 110, 0],
+      lead: [329.6, 0, 392, 0, 440, 392, 0, 329.6, 293.7, 0, 349.2, 0, 440, 392, 329.6, 0],
+      bassGain: 0.045,
+      leadGain: 0.025,
+      bassType: 'triangle',
+      leadType: 'sine'
+    },
     boss: {
       tempoMs: 150,
       bass: [92.5, 92.5, 110, 92.5, 123.5, 92.5, 138.6, 123.5, 92.5, 92.5, 110, 123.5, 146.8, 138.6, 123.5, 110],

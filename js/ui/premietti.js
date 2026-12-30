@@ -110,9 +110,7 @@ function renderPremietti(onBack) {
     </div>
   `;
 
-  document.getElementById('btn-premietti-back').addEventListener('click', () => {
-    animateScreenBack(screenEl.firstElementChild, 'premietti-slide-out', onBack);
-  });
+  document.getElementById('btn-premietti-back').addEventListener('click', onBack);
 
   const modal = document.getElementById('redeem-modal');
   let pendingId = null;

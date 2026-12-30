@@ -759,9 +759,9 @@ const RPG_MOVES = {
     },
     {
       name: '🛡️ Pisolino Curativo',
-      desc: 'Cura +34 HP, toglie Bruciatura e alza Scudo a tutti!',
+      desc: 'Cura +24 HP, toglie Bruciatura e alza Scudo a tutti!',
       kind: 'heal',
-      power: 34,
+      power: 24,
       ultGain: 22,
       color: 'from-sky-600 to-emerald-600 border-sky-300'
     }
@@ -829,8 +829,8 @@ const RPG_MOVES = {
 function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
   clearLoops();
   const cmdPower = RPG_POWERS[commanderAgent.id];
-  const BOSS_TOTAL_HP = 500;
-  const startBossHp = Math.max(120, Math.min(BOSS_TOTAL_HP, decreeHp || 320));
+  const BOSS_TOTAL_HP = state.challengeMode && state.challengeRule?.id === 'allarme' ? 560 : 500;
+  const startBossHp = Math.min(BOSS_TOTAL_HP, decreeHp);
   const banishedId = state.banishedBossAgentId || null;
 
   // Formazione: [0,1] = Avanguardia (davanti), [2,3] = Retroguardia (dietro)
@@ -863,6 +863,7 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
             <p class="text-[11px] text-slate-200 leading-relaxed">
               <strong>Trascina le icone dei gatti</strong> (o toccane 2 per scambiarli) tra <strong>Avanguardia</strong> (+20% danno, incassa i colpi) e <strong>Retroguardia</strong> (-35% danni subiti).
             </p>
+            <p class="text-[10px] text-amber-300 font-mono">🛡️ Armatura presidenziale: -25% danni subiti da Trumper, anche con lo scudo distrutto.</p>
           </div>
 
           <!-- Scacchiera Visuale 2 Davanti + 2 Dietro -->
@@ -1026,7 +1027,11 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
 
     document.getElementById('rpg-start-btn').addEventListener('click', () => {
       clearGhost();
-      startRpgBattle();
+      if (typeof renderMinigameTutorial === 'function') {
+        renderMinigameTutorial('rpg', commanderAgent, startRpgBattle);
+      } else {
+        startRpgBattle();
+      }
     });
   }
 
@@ -1035,11 +1040,11 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
     const BOSS_MAX_HP = BOSS_TOTAL_HP;
     let bossHp = startBossHp;
     const enrageThreshold = Math.round(startBossHp * 0.5);
-    let bossShield = 0;
+    let bossShield = 55;
     let bossEnraged = false;
     let bossMarked = false;
     let bossWeakTurns = cmdPower.weakenBoss ? 99 : 0;
-    let teamUlt = 25; // 0..100% -> al 100% sblocca CAT-SEALs ASSEMBLE!
+    let teamUlt = 0; // 0..100% -> al 100% sblocca CAT-SEALs ASSEMBLE!
     let roundNum = 1;
     let bossActionCount = 0;
     let actorIdx = 0;
@@ -1051,11 +1056,11 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
     let floatPop = null;   // { target: 'boss' | 0..3, text, color }
 
     const BOSS_SKILLS = [
-      { id: 'decree', name: '✍️ DECRETO PAY-PER-BITE', intent: 'Colpisce l’Avanguardia (28 dmg)!', base: 28, kind: 'front' },
-      { id: 'rain',   name: '🍍 PIOGGIA HAWAIANA', intent: 'Colpisce TUTTI (16 dmg) + Bruciatura!', base: 16, kind: 'aoe_burn' },
+      { id: 'decree', name: '✍️ DECRETO PAY-PER-BITE', intent: 'Colpisce l’Avanguardia (34 dmg)!', base: 34, kind: 'front' },
+      { id: 'rain',   name: '🍍 PIOGGIA HAWAIANA', intent: 'Colpisce TUTTI (20 dmg) + Bruciatura!', base: 20, kind: 'aoe_burn' },
       { id: 'wall',   name: '🧱 MURO DI CROCCANTINI', intent: 'Alza Scudo +45 e si cura +20 HP!', base: 0, kind: 'shield_heal' },
-      { id: 'veto',   name: '⚡ VETO ASSOLUTO', intent: 'Colpisce 1 agente (26 dmg) + STORDISCE!', base: 26, kind: 'stun' },
-      { id: 'super',  name: '☢️ TIMBRO SUPREMO', intent: 'ATTACCO SUPREMO su TUTTI (34 dmg)!', base: 34, kind: 'super_aoe' }
+      { id: 'veto',   name: '⚡ VETO ASSOLUTO', intent: 'Colpisce 1 agente (32 dmg) + STORDISCE!', base: 32, kind: 'stun' },
+      { id: 'super',  name: '☢️ TIMBRO SUPREMO', intent: 'ATTACCO SUPREMO su TUTTI (40 dmg)!', base: 40, kind: 'super_aoe' }
     ];
 
     function pickNextBossSkill() {
@@ -1156,6 +1161,7 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 mt-1.5 font-mono text-[9px]">
                   <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-200">ROUND ${roundNum}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/50 text-amber-200">🛡️ ARMATURA -25% DANNI</span>
                   ${bossShield > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/25 border border-sky-400 text-sky-200 font-bold">🛡️ SCUDO ${bossShield}</span>` : ''}
                   ${bossMarked ? '<span class="px-1.5 py-0.5 rounded bg-cyan-500/25 border border-cyan-400 text-cyan-200 font-bold">🎯 MARCATO ×1.7</span>' : ''}
                   ${bossWeakTurns > 0 ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/25 border border-purple-400 text-purple-200 font-bold">😈 INTIMIDITO</span>' : ''}
@@ -1199,7 +1205,7 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
               </div>
               ${ultReady ? `
                 <button id="btn-rpg-ult" type="button" class="w-full py-3 px-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 hover:brightness-110 active:scale-95 transition text-slate-950 font-mono font-black text-xs uppercase tracking-wider shadow-lg alarm-glow">
-                  🌟 ATTACCO COMBINATO: CAT-SEALs ASSEMBLE! (95 DMG + SPACCA SCUDO!)
+                  🌟 ATTACCO COMBINATO: CAT-SEALs ASSEMBLE! (95 DMG BASE + SPACCA SCUDO!)
                 </button>
               ` : ''}
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1281,7 +1287,7 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
     }
 
     function applyDamageToBoss(rawDmg, { pierceShield = false, breakShield = false } = {}) {
-      let dmg = Math.round(rawDmg);
+      let dmg = Math.round(rawDmg * 0.75);
       if (breakShield && bossShield > 0) bossShield = 0;
       if (!pierceShield && bossShield > 0) {
         const absorbed = Math.min(bossShield, dmg);

@@ -127,8 +127,10 @@ function renderSecretBoss() {
   function handlePhaseComplete(agent, result) {
     const intelStageId = ['s2', 's1', 's3', 's4'][phase];
     const intel = state.missionIntel[intelStageId];
-    const intelBonus = intel?.success ? 20 : 0;
-    const totalDamage = result.dmg + intelBonus;
+    const maxDamage = phase === 3 && !result.cleared ? decreeHp - 1 : decreeHp;
+    const phaseDamage = Math.min(result.dmg, maxDamage);
+    const intelBonus = intel?.success ? Math.min(20, maxDamage - phaseDamage) : 0;
+    const totalDamage = phaseDamage + intelBonus;
     decreeHp = Math.max(0, decreeHp - totalDamage);
     usedAgents[agent.id] = result.cleared ? 'ok' : 'hit';
     if (!state.devMode) {
@@ -269,7 +271,7 @@ function renderSecretBoss() {
         if (currentPhase.id === 'snake') return runBossSnakePhase(agent, decreeHp, done);
         if (currentPhase.id === 'rpg') return runBossRpgPhase(agent, decreeHp, done);
       };
-      if (typeof renderMinigameTutorial === 'function') {
+      if (currentPhase.id !== 'rpg' && typeof renderMinigameTutorial === 'function') {
         return renderMinigameTutorial(currentPhase.id, agent, startBossPhase);
       }
       return startBossPhase();

@@ -84,12 +84,19 @@ const MINIGAME_TUTORIALS = {
     badge: 'TUTORIAL • BOSS FASE 4',
     title: 'Battaglia RPG Finale',
     steps: [
-      'Prima di combattere, <strong>trascina le icone dei 4 gatti</strong> tra <strong>Avanguardia</strong> (davanti, +20% danno) e <strong>Retroguardia</strong> (dietro, -35% danni subiti).',
+      'La formazione è pronta: <strong>Avanguardia</strong> infligge +20% danno, la <strong>Retroguardia</strong> ne subisce -35%. Trumper ha uno scudo e un’armatura che riduce i danni del 25%.',
       'Scegli i poteri a turno: attenzione, <strong>Trumper contrattacca dopo OGNI singolo gatto</strong> con abilità e malus a sorpresa!',
       'Carica la barra <strong>🌟 ULTIMATE al 100%</strong> per scatenare <strong>CAT-SEALs ASSEMBLE!</strong> e azzerare gli HP di Trumper!'
     ],
     tip: '🛡️ Usa il Pisolino Curativo di Gigio per curare HP, alzare scudi e rimuovere i malus!'
   }
+};
+
+const AGENT_READY_LABELS = {
+  gigio: 'Operativo!',
+  niko: "All'attacco!",
+  morga: 'Fffffhhhhh!',
+  sami: 'Caricaa!'
 };
 
 function renderMinigameTutorial(tutorialKey, agent, onReady) {
@@ -142,9 +149,9 @@ function renderMinigameTutorial(tutorialKey, agent, onReady) {
         </div>
       </div>
 
-      <!-- Bottone I'M READY! -->
+      <!-- Bottone di avvio, con il grido dell'agente -->
       <button id="btn-tut-ready" type="button" class="tutorial-ready w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:brightness-110 active:scale-[0.98] transition text-slate-950 font-mono font-black text-base uppercase tracking-widest shadow-lg shadow-emerald-500/25 select-pulse cursor-pointer">
-        🔥 I'M READY!
+        🔥 ${AGENT_READY_LABELS[agent.id]}
       </button>
     </div>
   `;

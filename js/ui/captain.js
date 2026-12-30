@@ -286,9 +286,7 @@ function renderCaptainManager(onBack) {
     </div>
   `;
 
-  document.getElementById('btn-captain-back').addEventListener('click', () => {
-    animateScreenBack(screenEl.firstElementChild, 'captain-slide-out', onBack);
-  });
+  document.getElementById('btn-captain-back').addEventListener('click', onBack);
 
   if (active) {
     document.getElementById('btn-copy-code').addEventListener('click', () => {

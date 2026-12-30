@@ -194,31 +194,13 @@ html, body {
   animation: captainSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes captainSlideOut {
-  from { transform: translateY(0); opacity: 1; }
-  to { transform: translateY(-24px); opacity: 0; }
-}
-
 @keyframes premiettiSlideIn {
   from { transform: translateY(24px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 
-@keyframes premiettiSlideOut {
-  from { transform: translateY(0); opacity: 1; }
-  to { transform: translateY(24px); opacity: 0; }
-}
-
 .premietti-slide-in {
   animation: premiettiSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.captain-slide-out {
-  animation: captainSlideOut 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.premietti-slide-out {
-  animation: premiettiSlideOut 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .footer-ticker {
@@ -249,7 +231,7 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .mission-intro { animation: none; }
   .captain-slide-in { animation: none; }
-  .captain-slide-out, .premietti-slide-in, .premietti-slide-out { animation: none; }
+  .premietti-slide-in { animation: none; }
   .footer-ticker { overflow-x: auto; }
   .footer-ticker-track { animation: none; padding-left: 0; }
 }

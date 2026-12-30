@@ -5,6 +5,7 @@ function renderSummary(skipCalcScreen = false) {
   clearLoops();
   const act = getCurrentAct();
   const unlockedSecret = state.score >= act.secretUnlockScore;
+  if (unlockedSecret && typeof setMusic === 'function') setMusic('signal');
   setMissionActive(unlockedSecret);
   if (unlockedSecret) saveActiveMission();
   else clearActiveMission();

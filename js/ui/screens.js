@@ -4,27 +4,6 @@
 const screenEl = document.getElementById('screen');
 const exitModalEl = document.getElementById('exit-modal');
 
-function animateScreenBack(screen, animationClass, onBack) {
-  if (screen.classList.contains(animationClass)) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    onBack();
-    return;
-  }
-
-  screen.inert = true;
-  const finish = () => {
-    clearTimeout(timeout);
-    screen.removeEventListener('animationend', onAnimationEnd);
-    if (screenEl.contains(screen)) onBack();
-  };
-  const onAnimationEnd = (event) => {
-    if (event.target === screen) finish();
-  };
-  screen.addEventListener('animationend', onAnimationEnd);
-  screen.classList.add(animationClass);
-  const timeout = setTimeout(finish, 600);
-}
-
 function openExitModal() {
   state.paused = true;
   const intro = document.querySelector('.mission-intro');
