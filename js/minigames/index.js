@@ -17,7 +17,7 @@ function launchMinigame(stage, agent) {
     const riskBonus = success ? getRiskBonus(agent, stage) : 0;
     const eventBonus = success ? getEventPointsBonus() : 0;
     const comboBonus = success && combo ? combo.points : 0;
-    const mult = success ? agent.scoreMultiplier : 1;
+    const mult = getStageScoreMultiplier(agent, stage, success);
     const finalPoints = Math.round((rawScore + riskBonus + eventBonus + comboBonus) * mult);
     state.score += finalPoints;
     state.stageResults.push({ stage: stage.title, stageId: stage.id, agent: agent.name, agentId: agent.id, points: finalPoints, success });
@@ -48,7 +48,7 @@ function launchMinigame(stage, agent) {
             ${riskBonus > 0 ? `<div class="text-[10px] font-mono text-amber-300 mt-1">Include Bonus Rischio +${riskBonus}!</div>` : ''}
             ${eventBonus > 0 ? `<div class="text-[10px] font-mono text-rose-300 mt-1">Approccio audace: +${eventBonus} pt!</div>` : ''}
             ${comboBonus > 0 ? `<div class="text-[10px] font-mono text-sky-300 mt-1">Staffetta di squadra: +${comboBonus} pt!</div>` : ''}
-            ${agent.scoreMultiplier > 1 && success ? `<div class="text-[10px] font-mono text-emerald-300 mt-0.5">Tratto ${agent.traitName}: x${agent.scoreMultiplier}</div>` : ''}
+            ${mult > 1 ? `<div class="text-[10px] font-mono text-emerald-300 mt-0.5">Tratto ${agent.traitName}: x${mult}</div>` : ''}
           </div>
           <button id="btn-next-stage" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider">
             ${state.stageIndex + 1 < getCurrentAct().stages.length ? 'Prossimo Stage →' : 'Vedi Resoconto Missione →'}

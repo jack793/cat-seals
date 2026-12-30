@@ -4,6 +4,27 @@
 const screenEl = document.getElementById('screen');
 const exitModalEl = document.getElementById('exit-modal');
 
+function animateScreenBack(screen, animationClass, onBack) {
+  if (screen.classList.contains(animationClass)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    onBack();
+    return;
+  }
+
+  screen.inert = true;
+  const finish = () => {
+    clearTimeout(timeout);
+    screen.removeEventListener('animationend', onAnimationEnd);
+    if (screenEl.contains(screen)) onBack();
+  };
+  const onAnimationEnd = (event) => {
+    if (event.target === screen) finish();
+  };
+  screen.addEventListener('animationend', onAnimationEnd);
+  screen.classList.add(animationClass);
+  const timeout = setTimeout(finish, 600);
+}
+
 function openExitModal() {
   state.paused = true;
   const intro = document.querySelector('.mission-intro');
@@ -228,7 +249,7 @@ function renderHome() {
   const totalUnlocked = Object.keys(achMap).length;
 
   screenEl.innerHTML = `
-    <div class="flex-1 flex flex-col justify-between gap-3.5 pop-in">
+    <div id="home-screen" class="flex-1 flex flex-col justify-between gap-3.5 pop-in">
       <!-- Barra CATpitano + Bottone Premietti affiancato -->
       <div class="flex items-stretch gap-2">
         <button id="btn-captain-profile" class="flex-1 min-w-0 text-left flex items-center justify-between gap-2 bg-cardDark/90 hover:bg-slate-800/90 border border-emerald-500/35 rounded-2xl px-3 py-2.5 transition shadow">
@@ -429,7 +450,7 @@ function renderHome() {
               <div class="pt-1 border-t border-slate-800/90 space-y-0.5">
                 ${m.stages.map(s => `
                   <div class="flex items-center justify-between text-[10px] text-slate-300">
-                    <span class="truncate">${s.success ? '✅' : '💥'} ${s.stage} (${s.agent})</span>
+                    <span class="truncate">${s.success ? '✅' : '💥'} ${getStageDisplayTitle(s)} (${s.agent})</span>
                     <span class="font-mono text-amber-300 ml-2">+${s.points}</span>
                   </div>
                 `).join('')}
@@ -510,11 +531,12 @@ function renderHome() {
   });
 }
 
-function renderMissionIntro(number, onComplete) {
+function renderMissionIntro(number, title, onComplete) {
   clearLoops();
   screenEl.innerHTML = `
     <div class="mission-intro flex-1 flex flex-col items-center justify-center text-center" role="status">
       <div class="font-mono font-black text-4xl sm:text-5xl text-white uppercase tracking-wider">MISSIONE ${number}</div>
+      <div class="mt-3 px-4 font-mono font-bold text-sm sm:text-lg text-emerald-300 uppercase">${title}</div>
     </div>
   `;
   let remaining = 2000;
@@ -547,7 +569,7 @@ function renderStageSelect() {
   }
 
   if (!state.seenStageBanners[stage.id]) {
-    renderMissionIntro(state.stageIndex + 1, () => {
+    renderMissionIntro(state.stageIndex + 1, stage.title.replace(/^Stage\s+\d+:\s*/i, ''), () => {
       state.seenStageBanners[stage.id] = true;
       renderStageSelect();
     });
@@ -593,14 +615,14 @@ function renderStageSelect() {
         </div>
         <p class="text-xs text-slate-300 leading-relaxed mb-2.5">${stage.objective}</p>
         <div class="bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2 text-[11px] text-red-200 font-mono">
-          ⚠️ NEWS: "${state.currentEvent.text}"
+          ⚠️ ALERT: "${state.currentEvent.text}"
         </div>
         <div class="grid grid-cols-2 gap-2 mt-2">
           <button data-event-approach="steady" type="button" class="event-approach py-2 rounded-xl border font-mono text-[10px] font-bold uppercase ${state.eventApproach === 'steady' ? 'bg-emerald-500/15 border-emerald-400 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">
-            🛡️ Prudente • più facile
+            🛡️ Prudente
           </button>
           <button data-event-approach="bold" type="button" class="event-approach py-2 rounded-xl border font-mono text-[10px] font-bold uppercase ${state.eventApproach === 'bold' ? 'bg-rose-500/15 border-rose-400 text-rose-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">
-            🔥 Audace • più dura, +70 pt
+            🔥 Audace +70 pt
           </button>
         </div>
         ${state.challengeMode ? `<div class="mt-2 text-[10px] font-mono text-sky-200">REGOLA SFIDA: ${state.challengeRule.desc}</div>` : ''}
@@ -694,11 +716,12 @@ function renderStageSelect() {
       infoTrigger = button;
       document.getElementById('agent-info-title').textContent = `${agent.name} • Missione ${state.stageIndex + 1}`;
       document.getElementById('agent-info-body').innerHTML = `
+        <div class="flex justify-center">${renderAgentAvatar(agent, 'w-24 h-24')}</div>
         <p><strong class="text-amber-300">${stage.bestStatLabel}: ${stat}/5</strong> • statistica ${comparison} per questa missione.</p>
         <p>${impact}</p>
         ${stage.type === 'catch' ? `<p>Carisma/Soffio: <strong>${agent.stats.charisma}/5</strong>.</p>` : ''}
         ${special ? `<p class="text-emerald-300">✅ ${special}</p>` : ''}
-        <p class="text-emerald-300">✅ In caso di vittoria: moltiplicatore punti ×${agent.scoreMultiplier.toFixed(1)}${risk ? ` e bonus rischio +${risk} pt` : ''}.</p>
+        <p class="text-emerald-300">✅ In caso di vittoria: ${risk ? `moltiplicatore punti ×${agent.scoreMultiplier.toFixed(1)} e bonus rischio +${risk} pt` : 'nessun moltiplicatore o bonus rischio per l’agente ideale'}.</p>
         <p class="text-rose-300">⚠️ ${risk ? (stage.type === 'catch' ? 'Una Forza più bassa assegna meno punti per ananas.' : 'Una statistica più bassa rende questa prova meno favorevole.') : 'Nessun bonus rischio per questa statistica.'}</p>
       `;
       infoModal.classList.remove('hidden');

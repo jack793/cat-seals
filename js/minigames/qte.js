@@ -1,5 +1,5 @@
 /*************************************************************************
- * STAGE 4 — IL GRANDE BLOCCO DI BRINA (Sequenza di Persuasione Felina)
+ * STAGE 4 — IL MORSO PROIBITO (Sequenza di Persuasione Felina)
  *************************************************************************/
 function runQteGame(stage, agent, onFinish) {
   const MOVES = [

@@ -1,5 +1,5 @@
 /*************************************************************************
- * STAGE 2 — LA SCHIACCIATA IN VOLO (10 colpi vincenti • Zone simmetriche + Oro)
+ * STAGE 2 — TURBOLENZA HAWAIANA (10 colpi vincenti • Zone simmetriche + Oro)
  *************************************************************************/
 function runVolleyTapGame(stage, agent, onFinish) {
   const TARGET_HITS = 10;

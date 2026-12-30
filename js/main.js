@@ -81,7 +81,7 @@ document.addEventListener('keydown', (e) => {
 document.getElementById('btn-home').addEventListener('click', () => {
   if (state.inMission) {
     openExitModal();
-  } else {
+  } else if (!document.getElementById('home-screen')) {
     renderHome();
   }
 });
@@ -141,6 +141,7 @@ document.addEventListener('pointerdown', (e) => {
   // Easter egg Morgatta: soffia OGNI VOLTA che tocchi il suo avatar!
   if (e.target && e.target.closest && e.target.closest('[data-morga-avatar]')) {
     if (typeof sfx === 'function') sfx('hiss');
+    if (typeof haptic === 'function') haptic('hit', { silent: true });
     morgaPokeCount++;
     if (morgaPokeCount >= 5 && typeof unlockPremietto === 'function') {
       unlockPremietto('morga_whisperer');

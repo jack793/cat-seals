@@ -15,7 +15,7 @@ function renderPremietti(onBack) {
   };
 
   screenEl.innerHTML = `
-    <div class="flex-1 flex flex-col gap-3 pop-in">
+    <div class="flex-1 flex flex-col gap-3 premietti-slide-in">
       <!-- Top bar Premietti -->
       <div class="flex items-center justify-between gap-2 px-1">
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/50 text-amber-300 font-mono text-[10px] font-extrabold uppercase tracking-wider">
@@ -110,7 +110,9 @@ function renderPremietti(onBack) {
     </div>
   `;
 
-  document.getElementById('btn-premietti-back').addEventListener('click', onBack);
+  document.getElementById('btn-premietti-back').addEventListener('click', () => {
+    animateScreenBack(screenEl.firstElementChild, 'premietti-slide-out', onBack);
+  });
 
   const modal = document.getElementById('redeem-modal');
   let pendingId = null;

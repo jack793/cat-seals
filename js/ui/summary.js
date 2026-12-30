@@ -119,7 +119,7 @@ function renderSummary(skipCalcScreen = false) {
         <div class="space-y-1.5 text-left mb-4">
           ${state.stageResults.map(r => `
             <div class="flex items-center justify-between bg-slate-900/70 rounded-xl px-3 py-2 text-xs">
-              <span class="text-slate-300 truncate">${r.success ? '✅' : '💥'} ${r.stage} <span class="text-slate-500">(${r.agent})</span></span>
+              <span class="text-slate-300 truncate">${r.success ? '✅' : '💥'} ${getStageDisplayTitle(r)} <span class="text-slate-500">(${r.agent})</span></span>
               <span class="font-mono font-bold text-tacticalGold ml-2">+${r.points}</span>
             </div>
           `).join('')}
@@ -177,7 +177,7 @@ function renderSummary(skipCalcScreen = false) {
       state.preBossScore = state.score;
       state.stageCompletedPending = false;
       saveActiveMission();
-      renderMissionIntro(act.stages.length + 1, () => renderStory('boss', renderSecretBoss));
+      renderMissionIntro(act.stages.length + 1, act.secretBoss.title, () => renderStory('boss', renderSecretBoss));
     });
   } else {
     document.getElementById('btn-replay').addEventListener('click', () => startNewMission('act1'));
@@ -312,7 +312,8 @@ function renderMorgaBargain() {
         state.preBossScore = state.score;
         state.stageCompletedPending = false;
         saveActiveMission();
-        renderMissionIntro(getCurrentAct().stages.length + 1, () => renderStory('boss', renderSecretBoss));
+        const act = getCurrentAct();
+        renderMissionIntro(act.stages.length + 1, act.secretBoss.title, () => renderStory('boss', renderSecretBoss));
       });
     }
   });

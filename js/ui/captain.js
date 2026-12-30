@@ -17,7 +17,7 @@ function renderCaptainSetup(onDone) {
   setMissionActive(false);
 
   screenEl.innerHTML = `
-    <div class="flex-1 flex flex-col justify-between gap-3 pop-in">
+    <div class="flex-1 flex flex-col justify-between gap-3 captain-slide-in">
       <div class="flex items-center justify-between px-1">
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 font-mono text-[10px] font-extrabold uppercase tracking-wider">
           🪪 REGISTRAZIONE PROFILO FELINO
@@ -186,7 +186,7 @@ function renderCaptainManager(onBack) {
   const captains = dbListCaptains();
 
   screenEl.innerHTML = `
-    <div class="flex-1 flex flex-col gap-3 pop-in">
+    <div class="flex-1 flex flex-col gap-3 captain-slide-in">
       <div class="flex items-center justify-between px-1">
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 font-mono text-[10px] font-extrabold uppercase tracking-wider">
           🪪 DOSSIER CATPITANI
@@ -286,7 +286,9 @@ function renderCaptainManager(onBack) {
     </div>
   `;
 
-  document.getElementById('btn-captain-back').addEventListener('click', onBack);
+  document.getElementById('btn-captain-back').addEventListener('click', () => {
+    animateScreenBack(screenEl.firstElementChild, 'captain-slide-out', onBack);
+  });
 
   if (active) {
     document.getElementById('btn-copy-code').addEventListener('click', () => {

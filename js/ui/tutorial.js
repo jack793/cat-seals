@@ -5,7 +5,7 @@ const MINIGAME_TUTORIALS = {
   memory: {
     icon: '🎒',
     badge: 'TUTORIAL • STAGE 1',
-    title: 'Controllo Bagagli (8×4)',
+    title: 'Controllo Bagagli',
     steps: [
       'Tocca 2 carte coperte nel borsone per scoprirle e cercare le coppie uguali.',
       'Trova tutte le <strong>16 coppie</strong> prima che il timer arrivi a 0s.',
@@ -16,7 +16,7 @@ const MINIGAME_TUTORIALS = {
   volley_tap: {
     icon: '🏐',
     badge: 'TUTORIAL • STAGE 2',
-    title: 'La Schiacciata in Volo',
+    title: 'Turbolenza Hawaiana',
     steps: [
       'Osserva il cursore laser bianco che scorre avanti e indietro sulla barra.',
       'Premi <strong>MURATA / SCHIACCIA!</strong> quando passa sulla zona <strong>★ ORO (+44 pt)</strong> o <strong>VERDE (+30 pt)</strong>.',
@@ -27,7 +27,7 @@ const MINIGAME_TUTORIALS = {
   catch: {
     icon: '🍕',
     badge: 'TUTORIAL • STAGE 3',
-    title: 'Imboscata in Palestra USA',
+    title: 'Imboscata a Bordo Campo',
     steps: [
       'Gli ananas <strong>🍍</strong> e i Super-Ananas <strong>👑🍍</strong> piovono dall’alto verso la Margherita di Brina.',
       'Toccali al volo per distruggerli prima che tocchino la pizza in fondo!',
@@ -38,7 +38,7 @@ const MINIGAME_TUTORIALS = {
   qte: {
     icon: '😈',
     badge: 'TUTORIAL • STAGE 4',
-    title: 'Sequenza di Persuasione Felina',
+    title: 'Il Morso Proibito',
     steps: [
       'La fetta di pizza avanza verso Brina: replica la <strong>Sequenza Tattica</strong> premendo le 4 mosse feline nell’ordine esatto.',
       'Completa tutte e <strong>5 le ondate</strong> per far cadere la fetta prima che la barra arrivi al 100%.',

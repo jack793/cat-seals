@@ -80,15 +80,15 @@ function renderBriefing(onComplete) {
           </div>
           <div class="bg-slate-900/90 border border-sky-400/40 rounded-xl p-2.5">
             <div class="font-mono font-extrabold text-[11px] text-sky-300">⚡ VELOCITÀ</div>
-            <p class="text-[10px] text-slate-300 mt-1 leading-snug">Zona verde più larga e barra più stabile nella <strong>Schiacciata in Volo</strong> (Stage 2).</p>
+            <p class="text-[10px] text-slate-300 mt-1 leading-snug">Zona verde più larga e barra più stabile in <strong>Turbolenza Hawaiana</strong> (Stage 2).</p>
           </div>
           <div class="bg-slate-900/90 border border-rose-400/40 rounded-xl p-2.5">
             <div class="font-mono font-extrabold text-[11px] text-rose-300">💪 FORZA / MORSI</div>
-            <p class="text-[10px] text-slate-300 mt-1 leading-snug">Più punti per ogni ananas abbattuto in <strong>Palestra USA</strong> (Stage 3).</p>
+            <p class="text-[10px] text-slate-300 mt-1 leading-snug">Più punti per ogni ananas abbattuto in <strong>Imboscata a Bordo Campo</strong> (Stage 3).</p>
           </div>
           <div class="bg-slate-900/90 border border-purple-400/40 rounded-xl p-2.5">
             <div class="font-mono font-extrabold text-[11px] text-purple-300">😈 CARISMA / SOFFIO</div>
-            <p class="text-[10px] text-slate-300 mt-1 leading-snug">Barra più veloce nel <strong>Grande Blocco</strong> (Stage 4) e bersagli più lenti in Stage 3.</p>
+            <p class="text-[10px] text-slate-300 mt-1 leading-snug">Barra più veloce ne <strong>Il Morso Proibito</strong> (Stage 4) e bersagli più lenti in Stage 3.</p>
           </div>
         </div>
       `
@@ -103,12 +103,12 @@ function renderBriefing(onComplete) {
         <div class="grid grid-cols-2 gap-2">
           ${miniAgentCard(
             gigio,
-            'Rallenta il tempo (+10s Bagagli, +1.5s Blocco, volo lento) e ×1.5 punti se vince!',
+            'Rallenta il tempo (+10s Bagagli, +1.5s Blocco, volo lento) e può ottenere ×1.5 punti.',
             'Velocità 1 e Forza 2: fatica nelle prove di riflessi puri (una volta nessun Geco gli scappava, ora gli dormono in parte).'
           )}
           ${miniAgentCard(
             niko,
-            'Velocità 5: riflessi lampo, imbattibile nella Schiacciata in Volo.',
+            'Velocità 5: riflessi lampo, imbattibile in Turbolenza Hawaiana.',
             'Saggezza 2 e ×1.1 punti: meno tempo nel controllo Bagagli, ma tutto il giorno per giocare.'
           )}
         </div>
@@ -124,7 +124,7 @@ function renderBriefing(onComplete) {
         <div class="grid grid-cols-2 gap-2">
           ${miniAgentCard(
             morga,
-            'Carisma 5, +3s in Palestra USA e ×1.3 punti: seconda solo al Boss.',
+            'Carisma 5, +3s in Palestra USA e può ottenere ×1.3 punti.',
             'Statistiche medie su Saggezza e Velocità (3): nessun picco rapido, ma ti soffia anche solo per salutarti.'
           )}
           ${miniAgentCard(
@@ -139,14 +139,14 @@ function renderBriefing(onComplete) {
       code: 'FILE 05 // STRATEGIA',
       title: 'BONUS RISCHIO & MOLTIPLICATORI',
       prompt: '> CALCOLO PROBABILITÀ DI SUCCESSO...',
-      text: 'Vuoi puntare al grado Leggenda? Osa! Se mandi in campo un agente con statistica bassa per quella missione, la prova è più dura ma in caso di vittoria incassi un ricco BONUS RISCHIO — moltiplicato anche dal tratto dell’agente!',
+      text: 'Con un agente ideale (statistica 4–5) la prova è più facile, ma non ricevi bonus rischio né moltiplicatore. Con statistica 1–3, se vinci ottieni il bonus rischio e il moltiplicatore dell’agente. Nel boss il moltiplicatore si applica normalmente.',
       cta: 'Ultimo Messaggio ▶',
       visualHtml: `
         <div class="space-y-2">
           <div class="flex items-center justify-between bg-slate-900/90 border border-emerald-500/40 rounded-xl px-3 py-2">
             <div>
               <div class="font-mono font-bold text-xs text-emerald-300">STAT 4–5 • SCELTA SICURA</div>
-              <div class="text-[10px] text-slate-400">Missione più facile, nessun rischio</div>
+              <div class="text-[10px] text-slate-400">Nessun bonus rischio, moltiplicatore ×1.0</div>
             </div>
             <span class="font-mono font-black text-xs text-slate-400">+0 PTS</span>
           </div>

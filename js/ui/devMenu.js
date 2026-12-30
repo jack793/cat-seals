@@ -43,7 +43,7 @@ function launchDevStage(stage) {
     clearLoops();
     setMissionActive(false);
     const riskBonus = success ? getRiskBonus(agent, stage) : 0;
-    const mult = success ? agent.scoreMultiplier : 1;
+    const mult = getStageScoreMultiplier(agent, stage, success);
     const simulatedPoints = Math.round((rawScore + riskBonus) * mult);
 
     screenEl.innerHTML = `
@@ -162,7 +162,7 @@ function renderDevMenu() {
 
           <button id="btn-dev-boss" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-red-950/50 hover:bg-red-950/80 active:scale-[0.99] transition border border-red-500/50">
             <div class="min-w-0">
-              <div class="font-mono font-bold text-xs text-red-200 truncate">🔥 Stage 5 (Boss Completo): ${act.secretBoss.name}</div>
+              <div class="font-mono font-bold text-xs text-red-200 truncate">🔥 Stage 5: ${act.secretBoss.title}</div>
               <div class="font-mono text-[10px] text-red-300/80">4 Fasi: 🚀 Cannone • 💣 Puzzle 5×5 • 🐍 Snake • ⚔️ RPG</div>
             </div>
             <span class="shrink-0 px-2.5 py-1 rounded-lg bg-red-500/25 border border-red-400/60 text-red-200 font-mono text-[10px] font-extrabold uppercase">

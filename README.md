@@ -46,7 +46,7 @@ Il gioco è strutturato per essere scalabile (pronto per futuri **Atti 2 & 3**) 
 
 * Per iniziare o riprendere una missione, registra un CATpitano o accedi a un profilo esistente.
 * Prima di ogni stage scegli un approccio **prudente** (prova più gestibile) o **audace** (prova più difficile, bonus punti se riesci).
-* Nella selezione agente, tocca un avatar per consultare gli effetti delle sue statistiche, il bonus rischio e il moltiplicatore per la missione; seleziona invece la scheda per schierarlo.
+* Nella selezione agente, tocca un avatar per consultare gli effetti delle sue statistiche, il bonus rischio e il moltiplicatore per la missione; seleziona invece la scheda per schierarlo. Negli stage, un agente ideale (statistica 4–5) non riceve bonus rischio né moltiplicatore; con statistica 1–3 entrambi si applicano in caso di vittoria. Nel boss il moltiplicatore resta invariato.
 * Le vittorie rivelano informazioni utili: lo stage collegato a una fase del boss permette di infliggere danni extra in quella fase.
 * Schierare agenti diversi di seguito attiva una battuta di squadra e un piccolo bonus; nelle sfide **Staffetta Obbligata** non puoi riutilizzare lo stesso agente.
 * Completa tutti gli stage senza sconfitte, schiera i quattro agenti e consulta tutti i dossier per sbloccare l’epilogo segreto.

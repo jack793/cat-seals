@@ -44,7 +44,7 @@ const STORY_SCENES = {
 
   s1: {
     chapter: 'CAPITOLO 1 • GATE AEROPORTO',
-    title: 'Infiltrazione nel Borsone',
+    title: 'Controllo Bagagli',
     splash: 'assets/story/1_1-infiltration.png',
     ctaLabel: 'Scegli l’Agente ▶',
     panels: [

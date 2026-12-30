@@ -168,6 +168,18 @@ function getCurrentAct() {
   return ACTS.find(a => a.id === state.actId) || ACTS[0];
 }
 
+function getStageDisplayTitle(result) {
+  const legacyStages = {
+    'Stage 2: La Schiacciata in Volo': 1,
+    'Stage 3: Imboscata in Palestra USA': 2,
+    'Stage 4: Il Grande Blocco di Brina': 3
+  };
+  const index = legacyStages[result.stage];
+  if (Number.isInteger(index)) return ACTS[0].stages[index].title;
+  if (result.stage === 'Stage 5: Boss Segreto') return `Stage 5: ${ACTS[0].secretBoss.title}`;
+  return result.stage;
+}
+
 function getAgent(id) {
   return ROSTER.find(a => a.id === id) || ROSTER[0];
 }
@@ -390,6 +402,10 @@ function getRiskBonus(agent, stage) {
   if (statVal <= 2) return 90;
   if (statVal === 3) return 40;
   return 0;
+}
+
+function getStageScoreMultiplier(agent, stage, success) {
+  return success && getRiskBonus(agent, stage) > 0 ? agent.scoreMultiplier : 1;
 }
 
 function startNewMission(actId = 'act1', seedCode = null, challengeMode = false) {

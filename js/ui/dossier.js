@@ -63,9 +63,11 @@ function renderAgentDossier(agentId, onBack) {
             </span>
           </div>
           <span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-amber-400/15 border border-amber-400/50 text-amber-300 font-extrabold shrink-0">
-            ×${agent.scoreMultiplier.toFixed(1)} PTS
+            ×${agent.scoreMultiplier.toFixed(1)} MAX
           </span>
         </div>
+
+        <p class="text-[10px] text-slate-400">Negli stage il moltiplicatore si applica solo alle vittorie fuori specialità; nel boss si applica normalmente.</p>
 
         <!-- Identikit Agente (tocca il ritratto per ingrandirlo!) -->
         <div class="flex items-center gap-3">

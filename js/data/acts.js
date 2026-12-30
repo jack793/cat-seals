@@ -32,7 +32,7 @@ const ACTS = [
       {
         id: 's2',
         type: 'volley_tap',
-        title: 'Stage 2: La Schiacciata in Volo',
+        title: 'Stage 2: Turbolenza Hawaiana',
         objective: 'Sul volo verso gli USA servono pizza hawaiana! Metti a segno 10 murate centrando la zona dorata ★ o verde. Ogni errore costa -50 pt!',
         bestStat: 'speed',
         bestStatLabel: 'Velocità',
@@ -41,7 +41,7 @@ const ACTS = [
       {
         id: 's3',
         type: 'catch',
-        title: 'Stage 3: Imboscata in Palestra USA',
+        title: 'Stage 3: Imboscata a Bordo Campo',
         objective: 'Gli ananas 🍍 piovono all’improvviso sulla pizza di Brina! Distruggili al volo prima che cadano sulla Margherita, ed evita i croccantini 🥩!',
         bestStat: 'force',
         bestStatLabel: 'Forza/Morsi',
@@ -50,7 +50,7 @@ const ACTS = [
       {
         id: 's4',
         type: 'qte',
-        title: 'Stage 4: Il Grande Blocco di Brina',
+        title: 'Stage 4: Il Morso Proibito',
         objective: 'Brina sta portando la fetta alla bocca! Replica le 5 sequenze di mosse feline per respingere la pizza prima del morso fatale!',
         bestStat: 'charisma',
         bestStatLabel: 'Carisma/Soffio',
@@ -60,7 +60,7 @@ const ACTS = [
     secretBoss: {
       id: 'trumper',
       name: 'Cat-President Trumper',
-      title: 'ALLARME CASA BIANCA',
+      title: 'Il Decreto Pay-per-Bite',
       desc: 'Cat-President Trumper vuole firmare il decreto "PAY-PER-BITE": pagare i croccantini in base a quanto si mangia! Un disastro totale per questi 4 pozzi senza fondo (soprattutto la Morga!).',
       decreeName: 'Decreto Pay-per-Bite'
     }

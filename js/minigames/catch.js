@@ -1,5 +1,5 @@
 /*************************************************************************
- * STAGE 3 — IMBOSCATA IN PALESTRA USA (Pizza Defender: caduta dall'alto)
+ * STAGE 3 — IMBOSCATA A BORDO CAMPO (Pizza Defender: caduta dall'alto)
  *************************************************************************/
 function runCatchGame(stage, agent, onFinish) {
   const TOTAL_TIME = 16 + (agent.id === 'morga' ? 3 : 0);
