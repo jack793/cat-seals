@@ -5,7 +5,7 @@ function renderSummary(skipCalcScreen = false) {
   clearLoops();
   const act = getCurrentAct();
   const unlockedSecret = state.score >= act.secretUnlockScore;
-  state.inMission = unlockedSecret;
+  setMissionActive(unlockedSecret);
   if (unlockedSecret) saveActiveMission();
   else clearActiveMission();
   const rank = typeof getRankForScore === 'function' ? getRankForScore(state.score) : 'Gattino Recluta';
@@ -177,7 +177,7 @@ function renderSummary(skipCalcScreen = false) {
       state.preBossScore = state.score;
       state.stageCompletedPending = false;
       saveActiveMission();
-      renderStory('boss', renderSecretBoss);
+      renderMissionIntro(act.stages.length + 1, () => renderStory('boss', renderSecretBoss));
     });
   } else {
     document.getElementById('btn-replay').addEventListener('click', () => startNewMission('act1'));
@@ -312,7 +312,7 @@ function renderMorgaBargain() {
         state.preBossScore = state.score;
         state.stageCompletedPending = false;
         saveActiveMission();
-        renderStory('boss', renderSecretBoss);
+        renderMissionIntro(getCurrentAct().stages.length + 1, () => renderStory('boss', renderSecretBoss));
       });
     }
   });
@@ -416,7 +416,7 @@ function renderBossEnding(victory, skipEndingStory = false) {
   clearLoops();
   const oldParty = document.getElementById('victory-party-canvas');
   if (oldParty) oldParty.remove();
-  state.inMission = false;
+  setMissionActive(false);
 
   // Alla vittoria parte la musica calma/allegra/epica e il Fumetto Finale Glorioso!
   if (state.challengeMode && typeof dbRecordChallenge === 'function') {
@@ -498,7 +498,7 @@ function renderBossEnding(victory, skipEndingStory = false) {
         state.score = state.preBossScore;
         updateHUD();
       }
-      state.inMission = true;
+      setMissionActive(true);
       state.inBoss = true;
       state.bossProgress = null;
       state.stageCompletedPending = false;

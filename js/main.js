@@ -86,15 +86,35 @@ document.getElementById('btn-home').addEventListener('click', () => {
   }
 });
 
-// Audio & Musica toggle + sblocco Web Audio al primo gesto utente + Easter Egg Morgatta
+// Impostazioni audio + sblocco Web Audio al primo gesto utente + Easter Egg Morgatta
+const audioSettings = document.getElementById('audio-settings');
+const settingsButton = document.getElementById('btn-settings');
+const settingsPanel = document.getElementById('audio-settings-panel');
 const musicToggleBtn = document.getElementById('btn-music-toggle');
 const audioToggleBtn = document.getElementById('btn-audio-toggle');
+function closeAudioSettings() {
+  settingsPanel.classList.add('hidden');
+  settingsButton.setAttribute('aria-expanded', 'false');
+}
+settingsButton.addEventListener('click', () => {
+  const opening = settingsPanel.classList.contains('hidden');
+  settingsPanel.classList.toggle('hidden', !opening);
+  settingsButton.setAttribute('aria-expanded', String(opening));
+});
+document.addEventListener('click', (e) => {
+  if (!audioSettings.contains(e.target)) closeAudioSettings();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !settingsPanel.classList.contains('hidden')) {
+    closeAudioSettings();
+    settingsButton.focus();
+  }
+});
 if (musicToggleBtn && typeof AudioEngine !== 'undefined') {
   const syncMusicBtn = () => {
     const off = AudioEngine.isMusicMuted();
-    musicToggleBtn.textContent = off ? '🎵' : '🎵';
-    musicToggleBtn.classList.toggle('opacity-40', off);
-    musicToggleBtn.classList.toggle('line-through', off);
+    musicToggleBtn.textContent = `🎵 Musica: ${off ? 'spenta' : 'attiva'}`;
+    musicToggleBtn.setAttribute('aria-pressed', String(!off));
   };
   syncMusicBtn();
   musicToggleBtn.addEventListener('click', () => {
@@ -104,10 +124,15 @@ if (musicToggleBtn && typeof AudioEngine !== 'undefined') {
   });
 }
 if (audioToggleBtn && typeof AudioEngine !== 'undefined') {
-  audioToggleBtn.textContent = AudioEngine.isMuted() ? '🔇' : '🔊';
+  const syncAudioBtn = () => {
+    const off = AudioEngine.isMuted();
+    audioToggleBtn.textContent = `${off ? '🔇' : '🔊'} Audio: ${off ? 'spento' : 'attivo'}`;
+    audioToggleBtn.setAttribute('aria-pressed', String(!off));
+  };
+  syncAudioBtn();
   audioToggleBtn.addEventListener('click', () => {
-    const isMuted = AudioEngine.toggleMute();
-    audioToggleBtn.textContent = isMuted ? '🔇' : '🔊';
+    AudioEngine.toggleMute();
+    syncAudioBtn();
   });
 }
 let morgaPokeCount = 0;
@@ -130,7 +155,7 @@ document.addEventListener('pointerdown', (e) => {
   }
 }, { passive: true });
 
-// Easter-egg Admin: 7 tap in 2 secondi sulla zampa 🐾 in alto a sinistra
+// Easter-egg Admin: 7 tap in 2 secondi sulla zampa 🐾
 (function initPawAdminTrigger() {
   const pawEl = document.getElementById('btn-paw-secret');
   const modal = document.getElementById('dev-auth-modal');

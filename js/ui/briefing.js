@@ -14,7 +14,7 @@ function renderBriefing(onComplete) {
     return `
       <div class="bg-slate-900/90 border ${agent.borderClass} rounded-xl p-2.5 flex flex-col gap-2">
         <div class="flex items-start gap-2">
-          ${renderAgentAvatar(agent, 'w-11 h-11')}
+          <div data-dialogue-avatar>${renderAgentAvatar(agent, 'w-11 h-11')}</div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between gap-1">
               <span class="font-black text-xs text-white truncate">${agent.name}</span>
@@ -104,7 +104,7 @@ function renderBriefing(onComplete) {
           ${miniAgentCard(
             gigio,
             'Rallenta il tempo (+10s Bagagli, +1.5s Blocco, volo lento) e ×1.5 punti se vince!',
-            'Velocità 1 e Forza 2: fatica nelle prove di riflessi puri (na volta nessun Geko gli scappava, ora gli dormono in parte).'
+            'Velocità 1 e Forza 2: fatica nelle prove di riflessi puri (una volta nessun Geco gli scappava, ora gli dormono in parte).'
           )}
           ${miniAgentCard(
             niko,
@@ -421,18 +421,22 @@ function renderBriefing(onComplete) {
 
   prevBtn.addEventListener('click', goPrev);
   nextBtn.addEventListener('click', advance);
-  terminalEl.addEventListener('click', advance);
+  terminalEl.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-dialogue-avatar]')) advance();
+  });
 
   // Swipe laterale mobile per andare avanti/indietro nei file del Briefing
   let brTouchX = 0;
   let brTouchY = 0;
+  let brTouchOnAvatar = false;
   terminalEl.addEventListener('touchstart', (e) => {
     if (!e.touches.length) return;
+    brTouchOnAvatar = Boolean(e.target.closest('[data-dialogue-avatar]'));
     brTouchX = e.touches[0].clientX;
     brTouchY = e.touches[0].clientY;
   }, { passive: true });
   terminalEl.addEventListener('touchend', (e) => {
-    if (!e.changedTouches.length || isSelfDestructing) return;
+    if (!e.changedTouches.length || isSelfDestructing || brTouchOnAvatar) return;
     const dx = e.changedTouches[0].clientX - brTouchX;
     const dy = e.changedTouches[0].clientY - brTouchY;
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {

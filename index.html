@@ -45,11 +45,11 @@
   <div id="app" class="w-full max-w-lg md:max-w-2xl min-h-screen flex flex-col px-3 py-3 sm:py-5 relative">
 
     <!-- HEADER TATTICO -->
-    <header class="flex items-center justify-between bg-cardDark/90 backdrop-blur border border-emerald-500/25 rounded-2xl px-3.5 py-2.5 mb-3 shadow-lg">
+    <header class="relative z-30 flex items-center justify-between bg-cardDark/90 backdrop-blur border border-emerald-500/25 rounded-2xl px-3.5 py-2.5 mb-3 shadow-lg">
       <div class="flex items-center gap-2.5">
-        <div id="btn-paw-secret" class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-lg select-none">
-          🐾
-        </div>
+        <button id="btn-home" type="button" title="Menu Principale" aria-label="Menu Principale" class="w-9 h-9 shrink-0 rounded-xl bg-slate-800/80 border border-slate-700 hover:border-emerald-500/50 flex items-center justify-center text-lg">
+          🏠
+        </button>
         <div>
           <h1 class="font-mono font-extrabold text-sm sm:text-base tracking-wider text-emerald-400 leading-tight">
             CAT-SEALs
@@ -61,18 +61,21 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <div class="text-right">
+        <div id="hud-score-container" class="hidden text-right">
           <div class="text-[10px] font-mono text-slate-400 uppercase">Punti</div>
           <div id="hud-score" class="font-mono font-extrabold text-sm sm:text-base text-tacticalGold">0</div>
         </div>
-        <button id="btn-music-toggle" title="Attiva/Disattiva solo Musica (mantiene SFX)" class="p-2 rounded-xl bg-slate-800/80 border border-slate-700 hover:border-emerald-500/50 text-slate-300 text-xs font-mono">
-          🎵
-        </button>
-        <button id="btn-audio-toggle" title="Attiva/Disattiva tutto l'Audio" class="p-2 rounded-xl bg-slate-800/80 border border-slate-700 hover:border-emerald-500/50 text-slate-300 text-xs font-mono">
-          🔊
-        </button>
-        <button id="btn-home" title="Menu Principale" class="p-2 rounded-xl bg-slate-800/80 border border-slate-700 hover:border-emerald-500/50 text-slate-300 text-xs font-mono">
-          🏠
+        <div id="audio-settings" class="relative">
+          <button id="btn-settings" type="button" title="Impostazioni audio" aria-label="Impostazioni audio" aria-expanded="false" aria-controls="audio-settings-panel" class="w-9 h-9 rounded-xl bg-slate-800/80 border border-slate-700 hover:border-emerald-500/50 flex items-center justify-center text-lg">
+            ⚙️
+          </button>
+          <div id="audio-settings-panel" class="hidden absolute right-0 top-full mt-2 w-48 rounded-2xl bg-slate-900 border border-emerald-500/40 p-2 shadow-xl space-y-1">
+            <button id="btn-music-toggle" type="button" title="Attiva/Disattiva solo Musica (mantiene SFX)" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200 text-xs font-mono"></button>
+            <button id="btn-audio-toggle" type="button" title="Attiva/Disattiva tutto l'Audio" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200 text-xs font-mono"></button>
+          </div>
+        </div>
+        <button id="btn-paw-secret" type="button" aria-label="Zampa CAT-SEALs" class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-lg select-none">
+          🐾
         </button>
       </div>
     </header>
@@ -81,8 +84,10 @@
     <main id="screen" class="flex-1 flex flex-col"></main>
 
     <!-- FOOTER DISCRETO -->
-    <footer class="mt-4 pt-2 pb-1 text-center text-[8.5px] sm:text-[10px] font-mono text-slate-500 whitespace-nowrap overflow-hidden text-ellipsis">
-      SECRET SANTA EDITION (<span id="app-version" class="text-emerald-400/80 font-bold">v3.1</span>) • MISSION: SAVE BRINA (Rida Zeccin) • MARZO USA
+    <footer class="mt-4 pt-2 pb-1 text-[8.5px] sm:text-[10px] font-mono text-slate-500">
+      <div class="footer-ticker">
+        <div class="footer-ticker-track">SECRET SANTA EDITION (<span id="app-version" class="text-emerald-400/80 font-bold">v3.1</span>) • MISSION: SAVE BRINA (Rida Zeccin) • MARZO USA 2027</div>
+      </div>
     </footer>
   </div>
 

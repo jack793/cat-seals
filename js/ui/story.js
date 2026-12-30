@@ -117,7 +117,7 @@ function renderStory(sceneId, onComplete) {
         ${hasSplash ? `
           <!-- Splash Art a fumetti del capitolo (con segnaposto elegante se l'immagine non è ancora presente) -->
           <div id="story-splash-box" class="story-splash-box w-full rounded-2xl overflow-hidden border-2 border-slate-950 bg-slate-950 comic-panel">
-            <img id="story-splash-img" src="${scene.splash}" alt="${scene.title}" class="story-splash-img w-full h-auto block object-cover" onerror="this.classList.add('hidden'); var p=document.getElementById('story-splash-placeholder'); if(p) p.classList.remove('hidden');" />
+            <img id="story-splash-img" src="${scene.splash}" alt="${scene.title}" class="story-splash-img w-full h-auto block" onerror="this.classList.add('hidden'); var p=document.getElementById('story-splash-placeholder'); if(p) p.classList.remove('hidden');" />
             <div id="story-splash-placeholder" class="hidden w-full aspect-[3/2] bg-gradient-to-br from-slate-900 via-emerald-950/40 to-amber-950/40 flex flex-col items-center justify-center p-5 text-center border border-dashed border-amber-400/50 rounded-2xl">
               <div class="text-4xl mb-2">🏆🐾🍕</div>
               <div class="font-mono font-black text-xs text-amber-300 uppercase tracking-widest">VIGNETTA FINALE IN ARRIVO</div>
@@ -200,7 +200,9 @@ function renderStory(sceneId, onComplete) {
     panelContentEl.innerHTML = `
       <!-- Intestazione speaker + SFX fumetto -->
       <div class="flex items-center gap-2.5">
+        <div data-dialogue-avatar>
         ${meta.avatarHtml}
+        </div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center justify-between gap-2">
             <div class="font-black ${hasSplash ? 'text-sm sm:text-base' : 'text-lg'} text-white leading-tight truncate">${meta.name}</div>
@@ -275,18 +277,22 @@ function renderStory(sceneId, onComplete) {
 
   prevBtn.addEventListener('click', goPrev);
   nextBtn.addEventListener('click', advance);
-  stageEl.addEventListener('click', advance);
+  stageEl.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-dialogue-avatar]')) advance();
+  });
 
   // Swipe laterale mobile per sfogliare avanti/indietro le vignette storia
   let stTouchX = 0;
   let stTouchY = 0;
+  let stTouchOnAvatar = false;
   stageEl.addEventListener('touchstart', (e) => {
     if (!e.touches.length) return;
+    stTouchOnAvatar = Boolean(e.target.closest('[data-dialogue-avatar]'));
     stTouchX = e.touches[0].clientX;
     stTouchY = e.touches[0].clientY;
   }, { passive: true });
   stageEl.addEventListener('touchend', (e) => {
-    if (!e.changedTouches.length) return;
+    if (!e.changedTouches.length || stTouchOnAvatar) return;
     const dx = e.changedTouches[0].clientX - stTouchX;
     const dy = e.changedTouches[0].clientY - stTouchY;
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {

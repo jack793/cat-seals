@@ -6,6 +6,8 @@ const exitModalEl = document.getElementById('exit-modal');
 
 function openExitModal() {
   state.paused = true;
+  const intro = document.querySelector('.mission-intro');
+  if (intro) intro.style.animationPlayState = 'paused';
   saveActiveMission();
   exitModalEl.classList.remove('hidden');
   exitModalEl.classList.add('flex');
@@ -15,12 +17,14 @@ function closeExitModal() {
   exitModalEl.classList.add('hidden');
   exitModalEl.classList.remove('flex');
   state.paused = false;
+  const intro = document.querySelector('.mission-intro');
+  if (intro) intro.style.animationPlayState = 'running';
 }
 
 // Schermata iniziale stile Call of Duty con grande bottone "ACCESSO MISSIONE"
 function renderTitleScreen(onEnter) {
   clearLoops();
-  state.inMission = false;
+  setMissionActive(false);
   closeExitModal();
   if (typeof setMusic === 'function') setMusic('menu');
   const captain = dbGetActiveCaptain();
@@ -213,7 +217,7 @@ function renderTitleScreen(onEnter) {
 function renderHome() {
   clearLoops();
   const activeMission = loadActiveMission();
-  state.inMission = false;
+  setMissionActive(false);
   state.banishedBossAgentId = null;
   closeExitModal();
   if (typeof setMusic === 'function') setMusic('menu');
@@ -254,9 +258,14 @@ function renderHome() {
       <!-- Hero Card -->
       <div class="bg-cardDark border border-emerald-500/30 rounded-3xl p-5 shadow-xl relative overflow-hidden">
         <div class="absolute -right-6 -top-6 text-7xl opacity-10 rotate-12 select-none">🍍</div>
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono text-[10px] font-bold uppercase mb-3">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          Dossier Segreto • Secret Santa
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="inline-flex min-w-0 items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono text-[10px] font-bold uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+            <span class="truncate">Dossier Segreto • Secret Santa</span>
+          </div>
+          <button id="btn-replay-intro" type="button" class="relative shrink-0 px-2.5 py-1 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-slate-700/80 text-slate-300 font-mono text-[10px] font-bold uppercase transition">
+            📖 Intro
+          </button>
         </div>
         <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight mb-2">
           Operazione <span class="text-emerald-400">Anti-Ananas</span>
@@ -297,14 +306,6 @@ function renderHome() {
         <button id="btn-open-challenge" class="w-full py-2.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-400/50 text-sky-200 font-mono text-[11px] font-bold uppercase tracking-wider transition mt-2">
           🏁 Gioca / Condividi una Sfida
         </button>
-        <div class="grid grid-cols-2 gap-2 mt-2">
-          <button id="btn-replay-intro" class="py-2 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-slate-700/80 text-slate-300 font-mono text-[10px] font-bold uppercase tracking-wider transition">
-            📖 Fumetto Intro
-          </button>
-          <button id="btn-replay-briefing" class="py-2 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 font-mono text-[10px] font-bold uppercase tracking-wider transition">
-            📟 Briefing
-          </button>
-        </div>
         ${typeof isRunningStandalone === 'function' && !isRunningStandalone() ? `
           <button id="btn-install-pwa" class="w-full mt-2 py-2 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold uppercase tracking-wider transition">
             📲 Installa App sul Dispositivo
@@ -316,7 +317,7 @@ function renderHome() {
       <div class="bg-cardDark/80 border border-slate-800 rounded-2xl p-3.5">
         <div class="flex items-center justify-between mb-2.5">
           <span class="font-mono text-xs font-bold text-slate-300 uppercase tracking-wider">La Squadra CAT-SEALs</span>
-          <button id="btn-open-team-dossier" type="button" class="text-[10px] font-mono text-emerald-400/90 hover:text-emerald-300 underline underline-offset-2 transition">
+          <button id="btn-open-team-dossier" type="button" class="text-[10px] font-mono text-emerald-400/90 hover:text-emerald-300 transition">
             📂 Tocca per Dossier
           </button>
         </div>
@@ -460,7 +461,6 @@ function renderHome() {
   if (newMissionButton) {
     newMissionButton.addEventListener('click', () => {
       if (window.confirm('Abbandonare la missione salvata e iniziare una nuova Operazione Anti-Ananas?')) {
-        clearActiveMission();
         startNewMission('act1');
       }
     });
@@ -498,7 +498,6 @@ function renderHome() {
     startNewMission('act1', code, true);
   });
   document.getElementById('btn-replay-intro').addEventListener('click', () => renderStory('intro', renderHome));
-  document.getElementById('btn-replay-briefing').addEventListener('click', () => renderBriefing(renderHome));
   document.getElementById('btn-open-team-dossier').addEventListener('click', () => {
     renderAgentDossier(ROSTER[0].id, renderHome);
   });
@@ -509,6 +508,26 @@ function renderHome() {
   document.querySelectorAll('[data-dossier-agent]').forEach(btn => {
     btn.addEventListener('click', () => renderAgentDossier(btn.dataset.dossierAgent, renderHome));
   });
+}
+
+function renderMissionIntro(number, onComplete) {
+  clearLoops();
+  screenEl.innerHTML = `
+    <div class="mission-intro flex-1 flex flex-col items-center justify-center text-center" role="status">
+      <div class="font-mono font-black text-4xl sm:text-5xl text-white uppercase tracking-wider">MISSIONE ${number}</div>
+    </div>
+  `;
+  let remaining = 2000;
+  let lastTick = performance.now();
+  state.activeTimer = setInterval(() => {
+    const now = performance.now();
+    if (!state.paused) remaining -= now - lastTick;
+    lastTick = now;
+    if (remaining <= 0) {
+      clearLoops();
+      onComplete();
+    }
+  }, 25);
 }
 
 function renderStageSelect() {
@@ -524,6 +543,14 @@ function renderStageSelect() {
   if (state.stageIndex === 0 && !state.seenBriefing && typeof renderBriefing === 'function') {
     state.seenBriefing = true;
     renderBriefing(renderStageSelect);
+    return;
+  }
+
+  if (!state.seenStageBanners[stage.id]) {
+    renderMissionIntro(state.stageIndex + 1, () => {
+      state.seenStageBanners[stage.id] = true;
+      renderStageSelect();
+    });
     return;
   }
 
@@ -588,10 +615,12 @@ function renderStageSelect() {
       <div class="grid grid-cols-2 gap-2.5">
         ${ROSTER.map(a => {
           const risk = getRiskBonus(a, stage);
+          const unavailable = state.challengeMode && state.challengeRule.id === 'staffetta' && deployedIds.has(a.id);
           return `
-            <button data-agent="${a.id}" type="button" ${state.challengeMode && state.challengeRule.id === 'staffetta' && deployedIds.has(a.id) ? 'disabled' : ''} class="agent-card ${state.challengeMode && state.challengeRule.id === 'staffetta' && deployedIds.has(a.id) ? 'opacity-35 cursor-not-allowed' : 'select-pulse'} text-left bg-cardDark hover:bg-slate-800/90 active:scale-[0.98] transition border-2 ${a.borderClass} rounded-2xl p-2.5 flex flex-col shadow-md">
+            <div class="agent-card relative bg-cardDark border-2 ${a.borderClass} rounded-2xl shadow-md ${unavailable ? '' : 'select-pulse'}">
+            <button data-agent="${a.id}" type="button" ${unavailable ? 'disabled' : ''} class="w-full h-full text-left hover:bg-slate-800/90 active:scale-[0.98] transition rounded-2xl p-2.5 flex flex-col ${unavailable ? 'opacity-35 cursor-not-allowed' : ''}">
               <div class="flex items-center gap-2">
-                ${renderAgentAvatar(a, 'w-12 h-12')}
+                <span class="w-12 h-12 shrink-0" aria-hidden="true"></span>
                 <div class="min-w-0 flex-1">
                   <div class="font-black text-xs text-white truncate">${a.name}</div>
                   <div class="inline-block text-[8px] font-mono px-1.5 py-0.5 rounded border ${a.badgeClass} mt-0.5">${a.tag}</div>
@@ -599,12 +628,17 @@ function renderStageSelect() {
                 </div>
               </div>
               ${renderStatBars(a.stats)}
-              ${state.challengeMode && state.challengeRule.id === 'staffetta' && deployedIds.has(a.id) ? '<div class="mt-2 text-[9px] font-mono text-slate-500">✓ GIÀ SCHIERATO</div>' : ''}
+              ${unavailable ? '<div class="mt-2 text-[9px] font-mono text-slate-500">✓ GIÀ SCHIERATO</div>' : ''}
               <div class="mt-2 pt-1.5 border-t border-slate-800/80">
                 <div class="text-[9px] font-bold text-slate-200 truncate">✨ ${a.traitName}</div>
                 ${risk > 0 ? `<div class="text-[9px] font-mono text-amber-300 mt-0.5">🎲 Bonus Rischio: +${risk} pt</div>` : `<div class="text-[9px] font-mono text-emerald-400 mt-0.5">✓ Agente Ideale</div>`}
               </div>
             </button>
+            <button data-agent-info="${a.id}" type="button" aria-label="Dettagli di ${a.name} per questa missione" class="absolute top-2.5 left-2.5 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300">
+              ${renderAgentAvatar(a, 'w-12 h-12')}
+              <span aria-hidden="true" class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-slate-950 border border-emerald-400/70 flex items-center justify-center text-[10px] shadow">📋</span>
+            </button>
+            </div>
           `;
         }).join('')}
       </div>
@@ -613,13 +647,79 @@ function renderStageSelect() {
       <button id="btn-confirm-agent" type="button" disabled class="stage-confirm-button w-full py-3.5 rounded-2xl bg-slate-900 border-2 border-slate-800 text-slate-500 font-mono font-black text-xs sm:text-sm uppercase tracking-wider transition cursor-not-allowed">
         👆 Seleziona un agente per iniziare
       </button>
+      <div id="agent-info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="agent-info-title">
+        <div class="w-full max-w-sm max-h-[85dvh] overflow-y-auto bg-cardDark border-2 border-emerald-500/60 rounded-3xl p-4 shadow-2xl">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="agent-info-title" class="font-mono font-black text-sm text-white"></h3>
+            <button id="btn-agent-info-close" type="button" aria-label="Chiudi dettagli agente" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold">✕</button>
+          </div>
+          <div id="agent-info-body" class="mt-3 space-y-2 text-xs text-slate-200 leading-relaxed"></div>
+        </div>
+      </div>
     </div>
   `;
 
   const promptEl = document.getElementById('stage-select-prompt');
   const comboPromptEl = document.getElementById('squad-combo-prompt');
   const confirmBtn = document.getElementById('btn-confirm-agent');
-  const cards = document.querySelectorAll('.agent-card');
+  const cards = document.querySelectorAll('[data-agent]');
+  const infoModal = document.getElementById('agent-info-modal');
+  const infoClose = document.getElementById('btn-agent-info-close');
+  let infoTrigger = null;
+
+  function closeAgentInfo() {
+    infoModal.classList.add('hidden');
+    infoModal.classList.remove('flex');
+    if (infoTrigger) infoTrigger.focus();
+  }
+
+  document.querySelectorAll('[data-agent-info]').forEach(button => {
+    button.addEventListener('click', () => {
+      const agent = getAgent(button.dataset.agentInfo);
+      const stat = agent.stats[stage.bestStat];
+      const risk = getRiskBonus(agent, stage);
+      const impact = {
+        memory: 'La Saggezza aumenta il tempo disponibile per trovare le coppie.',
+        volley_tap: `La Velocità allarga le zone utili e dorate${agent.id === 'gigio' ? '.' : ' e rallenta il cursore.'}`,
+        catch: 'La Forza aumenta i punti per ogni ananas colpito; il Carisma rallenta la caduta dei bersagli.',
+        qte: 'Il Carisma rallenta la mano di Brina e aumenta la spinta delle mosse e delle ondate.'
+      }[stage.type];
+      const special = {
+        memory: agent.id === 'gigio' ? 'Pisolino tattico: +10 secondi prima dei modificatori di difficoltà.' : '',
+        volley_tap: agent.id === 'gigio' ? 'Pisolino tattico: il cursore si muove più lentamente.' : '',
+        catch: agent.id === 'morga' ? 'Soffio intimidatorio: +3 secondi di gioco.' : '',
+        qte: agent.id === 'gigio' ? 'Pisolino tattico: la mano di Brina avanza più lentamente.' : ''
+      }[stage.type];
+      const comparison = stat >= 4 ? 'alta' : stat === 3 ? 'intermedia' : 'bassa';
+      infoTrigger = button;
+      document.getElementById('agent-info-title').textContent = `${agent.name} • Missione ${state.stageIndex + 1}`;
+      document.getElementById('agent-info-body').innerHTML = `
+        <p><strong class="text-amber-300">${stage.bestStatLabel}: ${stat}/5</strong> • statistica ${comparison} per questa missione.</p>
+        <p>${impact}</p>
+        ${stage.type === 'catch' ? `<p>Carisma/Soffio: <strong>${agent.stats.charisma}/5</strong>.</p>` : ''}
+        ${special ? `<p class="text-emerald-300">✅ ${special}</p>` : ''}
+        <p class="text-emerald-300">✅ In caso di vittoria: moltiplicatore punti ×${agent.scoreMultiplier.toFixed(1)}${risk ? ` e bonus rischio +${risk} pt` : ''}.</p>
+        <p class="text-rose-300">⚠️ ${risk ? (stage.type === 'catch' ? 'Una Forza più bassa assegna meno punti per ananas.' : 'Una statistica più bassa rende questa prova meno favorevole.') : 'Nessun bonus rischio per questa statistica.'}</p>
+      `;
+      infoModal.classList.remove('hidden');
+      infoModal.classList.add('flex');
+      infoClose.focus();
+    });
+  });
+  infoClose.addEventListener('click', closeAgentInfo);
+  infoModal.addEventListener('click', (e) => {
+    if (e.target === infoModal) closeAgentInfo();
+  });
+  infoModal.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      closeAgentInfo();
+    }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      infoClose.focus();
+    }
+  });
 
   document.querySelectorAll('[data-event-approach]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -648,8 +748,9 @@ function renderStageSelect() {
 
       cards.forEach(c => {
         const isSel = c.getAttribute('data-agent') === id;
-        c.classList.remove('select-pulse', 'ring-2', 'ring-amber-300', 'bg-slate-800');
-        if (isSel) c.classList.add('ring-2', 'ring-amber-300', 'bg-slate-800');
+        const card = c.closest('.agent-card');
+        card.classList.remove('select-pulse', 'ring-2', 'ring-amber-300', 'bg-slate-800');
+        if (isSel) card.classList.add('ring-2', 'ring-amber-300', 'bg-slate-800');
       });
 
       if (promptEl) {

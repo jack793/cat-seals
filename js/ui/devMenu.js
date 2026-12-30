@@ -8,9 +8,10 @@ function pickRandomAgent() {
 }
 
 function enterDevAdmin() {
+  if (!requireRegisteredCaptain(enterDevAdmin)) return;
   clearLoops();
   state.devMode = true;
-  state.inMission = false;
+  setMissionActive(false);
   state.score = 0;
   updateHUD();
   showToast('🛠️ Accesso Agente-DEV (ADMIN) attivo — Nessun dato salvato', 'gold');
@@ -20,16 +21,17 @@ function enterDevAdmin() {
 function exitDevAdmin() {
   clearLoops();
   state.devMode = false;
-  state.inMission = false;
+  setMissionActive(false);
   state.score = 0;
   updateHUD();
   renderHome();
 }
 
 function launchDevStage(stage) {
+  if (!requireRegisteredCaptain(() => launchDevStage(stage))) return;
   clearLoops();
   state.devMode = true;
-  state.inMission = true;
+  setMissionActive(true);
   state.actId = 'act1';
   state.seedStr = generateSeedCode();
   state.rng = mulberry32(xmur3(state.seedStr)());
@@ -39,7 +41,7 @@ function launchDevStage(stage) {
 
   const onDevFinish = (rawScore, success, summaryText) => {
     clearLoops();
-    state.inMission = false;
+    setMissionActive(false);
     const riskBonus = success ? getRiskBonus(agent, stage) : 0;
     const mult = success ? agent.scoreMultiplier : 1;
     const simulatedPoints = Math.round((rawScore + riskBonus) * mult);
@@ -92,9 +94,10 @@ function launchDevStage(stage) {
 }
 
 function launchDevBoss() {
+  if (!requireRegisteredCaptain(launchDevBoss)) return;
   clearLoops();
   state.devMode = true;
-  state.inMission = true;
+  setMissionActive(true);
   state.banishedBossAgentId = null;
   state.actId = 'act1';
   state.seedStr = generateSeedCode();
@@ -105,7 +108,7 @@ function launchDevBoss() {
 function renderDevMenu() {
   clearLoops();
   state.devMode = true;
-  state.inMission = false;
+  setMissionActive(false);
   closeExitModal();
 
   const act = ACTS[0];
@@ -210,19 +213,22 @@ function renderDevMenu() {
 
   document.getElementById('btn-dev-boss').addEventListener('click', launchDevBoss);
   document.getElementById('btn-dev-bomb').addEventListener('click', () => {
-    state.devMode = true; state.inMission = true; state.rng = mulberry32(xmur3(generateSeedCode())());
+    if (!requireRegisteredCaptain(renderDevMenu)) return;
+    state.devMode = true; setMissionActive(true); state.rng = mulberry32(xmur3(generateSeedCode())());
     const a = pickRandomAgent();
     showToast(`🎲 Test Fase 2 con ${a.name}`, 'gold');
     runBossBombPuzzlePhase(a, 440, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
   });
   document.getElementById('btn-dev-snake').addEventListener('click', () => {
-    state.devMode = true; state.inMission = true; state.rng = mulberry32(xmur3(generateSeedCode())());
+    if (!requireRegisteredCaptain(renderDevMenu)) return;
+    state.devMode = true; setMissionActive(true); state.rng = mulberry32(xmur3(generateSeedCode())());
     const a = pickRandomAgent();
     showToast(`🎲 Test Fase 3 con ${a.name}`, 'gold');
     runBossSnakePhase(a, 380, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
   });
   document.getElementById('btn-dev-rpg').addEventListener('click', () => {
-    state.devMode = true; state.inMission = true; state.rng = mulberry32(xmur3(generateSeedCode())());
+    if (!requireRegisteredCaptain(renderDevMenu)) return;
+    state.devMode = true; setMissionActive(true); state.rng = mulberry32(xmur3(generateSeedCode())());
     const a = pickRandomAgent();
     showToast(`🎲 Test Fase 4 RPG con Comandante ${a.name}`, 'gold');
     runBossRpgPhase(a, 320, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });

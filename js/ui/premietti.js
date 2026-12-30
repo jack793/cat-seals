@@ -3,7 +3,7 @@
  *************************************************************************/
 function renderPremietti(onBack) {
   clearLoops();
-  state.inMission = false;
+  setMissionActive(false);
 
   const unlockedMap = dbGetAchievements();
   const unlockedCount = Object.keys(unlockedMap).length;

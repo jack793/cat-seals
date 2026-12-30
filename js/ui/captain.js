@@ -14,7 +14,7 @@ function copyToClipboard(text, okMsg) {
 // Schermata di registrazione nuovo Capitano (mostrata dopo l'intro alla prima apertura)
 function renderCaptainSetup(onDone) {
   clearLoops();
-  state.inMission = false;
+  setMissionActive(false);
 
   screenEl.innerHTML = `
     <div class="flex-1 flex flex-col justify-between gap-3 pop-in">
@@ -181,7 +181,7 @@ function renderCaptainBadgeConfirm(captain, onDone) {
 // Schermata Gestione / Cambio Capitano e Classifica Locale (aperta dalla Home)
 function renderCaptainManager(onBack) {
   clearLoops();
-  state.inMission = false;
+  setMissionActive(false);
   const active = dbGetActiveCaptain();
   const captains = dbListCaptains();
 

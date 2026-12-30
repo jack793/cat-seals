@@ -34,6 +34,7 @@ const state = {
   devMode: false,
   seenBriefing: false,
   seenStageIntros: {},
+  seenStageBanners: {},
   dossierViewed: new Set(),
   activeTimer: null,
   activeSubTimer: null,
@@ -51,6 +52,11 @@ const state = {
   stageCompletedPending: false,
   stageRngStartCalls: 0,
 };
+
+function setMissionActive(active) {
+  state.inMission = active;
+  document.getElementById('hud-score-container').classList.toggle('hidden', !active);
+}
 
 // Hash stringa -> numero per PRNG deterministico basato sul Codice Missione
 function xmur3(str) {
@@ -247,16 +253,28 @@ function loadActiveMission() {
   }
 }
 
+function requireRegisteredCaptain(onRegistered) {
+  if (dbGetActiveCaptain()) return true;
+  renderCaptainSetup(onRegistered);
+  return false;
+}
+
 function resumeActiveMission() {
   const checkpoint = loadActiveMission();
   if (!checkpoint) return false;
 
   if (checkpoint.captainCode && dbGetActiveCaptain()?.code !== checkpoint.captainCode) {
     if (!dbSelectCaptain(checkpoint.captainCode)) {
+      if (!requireRegisteredCaptain(resumeActiveMission)) {
+        showToast('Accedi con il profilo della missione salvata.', 'gold');
+        return false;
+      }
       showToast('Il CATpitano della missione salvata non è disponibile su questo dispositivo.', 'red');
       return false;
     }
   }
+
+  if (!requireRegisteredCaptain(resumeActiveMission)) return false;
 
   clearLoops();
   state.actId = checkpoint.actId;
@@ -280,12 +298,13 @@ function resumeActiveMission() {
     ? checkpoint.rngCalls || 0
     : checkpoint.stageRngStartCalls || 0;
   state.secretEndingUnlocked = Boolean(checkpoint.secretEndingUnlocked);
-  state.inMission = true;
+  setMissionActive(true);
   state.seenBriefing = true;
-  state.seenStageIntros = Object.fromEntries(
-    getCurrentAct().stages.slice(0, Math.min(state.stageIndex + 1, getCurrentAct().stages.length))
-      .map(stage => [stage.id, true])
-  );
+  const startingNewStage = checkpoint.stageCompletedPending ||
+    checkpoint.currentEvent?.stageId !== getCurrentAct().stages[state.stageIndex]?.id;
+  const seenStages = getCurrentAct().stages.slice(0, state.stageIndex + (startingNewStage ? 0 : 1));
+  state.seenStageIntros = Object.fromEntries(seenStages.map(stage => [stage.id, true]));
+  state.seenStageBanners = Object.fromEntries(seenStages.map(stage => [stage.id, true]));
   state.dossierViewed = new Set();
   state.missionIntel = Object.fromEntries(state.stageResults.map(result => [
     result.stageId,
@@ -374,6 +393,7 @@ function getRiskBonus(agent, stage) {
 }
 
 function startNewMission(actId = 'act1', seedCode = null, challengeMode = false) {
+  if (!requireRegisteredCaptain(() => startNewMission(actId, seedCode, challengeMode))) return;
   clearLoops();
   clearActiveMission();
   state.actId = actId;
@@ -383,9 +403,10 @@ function startNewMission(actId = 'act1', seedCode = null, challengeMode = false)
   state.stageResults = [];
   state.bossDefeated = false;
   state.banishedBossAgentId = null;
-  state.inMission = true;
+  setMissionActive(true);
   state.seenBriefing = false;
   state.seenStageIntros = {};
+  state.seenStageBanners = {};
   state.dossierViewed = new Set();
   state.seedStr = seedCode || generateSeedCode();
   state.challengeMode = Boolean(challengeMode);

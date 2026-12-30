@@ -3,7 +3,7 @@
  *************************************************************************/
 function renderAgentDossier(agentId, onBack) {
   clearLoops();
-  state.inMission = false;
+  setMissionActive(false);
   if (typeof unlockPremietto === 'function') {
     state.dossierViewed = state.dossierViewed || new Set();
     state.dossierViewed.add(agentId);

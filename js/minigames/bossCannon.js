@@ -80,7 +80,7 @@ function getTrumperMiniSvg(sizeClass = 'w-12 h-12') {
 
 function renderSecretBoss() {
   clearLoops();
-  state.inMission = true;
+  setMissionActive(true);
   state.inBoss = true;
   if (typeof setMusic === 'function') setMusic('boss');
   if (typeof sfx === 'function') sfx('bossLaugh');
