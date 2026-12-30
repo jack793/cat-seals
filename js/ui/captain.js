@@ -57,8 +57,8 @@ function renderCaptainSetup(onDone) {
             </label>
             <select id="input-captain-gender" required class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border-2 border-emerald-500/40 focus:border-emerald-400 focus:outline-none text-white font-mono text-sm">
               <option value="" selected disabled>Scegli una forma</option>
-              <option value="castrato">CATpitano (castrato)</option>
-              <option value="sterilizzata">CATpitana (sterilizzata)</option>
+              <option value="castrato">Castrato (CATpitano)</option>
+              <option value="sterilizzata">Sterilizzata (CATpitana)</option>
             </select>
           </div>
           <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20">
@@ -216,8 +216,8 @@ function renderCaptainManager(onBack) {
               Identità del player
               <select id="input-edit-captain-gender" required class="block w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-white text-xs">
                 <option value="" ${active.gender ? '' : 'selected'} disabled>Scegli una forma</option>
-                <option value="castrato" ${active.gender === 'castrato' ? 'selected' : ''}>CATpitano (castrato)</option>
-                <option value="sterilizzata" ${active.gender === 'sterilizzata' ? 'selected' : ''}>CATpitana (sterilizzata)</option>
+                <option value="castrato" ${active.gender === 'castrato' ? 'selected' : ''}>Castrato (CATpitano)</option>
+                <option value="sterilizzata" ${active.gender === 'sterilizzata' ? 'selected' : ''}>Sterilizzata (CATpitana)</option>
               </select>
             </label>
             <button type="submit" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-[10px] font-extrabold uppercase">
@@ -268,8 +268,8 @@ function renderCaptainManager(onBack) {
           <input id="input-add-name" type="text" maxlength="20" autocomplete="off" placeholder="Nome player..." class="min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-white font-mono text-xs" />
           <select id="input-add-gender" required class="min-w-0 px-2 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-white font-mono text-[10px]">
             <option value="" selected disabled>CATpitano/a?</option>
-            <option value="castrato">CATpitano (castrato)</option>
-            <option value="sterilizzata">CATpitana (sterilizzata)</option>
+            <option value="castrato">Castrato (CATpitano)</option>
+            <option value="sterilizzata">Sterilizzata (CATpitana)</option>
           </select>
           <button type="submit" class="col-span-2 shrink-0 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-extrabold uppercase">
             + Crea
