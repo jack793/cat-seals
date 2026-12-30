@@ -1053,7 +1053,9 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
     let hitUnitIndices = new Set();
     let lastBossFlash = false;
     let bossBanner = null; // { title, detail }
+    let koUnits = [];      // gatti appena sconfitti, per l'annuncio a centro schermo
     let floatPop = null;   // { target: 'boss' | 0..3, text, color }
+    let inspectIdx = null; // scheda buff/nerf aperta: resta tale anche quando la battaglia si ridisegna
 
     const BOSS_SKILLS = [
       { id: 'decree', name: '✍️ DECRETO PAY-PER-BITE', intent: 'Colpisce l’Avanguardia (34 dmg)!', base: 34, kind: 'front' },
@@ -1184,10 +1186,7 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
 
           <!-- Campo Squadra con Icone-Token fisiche (2 Davanti + 2 Dietro) -->
           <div class="bg-cardDark border border-slate-800 rounded-2xl p-2.5 space-y-2">
-            <div class="flex items-center justify-between px-1">
-              <span class="font-mono text-[9px] text-rose-300 font-extrabold uppercase">🛡️ Avanguardia (Davanti • +20% Dmg)</span>
-              <span class="font-mono text-[9px] text-amber-300 font-bold">🌟 ULTIMATE: ${Math.min(100, teamUlt)}%</span>
-            </div>
+            <div class="font-mono text-[9px] text-rose-300 font-extrabold uppercase px-1">🛡️ Avanguardia (Davanti • +20% Dmg)</div>
             <div class="grid grid-cols-2 gap-2">
               ${[0, 1].map(renderTokenUnit).join('')}
             </div>
@@ -1222,8 +1221,38 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
               ${bossBanner ? '😾 CONTRATTACCO DI TRUMPER IN CORSO!' : '⚡ Azione in corso...'}
             </div>
           `}
+
+          <!-- Ultimate di Squadra: barra di carica sotto gli attacchi -->
+          <div id="rpg-ult-bar" role="progressbar" aria-label="Carica Ultimate" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${teamUlt}" class="flex items-center gap-2 bg-cardDark border ${teamUlt >= 100 ? 'border-amber-300' : 'border-amber-400/40'} rounded-full px-3 py-1 font-mono text-[10px] font-black text-amber-300 uppercase">
+            <span>🌟 Ultimate</span>
+            <div class="flex-1 h-1.5 rounded-full bg-slate-950 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-amber-500 via-yellow-300 to-emerald-300 ${teamUlt >= 100 ? 'animate-pulse' : ''}" style="width:${teamUlt}%"></div>
+            </div>
+            <span>${teamUlt >= 100 ? 'PRONTA!' : `${teamUlt}%`}</span>
+          </div>
         </div>
+        ${koUnits.length ? renderKoAlert(koUnits) : ''}
+        ${inspectIdx === null ? '' : renderUnitDetails(party[inspectIdx])}
       `;
+
+      document.querySelectorAll('[data-rpg-info]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          inspectIdx = Number(btn.dataset.rpgInfo);
+          renderBattleUi();
+        });
+      });
+      const infoModal = document.getElementById('rpg-info-modal');
+      if (infoModal) {
+        const close = () => {
+          inspectIdx = null;
+          infoModal.remove();
+        };
+        const closeBtn = document.getElementById('btn-rpg-info-close');
+        closeBtn.addEventListener('click', close);
+        infoModal.addEventListener('click', e => { if (e.target === infoModal) close(); });
+        infoModal.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+        closeBtn.focus();
+      }
 
       if (lastBossFlash) {
         const bb = document.getElementById('rpg-boss-box');
@@ -1254,22 +1283,23 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
       const lunging = activeLungeIdx === idx;
       const wasHit = hitUnitIndices.has(idx);
       return `
-        <div class="relative flex items-center gap-2 p-2 rounded-2xl border-2 transition-all duration-200 ${lunging ? '-translate-y-2 scale-105' : ''} ${wasHit ? 'border-red-500 ring-2 ring-red-500 bg-red-950/70 shake' : dead ? 'border-slate-800 bg-slate-950/60 opacity-45 grayscale' : isTurn ? 'border-amber-300 ring-2 ring-amber-300/70 bg-slate-800' : `${u.agent.borderClass} bg-slate-900/85`}">
+        <div class="relative flex flex-col min-[360px]:flex-row items-center gap-2 p-2 rounded-2xl border-2 transition-all duration-200 ${lunging ? '-translate-y-2 scale-105' : ''} ${wasHit ? 'border-red-500 ring-2 ring-red-500 bg-red-950/70 shake' : dead ? 'border-red-600 bg-red-950/50' : isTurn ? 'border-amber-300 ring-2 ring-amber-300/70 bg-slate-800' : `${u.agent.borderClass} bg-slate-900/85`}">
           ${floatPop && floatPop.target === idx ? `
             <div class="float-pop absolute left-1/2 -top-2 z-20 font-mono font-black text-xs ${floatPop.color} whitespace-nowrap pointer-events-none">
               ${floatPop.text}
             </div>
           ` : ''}
-          <div class="relative shrink-0">
-            ${renderAgentAvatar(u.agent, 'w-11 h-11')}
-            ${dead ? '<span class="absolute inset-0 flex items-center justify-center text-xl bg-slate-950/65 rounded-xl">💀</span>' : ''}
+          <button data-rpg-info="${idx}" type="button" aria-label="Buff e nerf di ${u.agent.name}" class="relative shrink-0 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300">
+            <span class="block ${dead ? 'grayscale opacity-50' : ''}">${renderAgentAvatar(u.agent, 'w-11 h-11')}</span>
+            ${dead ? '<span class="absolute inset-0 flex items-center justify-center text-2xl bg-red-950/60 rounded-xl">💀</span>' : ''}
             ${!dead && u.shield ? '<span class="absolute -top-1 -right-1 text-xs">🛡️</span>' : ''}
             ${!dead && u.stunned ? '<span class="absolute -top-1 -left-1 text-xs">💫</span>' : ''}
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-1">
-              <span class="font-black text-xs text-white truncate">${u.agent.name}</span>
-              <span class="font-mono text-[9px] font-bold ${dead ? 'text-red-500' : u.hp <= u.maxHp * 0.35 ? 'text-red-400' : 'text-emerald-300'}">${dead ? 'KO' : `${u.hp}/${u.maxHp}`}</span>
+            <span aria-hidden="true" class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-slate-950 border border-emerald-400/70 flex items-center justify-center text-[8px]">📋</span>
+          </button>
+          <div class="w-full min-w-0 min-[360px]:flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-x-1">
+              <span class="font-black text-xs text-white">${u.agent.name}</span>
+              <span class="font-mono text-[9px] font-bold ${dead ? 'text-red-500' : u.hp <= u.maxHp * 0.35 ? 'text-red-400' : 'text-emerald-300'}">${dead ? '<span class="inline-block -rotate-6 border-2 border-red-500 rounded px-1 text-xs font-black">K.O.</span>' : `${u.hp}/${u.maxHp}`}</span>
             </div>
             <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden mt-1 border border-slate-800">
               <div class="h-full ${u.hp <= u.maxHp * 0.35 ? 'bg-red-500' : 'bg-emerald-400'} transition-all" style="width:${Math.max(0, (u.hp / u.maxHp) * 100)}%"></div>
@@ -1280,6 +1310,68 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
               ${!dead && u.burn > 0 ? '<span class="text-orange-400 font-bold">🔥 BRUCIA</span>' : ''}
               ${!dead && u.stunned ? '<span class="text-amber-300 font-bold">💫 STORDITO</span>' : ''}
               ${!dead && !u.burn && !u.stunned && !u.malus && u.shield ? '<span class="text-sky-300 font-bold">🛡️ SCUDO</span>' : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderKoAlert(units) {
+      return `
+        <div id="rpg-ko-alert" role="alert" class="fixed inset-0 z-40 flex items-center justify-center p-4 pointer-events-none bg-red-950/50">
+          <div class="ko-alert w-full max-w-xs bg-slate-950 border-4 border-red-500 rounded-3xl p-4 text-center shadow-2xl shadow-red-900">
+            <div class="flex justify-center gap-2 grayscale">
+              ${units.map(u => renderAgentAvatar(u.agent, units.length > 2 ? 'w-14 h-14' : 'w-24 h-24')).join('')}
+            </div>
+            <div class="font-mono font-black text-3xl text-red-500 uppercase mt-2">💀 K.O.!</div>
+            <div class="font-mono font-black text-sm text-white uppercase mt-1">${units.map(u => u.agent.name).join(', ')} fuori combattimento</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function describeMalus(m) {
+      return [
+        `-${Math.round((1 - m.dmgMult) * 100)}% danni`,
+        m.noCrit ? 'niente critici' : '',
+        m.noWeaken ? 'niente intimidazione' : '',
+        m.selfDmg ? `-${m.selfDmg} HP quando attacca` : ''
+      ].filter(Boolean).join(', ');
+    }
+
+    // Solo gli effetti che il gatto ha addosso in questo momento
+    function renderUnitDetails(u) {
+      const critBlocked = Boolean(u.malus?.noCrit);
+      const buffs = u.hp <= 0 ? [] : [
+        u.row === 'front' ? 'Avanguardia: +20% danni inflitti.' : 'Retroguardia: -35% danni subiti.',
+        cmdPower.bonusHp ? `Comandante ${commanderAgent.name}: +${cmdPower.bonusHp} HP massimi.` : '',
+        cmdPower.dmgMult > 1 ? `Comandante ${commanderAgent.name}: +${Math.round((cmdPower.dmgMult - 1) * 100)}% danni.` : '',
+        cmdPower.firstTurnCrit && roundNum === 1 && !critBlocked ? 'Imboscata Ombra: critico ×1.8 in questo round.' : '',
+        u.shield ? '🛡️ Scudo: il prossimo colpo subito fa -55% danni.' : ''
+      ].filter(Boolean);
+      const nerfs = u.hp <= 0 ? [] : [
+        u.malus ? `${u.malus.badge}: ${describeMalus(u.malus)} (fino al prossimo attacco).` : '',
+        u.burn > 0 ? `🔥 Bruciatura: -6 HP per ${u.burn === 1 ? '1 azione' : `${u.burn} azioni`} di Trumper.` : '',
+        u.stunned ? '💫 Stordito: salta il prossimo turno.' : ''
+      ].filter(Boolean);
+      const list = (items, color) => items.length
+        ? `<ul class="space-y-1 ${color}">${items.map(t => `<li>• ${t}</li>`).join('')}</ul>`
+        : '<p class="text-slate-400">Nessuno al momento.</p>';
+      return `
+        <div id="rpg-info-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="rpg-info-title">
+          <div class="w-full max-w-sm max-h-[85dvh] overflow-y-auto bg-cardDark border-2 ${u.agent.borderClass} rounded-3xl p-4 shadow-2xl space-y-3 text-xs text-slate-200 leading-relaxed">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="rpg-info-title" class="font-mono font-black text-sm text-white">${u.agent.name} • ${u.hp > 0 ? `${u.hp}/${u.maxHp} HP` : 'KO'}</h3>
+              <button id="btn-rpg-info-close" type="button" aria-label="Chiudi dettagli agente" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold">✕</button>
+            </div>
+            <div class="flex justify-center">${renderAgentAvatar(u.agent, 'w-24 h-24')}</div>
+            <div>
+              <div class="font-mono font-black text-emerald-300 uppercase mb-1">✅ Buff</div>
+              ${list(buffs, 'text-emerald-100')}
+            </div>
+            <div>
+              <div class="font-mono font-black text-rose-300 uppercase mb-1">⚠️ Nerf</div>
+              ${list(nerfs, 'text-rose-100')}
             </div>
           </div>
         </div>
@@ -1423,8 +1515,6 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
       const weakMult = bossWeakTurns > 0 ? 0.7 : 1.0;
       if (bossWeakTurns > 0 && bossWeakTurns < 50) bossWeakTurns--;
 
-      const newlyKo = [];
-
       if (skill.kind === 'shield_heal') {
         bossShield = Math.min(80, bossShield + 45);
         bossHp = Math.min(BOSS_MAX_HP, bossHp + 20);
@@ -1446,8 +1536,7 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
           u.hp = Math.max(0, u.hp - d);
           hitUnitIndices.add(idx);
           hitSummary.push(`${u.agent.name} -${d}`);
-          if (u.hp === 0) newlyKo.push(u.agent.name);
-          else {
+          if (u.hp > 0) {
             if (skill.kind === 'aoe_burn') u.burn = 2;
             if (!hadShield && state.rng() < 0.35 && CAT_MALUSES[u.id]) {
               u.malus = CAT_MALUSES[u.id];
@@ -1470,8 +1559,7 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
         victim.hp = Math.max(0, victim.hp - d);
         hitUnitIndices.add(vIdx);
         let appliedMalus = null;
-        if (victim.hp === 0) newlyKo.push(victim.agent.name);
-        else {
+        if (victim.hp > 0) {
           if (skill.kind === 'stun' && !hadShield) victim.stunned = true;
           if (!hadShield && state.rng() < 0.6 && CAT_MALUSES[victim.id]) {
             victim.malus = CAT_MALUSES[victim.id];
@@ -1491,14 +1579,13 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
         if (u.hp > 0 && u.burn > 0) {
           u.hp = Math.max(0, u.hp - 6);
           u.burn--;
-          if (u.hp === 0) newlyKo.push(u.agent.name);
         }
       }
 
-      if (newlyKo.length) {
+      koUnits = allAlive.filter(u => u.hp === 0);
+      if (koUnits.length) {
         haptic('heavy', { silent: true });
         if (typeof sfx === 'function') sfx('bossLaugh');
-        showToast(`💀 ${newlyKo.join(', ')} KO! Resisti con gli artigli!`, 'red');
       }
 
       logMsg = `${bossBanner.title} — ${bossBanner.detail}`;
@@ -1516,7 +1603,7 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
             pts,
             toast: `💥 Squadra sconfitta da Trumper! Danno inflitto: -${dealt} HP`
           });
-        }, 1150);
+        }, BANNER_MS);
         return;
       }
 
@@ -1524,10 +1611,11 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
         floatPop = null;
         hitUnitIndices = new Set();
         bossBanner = null;
+        koUnits = [];
         actorIdx = findNextActorAfter(actorIdx);
         busy = false;
         renderBattleUi();
-      }, 1150);
+      }, BANNER_MS);
     }
 
     renderBattleUi();

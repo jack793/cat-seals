@@ -361,6 +361,9 @@ function clearLoops() {
   }
 }
 
+const BANNER_MS = 4000;
+let toastTimer = null;
+
 function showToast(msg, tone = 'emerald') {
   const toast = document.getElementById('toast');
   const inner = document.getElementById('toast-inner');
@@ -370,7 +373,8 @@ function showToast(msg, tone = 'emerald') {
   inner.className = `bg-slate-900/95 border ${border} font-mono text-xs font-bold px-4 py-2.5 rounded-xl shadow-2xl text-center`;
   inner.textContent = msg;
   toast.style.opacity = '1';
-  setTimeout(() => { toast.style.opacity = '0'; }, 2000);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, BANNER_MS);
 }
 
 function updateHUD() {

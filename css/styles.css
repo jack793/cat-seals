@@ -228,7 +228,19 @@ html, body {
   animation: missionIntro 2s ease-in-out both;
 }
 
+/* La durata coincide con BANNER_MS */
+@keyframes koAlert {
+  0% { opacity: 0; transform: scale(1.4); }
+  8%, 90% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.95); }
+}
+
+.ko-alert {
+  animation: koAlert 4s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ko-alert { animation: none; }
   .mission-intro { animation: none; }
   .captain-slide-in { animation: none; }
   .premietti-slide-in { animation: none; }

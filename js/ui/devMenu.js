@@ -143,7 +143,7 @@ function renderDevMenu() {
       <!-- Tutti i Livelli Giocabili -->
       <div class="bg-cardDark border border-slate-800 rounded-2xl p-3.5 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="font-mono text-xs font-bold text-emerald-300 uppercase">🎮 Minigiochi &amp; Boss (Agente Random 🎲)</span>
+          <span class="font-mono text-xs font-bold text-emerald-300 uppercase">🎮 Test livelli (Agente Random 🎲)</span>
           <span class="font-mono text-[10px] text-slate-500">5 livelli</span>
         </div>
 
