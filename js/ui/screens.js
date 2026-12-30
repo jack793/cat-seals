@@ -316,7 +316,9 @@ function renderHome() {
       <div class="bg-cardDark/80 border border-slate-800 rounded-2xl p-3.5">
         <div class="flex items-center justify-between mb-2.5">
           <span class="font-mono text-xs font-bold text-slate-300 uppercase tracking-wider">La Squadra CAT-SEALs</span>
-          <span class="text-[10px] font-mono text-emerald-400/90">📂 Tocca per Dossier</span>
+          <button id="btn-open-team-dossier" type="button" class="text-[10px] font-mono text-emerald-400/90 hover:text-emerald-300 underline underline-offset-2 transition">
+            📂 Tocca per Dossier
+          </button>
         </div>
         <div class="grid grid-cols-2 gap-2">
           ${ROSTER.map(a => `
@@ -497,6 +499,9 @@ function renderHome() {
   });
   document.getElementById('btn-replay-intro').addEventListener('click', () => renderStory('intro', renderHome));
   document.getElementById('btn-replay-briefing').addEventListener('click', () => renderBriefing(renderHome));
+  document.getElementById('btn-open-team-dossier').addEventListener('click', () => {
+    renderAgentDossier(ROSTER[0].id, renderHome);
+  });
   const installBtn = document.getElementById('btn-install-pwa');
   if (installBtn && typeof triggerPwaInstall === 'function') {
     installBtn.addEventListener('click', triggerPwaInstall);
