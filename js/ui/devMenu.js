@@ -192,6 +192,9 @@ function renderDevMenu() {
           <button id="btn-dev-briefing" class="py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 font-mono text-[10px] font-bold uppercase">
             📟 Briefing
           </button>
+          <button id="btn-dev-credits" class="py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold uppercase">
+            🎬 Credits
+          </button>
           ${storyKeys.map(k => `
             <button data-dev-story="${k}" class="py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[10px] font-bold uppercase">
               📖 ${k}
@@ -233,6 +236,7 @@ function renderDevMenu() {
     showToast(`🎲 Test Fase 4 RPG con Comandante ${a.name}`, 'gold');
     runBossRpgPhase(a, 320, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
   });
+  document.getElementById('btn-dev-credits').addEventListener('click', () => renderCredits(() => {}));
   document.getElementById('btn-dev-briefing').addEventListener('click', () => renderBriefing(renderDevMenu));
 
   document.querySelectorAll('[data-dev-story]').forEach(btn => {

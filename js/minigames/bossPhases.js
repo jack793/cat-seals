@@ -828,6 +828,8 @@ const RPG_MOVES = {
 
 function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
   clearLoops();
+  // Le foto dei titoli di coda si scaricano mentre si combatte
+  if (typeof preloadCredits === 'function') preloadCredits();
   const cmdPower = RPG_POWERS[commanderAgent.id];
   const BOSS_TOTAL_HP = state.challengeMode && state.challengeRule?.id === 'allarme' ? 560 : 500;
   const startBossHp = Math.min(BOSS_TOTAL_HP, decreeHp);

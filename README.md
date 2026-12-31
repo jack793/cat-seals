@@ -42,6 +42,8 @@ Il gioco è strutturato per essere scalabile (pronto per futuri **Atti 2 & 3**) 
 3. **Cat-Snake Tattico** — Recupera tutti i decreti senza sbattere il muso attorno alle pareti e agli ostacoli, in stile strisciante
 4. **Battaglia Finale RPG** — Eccoci alla battaglia finale contro *CAT-President Trumper* : riuscirai a sconfiggerlo schierando la squadra CAT-Seals al completo?
 
+Vincendo partono i **titoli di coda** 🎬 con le foto vere dei CAT-SEALs: le copie leggere sono in `assets/credits/web/`, l’elenco e le didascalie in `js/ui/credits.js`.
+
 ### 🔁 Eventi, segreti e sfide
 
 * Per iniziare o riprendere una missione, registra un CATpitano o accedi a un profilo esistente.

@@ -228,6 +228,14 @@ html, body {
   animation: missionIntro 2s ease-in-out both;
 }
 
+.credits-photo {
+  max-width: min(100%, 24rem);
+  max-height: 55dvh;
+  border: 6px solid #f8fafc;
+  border-bottom-width: 18px;
+  border-radius: 4px;
+}
+
 /* La durata coincide con BANNER_MS */
 @keyframes koAlert {
   0% { opacity: 0; transform: scale(1.4); }

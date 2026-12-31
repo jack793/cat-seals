@@ -456,7 +456,8 @@ function renderBossEnding(victory, skipEndingStory = false) {
     }
   }
 
-  screenEl.innerHTML = `
+  const showEndScreen = () => {
+    screenEl.innerHTML = `
     <div class="flex-1 flex flex-col items-center justify-center pop-in relative z-10">
       <div class="w-full bg-cardDark border-2 ${victory ? 'border-amber-400 shadow-[0_0_35px_rgba(245,158,11,0.35)]' : 'border-red-500'} rounded-3xl p-6 text-center shadow-2xl">
         ${state.devMode ? `<div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/50 font-mono text-[10px] font-extrabold text-amber-300 uppercase mb-2">🛠️ TEST SANDBOX • NON SALVATO</div>` : ''}
@@ -482,6 +483,11 @@ function renderBossEnding(victory, skipEndingStory = false) {
               🔁 Riprova lo Studio Ovale
             </button>
           ` : ''}
+          ${victory ? `
+            <button id="btn-credits-replay" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-amber-400/50 text-amber-300 font-mono font-extrabold text-xs uppercase">
+              🎬 Rivedi i titoli di coda
+            </button>
+          ` : ''}
           <button id="btn-home-end" class="w-full py-3.5 rounded-2xl ${!victory ? 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'} font-mono font-extrabold text-sm uppercase">
             ${state.devMode ? '🛠️ Torna al Menu DEV' : '🏠 Torna alla Base'}
           </button>
@@ -492,6 +498,7 @@ function renderBossEnding(victory, skipEndingStory = false) {
 
   if (victory) {
     launchVictoryFireworks();
+    document.getElementById('btn-credits-replay').addEventListener('click', () => renderCredits(() => {}));
   }
 
   if (!victory) {
@@ -515,4 +522,9 @@ function renderBossEnding(victory, skipEndingStory = false) {
     if (state.devMode) renderDevMenu();
     else renderHome();
   });
+  };
+
+  // Il risultato è già salvato: chi esce durante i titoli di coda non perde la vittoria
+  if (victory) renderCredits(showEndScreen);
+  else showEndScreen();
 }
