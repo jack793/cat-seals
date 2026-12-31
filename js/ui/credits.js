@@ -98,6 +98,7 @@ function renderCredits(onDone) {
     </div>
   `;
   document.body.appendChild(root);
+  if (typeof setMusic === 'function') setMusic('credits');
 
   const scroller = root.querySelector('#credits-scroll');
   const pauseBtn = root.querySelector('#btn-credits-pause');
@@ -112,6 +113,7 @@ function renderCredits(onDone) {
   skipBtn.addEventListener('click', () => {
     cancelAnimationFrame(raf);
     root.remove();
+    if (typeof setMusic === 'function') setMusic('victory');
     onDone();
   });
   // Col dito sullo schermo lo scorrimento automatico si ferma
