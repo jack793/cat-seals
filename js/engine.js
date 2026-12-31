@@ -51,6 +51,7 @@ const state = {
   preBossScore: null,
   stageCompletedPending: false,
   stageRngStartCalls: 0,
+  summaryRecorded: false,
 };
 
 function setMissionActive(active) {
@@ -200,6 +201,7 @@ function getSquadCombo(previousAgentId, agent) {
 }
 
 function clearActiveMission() {
+  if (state.devMode) return;
   try {
     localStorage.removeItem(ACTIVE_MISSION_KEY);
   } catch (error) {
@@ -228,6 +230,7 @@ function saveActiveMission() {
     banishedBossAgentId: state.banishedBossAgentId,
     preBossScore: state.preBossScore,
     secretEndingUnlocked: state.secretEndingUnlocked,
+    summaryRecorded: state.summaryRecorded,
     captainCode: activeCaptain?.code || null,
     savedAt: new Date().toISOString()
   };
@@ -310,6 +313,9 @@ function resumeActiveMission() {
     ? checkpoint.rngCalls || 0
     : checkpoint.stageRngStartCalls || 0;
   state.secretEndingUnlocked = Boolean(checkpoint.secretEndingUnlocked);
+  // I vecchi checkpoint senza flag: il riepilogo era già registrato solo se raggiunto
+  state.summaryRecorded = checkpoint.summaryRecorded ??
+    (!checkpoint.stageCompletedPending && checkpoint.stageIndex >= getCurrentAct().stages.length);
   setMissionActive(true);
   state.seenBriefing = true;
   const startingNewStage = checkpoint.stageCompletedPending ||
@@ -440,6 +446,7 @@ function startNewMission(actId = 'act1', seedCode = null, challengeMode = false)
   state.preBossScore = null;
   state.stageCompletedPending = false;
   state.stageRngStartCalls = 0;
+  state.summaryRecorded = false;
   createMissionRng(state.seedStr);
   updateHUD();
   saveActiveMission();

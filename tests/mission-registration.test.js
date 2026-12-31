@@ -147,6 +147,13 @@ test('a checkpoint with a missing owner cannot resume under another profile', ()
   assert.equal(game.removedCheckpoint, 0);
 });
 
+test('developer mode cannot delete the saved run', () => {
+  const game = createGame();
+  getState(game).devMode = true;
+  game.clearActiveMission();
+  assert.equal(game.removedCheckpoint, 0);
+});
+
 test('developer mission entry points also require a registered captain', () => {
   const game = createGame();
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/ui/devMenu.js'), 'utf8'), game);

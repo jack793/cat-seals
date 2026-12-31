@@ -19,8 +19,10 @@ function renderSummary(skipCalcScreen = false) {
     { success: result.success, agentId: result.agentId }
   ]));
 
-  // Salva record, storico e Premietti una sola volta all'ingresso
-  if (!skipCalcScreen) {
+  // Salva record, storico e Premietti una sola volta, anche se la run è ripresa da qui
+  if (!state.summaryRecorded) {
+    state.summaryRecorded = true;
+    saveActiveMission();
     const save = loadSave();
     save.plays = (save.plays || 0) + 1;
     if (state.score > (save.bestScore || 0)) {
@@ -54,7 +56,7 @@ function renderSummary(skipCalcScreen = false) {
     }
 
     // Se sotto la soglia 2.000 pt, mostra prima lo schermo "Calcolo Missione -> Rientro in Base per Addestramento"
-    if (!unlockedSecret) {
+    if (!unlockedSecret && !skipCalcScreen) {
       if (typeof setMusic === 'function') setMusic('menu');
       screenEl.innerHTML = `
         <div class="flex-1 flex flex-col justify-center gap-4 pop-in">
@@ -271,6 +273,14 @@ function renderMorgaBargain() {
       : others[Math.floor(Math.random() * others.length)];
     state.banishedBossAgentId = banished.id;
 
+    // Il patto è siglato: la run (chiusa dal riepilogo) torna attiva e salvata subito
+    setMissionActive(true);
+    state.inBoss = true;
+    state.bossProgress = null;
+    state.preBossScore = state.score;
+    state.stageCompletedPending = false;
+    saveActiveMission();
+
     const isMorgaSelf = banished.id === 'morga';
     const card = document.getElementById('bargain-card');
     if (card) {
@@ -308,11 +318,6 @@ function renderMorgaBargain() {
       `;
 
       document.getElementById('btn-bargain-go').addEventListener('click', () => {
-        state.inBoss = true;
-        state.bossProgress = null;
-        state.preBossScore = state.score;
-        state.stageCompletedPending = false;
-        saveActiveMission();
         const act = getCurrentAct();
         renderMissionIntro(act.stages.length + 1, act.secretBoss.title, () => renderStory('boss', renderSecretBoss));
       });

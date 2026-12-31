@@ -9,6 +9,9 @@ function openExitModal() {
   const intro = document.querySelector('.mission-intro');
   if (intro) intro.style.animationPlayState = 'paused';
   saveActiveMission();
+  document.getElementById('exit-modal-text').textContent = !state.devMode && state.stageResults.length === 0
+    ? 'Il primo stage non viene salvato: uscendo ricomincerai da capo.'
+    : 'La missione verrà salvata: potrai riprenderla dalla Base Segreta. Se eri in un minigioco, lo stage ripartirà dall’inizio.';
   exitModalEl.classList.remove('hidden');
   exitModalEl.classList.add('flex');
 }
@@ -494,6 +497,7 @@ function renderHome() {
       challengeInput.focus();
       return;
     }
+    if (loadActiveMission() && !window.confirm('Abbandonare la missione salvata e iniziare la sfida?')) return;
     closeChallengeModal();
     startNewMission('act1', code, true);
   });

@@ -81,6 +81,8 @@ document.addEventListener('keydown', (e) => {
 document.getElementById('btn-home').addEventListener('click', () => {
   if (state.inMission) {
     openExitModal();
+  } else if (state.devMode) {
+    exitDevAdmin();
   } else if (!document.getElementById('home-screen')) {
     renderHome();
   }
