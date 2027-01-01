@@ -75,15 +75,22 @@ function dbGetActiveCaptain() {
   return db.captains[db.activeCaptainCode] || null;
 }
 
-function dbCreateCaptain(rawName) {
+function dbGetCaptainTitle(captain) {
+  if (captain?.gender === 'sterilizzata') return 'CATpitana';
+  if (captain?.gender === 'castrato') return 'CATpitano';
+  return 'CATpitano/a';
+}
+
+function dbCreateCaptain(rawName, gender) {
   const name = (rawName || '').trim().slice(0, 20);
-  if (!name) return null;
+  if (!name || !['castrato', 'sterilizzata'].includes(gender)) return null;
 
   const db = dbLoad();
   const code = generateCaptainCode(name, db.captains);
   const captain = {
     code,
     name,
+    gender,
     createdAt: new Date().toISOString(),
     bestScore: 0,
     bestRank: 'Nessuno',
@@ -92,13 +99,24 @@ function dbCreateCaptain(rawName) {
     act1Unlocked: Boolean(db.pendingAct1Unlock),
     unlockedActs: ['act1'],
     history: [],
-    achievements: {}
+    achievements: {},
+    challengeRecords: {}
   };
   db.pendingAct1Unlock = false;
   db.captains[code] = captain;
   db.activeCaptainCode = code;
   dbSave(db);
   return captain;
+}
+
+function dbUpdateCaptainGender(code, gender) {
+  if (!['castrato', 'sterilizzata'].includes(gender)) return false;
+  const db = dbLoad();
+  const captain = db.captains[code];
+  if (!captain) return false;
+  captain.gender = gender;
+  dbSave(db);
+  return true;
 }
 
 function dbRecordMatch(entry) {
@@ -116,6 +134,59 @@ function dbRecordMatch(entry) {
     stages: Array.isArray(entry.stages) ? entry.stages : []
   });
   if (c.history.length > 30) c.history.length = 30;
+  dbSave(db);
+}
+
+function dbFinalizeLatestMatch(seed, score, rank, bossCleared) {
+  if (state && state.devMode) return false;
+  const db = dbLoad();
+  const c = db.activeCaptainCode ? db.captains[db.activeCaptainCode] : null;
+  const match = (Array.isArray(c?.history) ? c.history : []).find(item => item.seed === seed);
+  if (!match) {
+    console.error('Impossibile aggiornare lo storico: partita CAT-SEALs non trovata.', { seed });
+    return false;
+  }
+
+  const bossStageName = 'Stage 5: Boss Segreto';
+  const stages = (Array.isArray(match.stages) ? match.stages : [])
+    .filter(stage => stage.stage !== bossStageName);
+  const stagePoints = stages.reduce((total, stage) => total + (Number(stage.points) || 0), 0);
+  const bossPoints = score - stagePoints;
+  if (!Number.isFinite(bossPoints) || bossPoints < 0) {
+    console.error('Impossibile aggiornare lo storico: punteggio boss non valido.', { seed, score, stagePoints });
+    return false;
+  }
+  if (bossPoints > 0 || bossCleared) {
+    stages.push({
+      stage: bossStageName,
+      agent: 'CAT-SEALs',
+      points: bossPoints,
+      success: Boolean(bossCleared)
+    });
+  }
+
+  match.score = score;
+  match.rank = rank;
+  match.bossCleared = Boolean(bossCleared);
+  match.stages = stages;
+  dbSave(db);
+  return true;
+}
+
+function dbGetChallengeRecord(seed) {
+  const captain = dbGetActiveCaptain();
+  return Number(captain?.challengeRecords?.[seed]) || 0;
+}
+
+function dbRecordChallenge(seed, score) {
+  if (state && state.devMode) return;
+  const db = dbLoad();
+  const captain = db.activeCaptainCode ? db.captains[db.activeCaptainCode] : null;
+  if (!captain || !seed || !Number.isFinite(score)) return;
+  if (!captain.challengeRecords || typeof captain.challengeRecords !== 'object') {
+    captain.challengeRecords = {};
+  }
+  captain.challengeRecords[seed] = Math.max(Number(captain.challengeRecords[seed]) || 0, score);
   dbSave(db);
 }
 
@@ -212,6 +283,7 @@ function dbExportCaptainToken(captain) {
   const payload = {
     c: captain.code,
     n: captain.name,
+    g: captain.gender || null,
     b: captain.bestScore || 0,
     r: captain.bestRank || 'Nessuno',
     s: captain.secretCleared ? 1 : 0,
@@ -288,6 +360,7 @@ function dbImportCaptainToken(rawToken) {
       const captain = {
         code,
         name: String(p.n).slice(0, 20),
+        gender: ['castrato', 'sterilizzata'].includes(p.g) ? p.g : existing?.gender || null,
         createdAt: existing?.createdAt || new Date().toISOString(),
         bestScore: Math.max(Number(p.b) || 0, existing?.bestScore || 0),
         bestRank: (Number(p.b) || 0) >= (existing?.bestScore || 0) ? (p.r || 'Nessuno') : existing.bestRank,
@@ -296,7 +369,8 @@ function dbImportCaptainToken(rawToken) {
         act1Unlocked: Boolean(p.u) || Boolean(existing?.act1Unlocked),
         unlockedActs: ['act1'],
         history: mergedHist,
-        achievements: mergedAch
+        achievements: mergedAch,
+        challengeRecords: existing?.challengeRecords || {}
       };
       db.captains[captain.code] = captain;
       db.activeCaptainCode = captain.code;

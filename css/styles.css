@@ -13,6 +13,150 @@ html, body {
   overflow-x: hidden;
 }
 
+.story-stage {
+  min-height: 0;
+}
+
+.story-splash-box {
+  flex-shrink: 0;
+}
+
+.story-panel-content {
+  min-height: 0;
+}
+
+.story-controls,
+.tutorial-ready {
+  flex: 0 0 auto;
+}
+
+.hold-card {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hold-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 185, 129, 0.35);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.15s ease-out;
+  pointer-events: none;
+}
+
+/* La durata coincide con HOLD_MS in renderStageSelect */
+.hold-card.is-holding .hold-fill {
+  transform: scaleY(1);
+  transition: transform 0.9s linear;
+}
+
+@media (max-height: 760px) {
+  #app {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  #app > header {
+    margin-bottom: 0.5rem;
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  #app > footer {
+    margin-top: 0.35rem;
+    padding-top: 0.15rem;
+    padding-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .story-screen,
+  .tutorial-screen {
+    gap: 0.5rem;
+  }
+
+  .story-stage {
+    gap: 0.5rem;
+    padding: 0.65rem;
+    border-radius: 1.1rem;
+  }
+
+  .story-stage > div:first-child {
+    padding-bottom: 0.35rem;
+  }
+
+  .story-panel-content {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .story-bubble {
+    min-height: 0 !important;
+    padding: 0.65rem;
+  }
+
+  .story-controls button {
+    min-height: 2.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .tutorial-card {
+    gap: 0.65rem;
+    padding: 0.7rem;
+  }
+
+  .tutorial-card ol {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .tutorial-card ol li {
+    padding: 0.5rem;
+  }
+
+  .tutorial-card > div:last-child {
+    padding: 0.45rem 0.65rem;
+  }
+
+  .tutorial-ready {
+    min-height: 2.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .stage-select-screen {
+    gap: 0.5rem;
+  }
+
+  .stage-select-screen [data-agent] {
+    padding: 0.5rem;
+  }
+
+  .stage-select-screen [data-agent-info] {
+    top: 0.5rem;
+    left: 0.5rem;
+  }
+}
+
+@media (max-height: 620px) {
+  .story-stage {
+    justify-content: flex-start;
+  }
+
+  .story-panel-content {
+    justify-content: center;
+  }
+
+  .tutorial-card {
+    justify-content: flex-start;
+  }
+}
+
 /* Effetto scanline sottile da visore tattico */
 .tactical-bg {
   background-image:
@@ -51,6 +195,109 @@ html, body {
 
 .pop-in {
   animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes captainSlideIn {
+  from { transform: translateY(-24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.captain-slide-in {
+  animation: captainSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes premiettiSlideIn {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.premietti-slide-in {
+  animation: premiettiSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.footer-ticker {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.footer-ticker-track {
+  display: inline-block;
+  min-width: 100%;
+  padding-left: 100%;
+  animation: tickerScroll 20s linear infinite;
+}
+
+@keyframes tickerScroll {
+  to { transform: translateX(-100%); }
+}
+
+@keyframes missionIntro {
+  0%, 100% { opacity: 0; transform: scale(0.95); }
+  15%, 80% { opacity: 1; transform: scale(1); }
+}
+
+.mission-intro {
+  animation: missionIntro 2s ease-in-out both;
+}
+
+.credits-photo {
+  max-width: min(100%, 24rem);
+  max-height: 55dvh;
+  border: 6px solid #f8fafc;
+  border-bottom-width: 18px;
+  border-radius: 4px;
+}
+
+.credits-emoji {
+  position: absolute;
+  top: -4.5rem;
+  font-size: clamp(3.5rem, 14vw, 6rem);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transform: scale(0.4) rotate(var(--tilt, 0deg));
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.credits-emoji.is-visible {
+  opacity: 0.35;
+  transform: scale(1) rotate(var(--tilt, 0deg));
+}
+
+.credits-fade {
+  animation: creditsFade 1.4s ease-in both;
+}
+
+/* Il finale è un unico pulsante a tutto schermo: il bordo di focus non serve */
+#credits-finale:focus-visible {
+  outline: none;
+}
+
+@keyframes creditsFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* La durata coincide con BANNER_MS */
+@keyframes koAlert {
+  0% { opacity: 0; transform: scale(1.4); }
+  8%, 90% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.95); }
+}
+
+.ko-alert {
+  animation: koAlert 4s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ko-alert { animation: none; }
+  .mission-intro { animation: none; }
+  .captain-slide-in { animation: none; }
+  .premietti-slide-in { animation: none; }
+  .credits-emoji { transition: none; }
+  .footer-ticker { overflow-x: auto; }
+  .footer-ticker-track { animation: none; padding-left: 0; }
 }
 
 @keyframes floatPop {

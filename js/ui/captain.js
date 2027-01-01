@@ -14,13 +14,13 @@ function copyToClipboard(text, okMsg) {
 // Schermata di registrazione nuovo Capitano (mostrata dopo l'intro alla prima apertura)
 function renderCaptainSetup(onDone) {
   clearLoops();
-  state.inMission = false;
+  setMissionActive(false);
 
   screenEl.innerHTML = `
-    <div class="flex-1 flex flex-col justify-between gap-3 pop-in">
+    <div class="flex-1 flex flex-col justify-between gap-3 captain-slide-in">
       <div class="flex items-center justify-between px-1">
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 font-mono text-[10px] font-extrabold uppercase tracking-wider">
-          🪪 REGISTRAZIONE CATPITANO
+          🪪 REGISTRAZIONE PROFILO FELINO
         </div>
         <span class="font-mono text-[10px] text-slate-500">CAT-SEALs DB</span>
       </div>
@@ -29,18 +29,18 @@ function renderCaptainSetup(onDone) {
         <div class="text-center">
           <div class="text-4xl mb-2">🪪🐾</div>
           <h2 class="font-mono font-black text-lg text-white uppercase tracking-wide">
-            Identifica il CATpitano
+            Identifica il CATpitano/la CATpitana
           </h2>
           <p class="text-xs text-slate-300 leading-relaxed mt-1.5">
             Inserisci il tuo nome per guidare la squadra <span class="font-mono text-emerald-300">CAT-SEALs</span>.
-            Il sistema genererà il tuo <strong>Codice CATpitano</strong> personale per salvare record e partite!
+            Il sistema genererà il tuo <strong>codice personale</strong> per salvare record e partite!
           </p>
         </div>
 
         <form id="form-new-captain" class="space-y-3">
           <div>
             <label for="input-captain-name" class="block font-mono text-[10px] text-emerald-300 uppercase font-bold mb-1">
-              Nome del CATpitano
+              Nome del player
             </label>
             <input
               id="input-captain-name"
@@ -51,8 +51,18 @@ function renderCaptainSetup(onDone) {
               class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border-2 border-emerald-500/40 focus:border-emerald-400 focus:outline-none text-white font-mono text-sm placeholder:text-slate-600"
             />
           </div>
+          <div>
+            <label for="input-captain-gender" class="block font-mono text-[10px] text-emerald-300 uppercase font-bold mb-1">
+              Come vuoi essere chiamato/a?
+            </label>
+            <select id="input-captain-gender" required class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border-2 border-emerald-500/40 focus:border-emerald-400 focus:outline-none text-white font-mono text-sm">
+              <option value="" selected disabled>Scegli una forma</option>
+              <option value="castrato">Castrato (CATpitano)</option>
+              <option value="sterilizzata">Sterilizzata (CATpitana)</option>
+            </select>
+          </div>
           <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] transition text-slate-950 font-mono font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/20">
-            🪪 Genera Codice CATpitano
+            🪪 Genera il tuo codice
           </button>
         </form>
 
@@ -84,12 +94,18 @@ function renderCaptainSetup(onDone) {
   document.getElementById('form-new-captain').addEventListener('submit', (e) => {
     e.preventDefault();
     const name = nameInput.value.trim();
+    const gender = document.getElementById('input-captain-gender').value;
     if (!name) {
-      showToast('Inserisci il nome del CATpitano!', 'red');
+      showToast('Inserisci il nome del player!', 'red');
       nameInput.focus();
       return;
     }
-    const captain = dbCreateCaptain(name);
+    if (!gender) {
+      showToast('Scegli CATpitano o CATpitana prima di continuare.', 'red');
+      document.getElementById('input-captain-gender').focus();
+      return;
+    }
+    const captain = dbCreateCaptain(name, gender);
     if (captain) {
       renderCaptainBadgeConfirm(captain, onDone);
     }
@@ -110,7 +126,7 @@ function renderCaptainSetup(onDone) {
       showToast(res.error, 'red');
       return;
     }
-    showToast(`Bentornato, CATpitano ${res.captain.name}!`, 'emerald');
+    showToast(`Profilo caricato: ${dbGetCaptainTitle(res.captain)} ${res.captain.name}.`, 'emerald');
     onDone();
   });
 }
@@ -129,7 +145,7 @@ function renderCaptainBadgeConfirm(captain, onDone) {
       <div class="flex-1 flex flex-col justify-center gap-4 terminal-screen border-2 border-emerald-400/70 rounded-3xl p-5 text-center">
         <div class="text-4xl">🎖️🪪</div>
         <div>
-          <div class="font-mono text-[10px] text-emerald-400 uppercase tracking-widest">CATpitano Registrato</div>
+          <div class="font-mono text-[10px] text-emerald-400 uppercase tracking-widest">${dbGetCaptainTitle(captain)} Registrat${captain.gender === 'sterilizzata' ? 'a' : 'o'}</div>
           <h2 class="font-black text-2xl text-white mt-0.5">${captain.name}</h2>
         </div>
 
@@ -165,12 +181,12 @@ function renderCaptainBadgeConfirm(captain, onDone) {
 // Schermata Gestione / Cambio Capitano e Classifica Locale (aperta dalla Home)
 function renderCaptainManager(onBack) {
   clearLoops();
-  state.inMission = false;
+  setMissionActive(false);
   const active = dbGetActiveCaptain();
   const captains = dbListCaptains();
 
   screenEl.innerHTML = `
-    <div class="flex-1 flex flex-col gap-3 pop-in">
+    <div class="flex-1 flex flex-col gap-3 captain-slide-in">
       <div class="flex items-center justify-between px-1">
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-300 font-mono text-[10px] font-extrabold uppercase tracking-wider">
           🪪 DOSSIER CATPITANI
@@ -185,7 +201,7 @@ function renderCaptainManager(onBack) {
         <div class="terminal-screen border-2 border-emerald-500/50 rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="font-mono text-[9px] text-emerald-400 uppercase tracking-widest">CATpitano Attivo</div>
+              <div class="font-mono text-[9px] text-emerald-400 uppercase tracking-widest">Profilo attivo • ${dbGetCaptainTitle(active)}</div>
               <div class="font-black text-lg text-white truncate">${active.name}</div>
               <div class="font-mono text-xs text-amber-300 font-bold mt-0.5 select-all">${active.code}</div>
             </div>
@@ -195,6 +211,19 @@ function renderCaptainManager(onBack) {
               <div class="font-mono text-[10px] text-emerald-300">${active.bestRank}</div>
             </div>
           </div>
+          <form id="form-captain-gender" class="grid grid-cols-[1fr_auto] gap-2 items-end mt-3">
+            <label class="font-mono text-[9px] text-slate-400 uppercase">
+              Identità del player
+              <select id="input-edit-captain-gender" required class="block w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-white text-xs">
+                <option value="" ${active.gender ? '' : 'selected'} disabled>Scegli una forma</option>
+                <option value="castrato" ${active.gender === 'castrato' ? 'selected' : ''}>Castrato (CATpitano)</option>
+                <option value="sterilizzata" ${active.gender === 'sterilizzata' ? 'selected' : ''}>Sterilizzata (CATpitana)</option>
+              </select>
+            </label>
+            <button type="submit" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-[10px] font-extrabold uppercase">
+              Salva
+            </button>
+          </form>
           <div class="grid grid-cols-2 gap-2 mt-3">
             <button id="btn-copy-code" class="py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold uppercase">
               📋 Copia Codice
@@ -219,7 +248,7 @@ function renderCaptainManager(onBack) {
               <button data-select-code="${c.code}" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition ${isCurrent ? 'bg-emerald-500/15 border-emerald-400/60' : 'bg-slate-900/70 hover:bg-slate-800 border-slate-800'}">
                 <div class="min-w-0">
                   <div class="font-bold text-xs text-white truncate">
-                    ${idx === 0 && c.bestScore > 0 ? '🥇 ' : ''}${c.name} ${isCurrent ? '<span class="text-[9px] font-mono text-emerald-300">(ATTIVO)</span>' : ''}
+                    ${idx === 0 && c.bestScore > 0 ? '🥇 ' : ''}${dbGetCaptainTitle(c)} ${c.name} ${isCurrent ? '<span class="text-[9px] font-mono text-emerald-300">(ATTIVO)</span>' : ''}
                   </div>
                   <div class="font-mono text-[10px] text-slate-400">${c.code} • ${c.plays} partite</div>
                 </div>
@@ -233,11 +262,16 @@ function renderCaptainManager(onBack) {
         </div>
       </div>
 
-      <!-- Crea nuovo CATpitano o Accedi con Codice -->
+      <!-- Crea un nuovo profilo o accedi con codice -->
       <div class="grid grid-cols-1 gap-2.5">
-        <form id="form-add-captain" class="bg-cardDark border border-slate-800 rounded-2xl p-3 flex gap-2">
-          <input id="input-add-name" type="text" maxlength="20" autocomplete="off" placeholder="Nuovo CATpitano..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-white font-mono text-xs" />
-          <button type="submit" class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-extrabold uppercase">
+        <form id="form-add-captain" class="bg-cardDark border border-slate-800 rounded-2xl p-3 grid grid-cols-2 gap-2">
+          <input id="input-add-name" type="text" maxlength="20" autocomplete="off" placeholder="Nome player..." class="min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-white font-mono text-xs" />
+          <select id="input-add-gender" required class="min-w-0 px-2 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-white font-mono text-[10px]">
+            <option value="" selected disabled>CATpitano/a?</option>
+            <option value="castrato">Castrato (CATpitano)</option>
+            <option value="sterilizzata">Sterilizzata (CATpitana)</option>
+          </select>
+          <button type="submit" class="col-span-2 shrink-0 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono text-xs font-extrabold uppercase">
             + Crea
           </button>
         </form>
@@ -262,13 +296,23 @@ function renderCaptainManager(onBack) {
       const token = dbExportCaptainToken(active);
       copyToClipboard(token, 'Codice Backup copiato! Usalo su un altro dispositivo.');
     });
+    document.getElementById('form-captain-gender').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const gender = document.getElementById('input-edit-captain-gender').value;
+      if (!dbUpdateCaptainGender(active.code, gender)) {
+        showToast('Impossibile aggiornare l’identità del profilo.', 'red');
+        return;
+      }
+      showToast(`Profilo aggiornato: ${dbGetCaptainTitle({ gender })}.`, 'emerald');
+      renderCaptainManager(onBack);
+    });
   }
 
   document.querySelectorAll('[data-select-code]').forEach(btn => {
     btn.addEventListener('click', () => {
       const c = dbSelectCaptain(btn.dataset.selectCode);
       if (c) {
-        showToast(`CATpitano attivo: ${c.name}`, 'emerald');
+        showToast(`Profilo attivo: ${dbGetCaptainTitle(c)} ${c.name}`, 'emerald');
         renderCaptainManager(onBack);
       }
     });
@@ -277,11 +321,16 @@ function renderCaptainManager(onBack) {
   document.getElementById('form-add-captain').addEventListener('submit', (e) => {
     e.preventDefault();
     const val = document.getElementById('input-add-name').value.trim();
+    const gender = document.getElementById('input-add-gender').value;
     if (!val) {
       showToast('Inserisci un nome!', 'red');
       return;
     }
-    const created = dbCreateCaptain(val);
+    if (!gender) {
+      showToast('Scegli se creare un CATpitano o una CATpitana.', 'red');
+      return;
+    }
+    const created = dbCreateCaptain(val, gender);
     if (created) {
       renderCaptainBadgeConfirm(created, () => renderCaptainManager(onBack));
     }
@@ -299,7 +348,7 @@ function renderCaptainManager(onBack) {
       showToast(res.error, 'red');
       return;
     }
-    showToast(res.mode === 'import' ? `Profilo ${res.captain.name} importato!` : `CATpitano attivo: ${res.captain.name}`, 'emerald');
+    showToast(res.mode === 'import' ? `Profilo ${dbGetCaptainTitle(res.captain)} ${res.captain.name} importato!` : `Profilo attivo: ${dbGetCaptainTitle(res.captain)} ${res.captain.name}`, 'emerald');
     renderCaptainManager(onBack);
   });
 }

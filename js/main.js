@@ -46,13 +46,20 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 // Chiede conferma prima di un refresh/chiusura accidentale durante una missione
 window.addEventListener('beforeunload', (e) => {
   if (state.inMission && !state.devMode) {
+    saveActiveMission();
     e.preventDefault();
     e.returnValue = '';
   }
 });
 
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveActiveMission();
+});
+window.addEventListener('pagehide', saveActiveMission);
+
 document.getElementById('btn-exit-cancel').addEventListener('click', closeExitModal);
 document.getElementById('btn-exit-confirm').addEventListener('click', () => {
+  saveActiveMission();
   closeExitModal();
   if (state.devMode) {
     renderDevMenu();
@@ -74,20 +81,50 @@ document.addEventListener('keydown', (e) => {
 document.getElementById('btn-home').addEventListener('click', () => {
   if (state.inMission) {
     openExitModal();
-  } else {
+  } else if (state.devMode) {
+    exitDevAdmin();
+  } else if (!document.getElementById('home-screen')) {
     renderHome();
   }
 });
 
-// Audio & Musica toggle + sblocco Web Audio al primo gesto utente + Easter Egg Morgatta
+// Impostazioni audio + sblocco Web Audio al primo gesto utente + Easter Egg Morgatta
+const audioSettings = document.getElementById('audio-settings');
+const settingsButton = document.getElementById('btn-settings');
+const settingsPanel = document.getElementById('audio-settings-panel');
 const musicToggleBtn = document.getElementById('btn-music-toggle');
 const audioToggleBtn = document.getElementById('btn-audio-toggle');
+const creditsBtn = document.getElementById('btn-settings-credits');
+function closeAudioSettings() {
+  settingsPanel.classList.add('hidden');
+  settingsButton.setAttribute('aria-expanded', 'false');
+}
+settingsButton.addEventListener('click', () => {
+  const opening = settingsPanel.classList.contains('hidden');
+  settingsPanel.classList.toggle('hidden', !opening);
+  settingsButton.setAttribute('aria-expanded', String(opening));
+  // Premio per chi ha battuto Trumper; nascosto in missione per non coprire i minigiochi
+  creditsBtn.classList.toggle('hidden', state.inMission || !loadSave().secretCleared);
+});
+creditsBtn.addEventListener('click', () => {
+  closeAudioSettings();
+  const previousTrack = AudioEngine.getTrack();
+  renderCredits(() => setMusic(previousTrack));
+});
+document.addEventListener('click', (e) => {
+  if (!audioSettings.contains(e.target)) closeAudioSettings();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !settingsPanel.classList.contains('hidden')) {
+    closeAudioSettings();
+    settingsButton.focus();
+  }
+});
 if (musicToggleBtn && typeof AudioEngine !== 'undefined') {
   const syncMusicBtn = () => {
     const off = AudioEngine.isMusicMuted();
-    musicToggleBtn.textContent = off ? '🎵' : '🎵';
-    musicToggleBtn.classList.toggle('opacity-40', off);
-    musicToggleBtn.classList.toggle('line-through', off);
+    musicToggleBtn.textContent = `🎵 Musica: ${off ? 'spenta' : 'attiva'}`;
+    musicToggleBtn.setAttribute('aria-pressed', String(!off));
   };
   syncMusicBtn();
   musicToggleBtn.addEventListener('click', () => {
@@ -97,10 +134,15 @@ if (musicToggleBtn && typeof AudioEngine !== 'undefined') {
   });
 }
 if (audioToggleBtn && typeof AudioEngine !== 'undefined') {
-  audioToggleBtn.textContent = AudioEngine.isMuted() ? '🔇' : '🔊';
+  const syncAudioBtn = () => {
+    const off = AudioEngine.isMuted();
+    audioToggleBtn.textContent = `${off ? '🔇' : '🔊'} Audio: ${off ? 'spento' : 'attivo'}`;
+    audioToggleBtn.setAttribute('aria-pressed', String(!off));
+  };
+  syncAudioBtn();
   audioToggleBtn.addEventListener('click', () => {
-    const isMuted = AudioEngine.toggleMute();
-    audioToggleBtn.textContent = isMuted ? '🔇' : '🔊';
+    AudioEngine.toggleMute();
+    syncAudioBtn();
   });
 }
 let morgaPokeCount = 0;
@@ -109,6 +151,7 @@ document.addEventListener('pointerdown', (e) => {
   // Easter egg Morgatta: soffia OGNI VOLTA che tocchi il suo avatar!
   if (e.target && e.target.closest && e.target.closest('[data-morga-avatar]')) {
     if (typeof sfx === 'function') sfx('hiss');
+    if (typeof haptic === 'function') haptic('hit', { silent: true });
     morgaPokeCount++;
     if (morgaPokeCount >= 5 && typeof unlockPremietto === 'function') {
       unlockPremietto('morga_whisperer');
@@ -123,7 +166,7 @@ document.addEventListener('pointerdown', (e) => {
   }
 }, { passive: true });
 
-// Easter-egg Admin: 7 tap in 2 secondi sulla zampa 🐾 in alto a sinistra
+// Easter-egg Admin: 5 tap in 2 secondi sulla zampa 🐾
 (function initPawAdminTrigger() {
   const pawEl = document.getElementById('btn-paw-secret');
   const modal = document.getElementById('dev-auth-modal');
@@ -154,7 +197,7 @@ document.addEventListener('pointerdown', (e) => {
     const now = Date.now();
     taps = taps.filter(t => now - t <= 2000);
     taps.push(now);
-    if (taps.length >= 7) {
+    if (taps.length >= 5) {
       taps = [];
       if (typeof haptic === 'function') haptic('hit');
       openDevAuth();

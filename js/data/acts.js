@@ -7,14 +7,17 @@ const ACTS = [
     title: 'Atto 1: Operazione Marzo USA',
     subtitle: 'Salva Brina dalla pizza all’ananas!',
     accessPassword: 'p4st1s0p4s0',
-    secretUnlockScore: 1500,
+    secretUnlockScore: 2000,
     unlockedByDefault: true,
     eventsPool: [
-      'Un collega americano ha appena gridato "Let\'s order Hawaiian!"',
-      'Il volo per gli USA ha turbolenze: la pizza vola ovunque!',
-      'Allarme dogana: qualcuno ha nascosto un ananas nel borsone da volley!',
-      'Offerta shock in palestra USA: 2x1 sulla pizza con ananas e bacon.',
-      'Brina ha appena chiesto: "Ma davvero l\'ananas è così male?"'
+      { stageId: 's1', text: 'Allarme dogana: il borsone di Brina contiene un’anomalia tropicale.' },
+      { stageId: 's1', text: 'Il nastro bagagli accelera: la squadra ha poco tempo per trovare l’intruso.' },
+      { stageId: 's2', text: 'Turbolenza sull’Atlantico: una fetta hawaiana sfreccia in cabina!' },
+      { stageId: 's2', text: 'Lo steward avanza col carrello: ogni schiacciata deve essere precisa.' },
+      { stageId: 's3', text: 'Pioggia di ananas in palestra: la Margherita è nella zona d’impatto.' },
+      { stageId: 's3', text: 'Tra i bersagli sono finite le provviste della squadra: occhi aperti!' },
+      { stageId: 's4', text: 'Brina avvicina la fetta alla bocca: è l’ultima occasione per fermarla.' },
+      { stageId: 's4', text: 'La Hawaiian Special fuma sul tavolo: ogni esitazione avvicina il morso.' }
     ],
     stages: [
       {
@@ -29,8 +32,8 @@ const ACTS = [
       {
         id: 's2',
         type: 'volley_tap',
-        title: 'Stage 2: La Schiacciata in Volo',
-        objective: 'Sul volo verso gli USA servono pizza hawaiana! Metti a segno 10 murate centrando la zona dorata ★ o verde. Ogni errore costa -50 pt!',
+        title: 'Stage 2: Turbolenza Hawaiana',
+        objective: 'Sul volo verso gli USA servono pizza hawaiana! Metti a segno 10 murate centrando la zona dorata ★ o verde. Più sei veloce, più punti fai. Ogni errore costa -50 pt!',
         bestStat: 'speed',
         bestStatLabel: 'Velocità',
         basePoints: 220
@@ -38,7 +41,7 @@ const ACTS = [
       {
         id: 's3',
         type: 'catch',
-        title: 'Stage 3: Imboscata in Palestra USA',
+        title: 'Stage 3: Imboscata a Bordo Campo',
         objective: 'Gli ananas 🍍 piovono all’improvviso sulla pizza di Brina! Distruggili al volo prima che cadano sulla Margherita, ed evita i croccantini 🥩!',
         bestStat: 'force',
         bestStatLabel: 'Forza/Morsi',
@@ -47,7 +50,7 @@ const ACTS = [
       {
         id: 's4',
         type: 'qte',
-        title: 'Stage 4: Il Grande Blocco di Brina',
+        title: 'Stage 4: Il Morso Proibito',
         objective: 'Brina sta portando la fetta alla bocca! Replica le 5 sequenze di mosse feline per respingere la pizza prima del morso fatale!',
         bestStat: 'charisma',
         bestStatLabel: 'Carisma/Soffio',
@@ -57,7 +60,7 @@ const ACTS = [
     secretBoss: {
       id: 'trumper',
       name: 'Cat-President Trumper',
-      title: 'ALLARME CASA BIANCA',
+      title: 'Il Decreto Pay-per-Bite',
       desc: 'Cat-President Trumper vuole firmare il decreto "PAY-PER-BITE": pagare i croccantini in base a quanto si mangia! Un disastro totale per questi 4 pozzi senza fondo (soprattutto la Morga!).',
       decreeName: 'Decreto Pay-per-Bite'
     }

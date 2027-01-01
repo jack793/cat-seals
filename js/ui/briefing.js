@@ -14,7 +14,7 @@ function renderBriefing(onComplete) {
     return `
       <div class="bg-slate-900/90 border ${agent.borderClass} rounded-xl p-2.5 flex flex-col gap-2">
         <div class="flex items-start gap-2">
-          ${renderAgentAvatar(agent, 'w-11 h-11')}
+          <div data-dialogue-avatar>${renderAgentAvatar(agent, 'w-11 h-11')}</div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between gap-1">
               <span class="font-black text-xs text-white truncate">${agent.name}</span>
@@ -37,7 +37,7 @@ function renderBriefing(onComplete) {
       code: 'FILE 01 // OBIETTIVO',
       title: 'TRASMISSIONE TOP SECRET',
       prompt: '> ACCESSO CONSENTITO. BENVENUTO NEL BRIEFING CAT-SEALs.',
-      text: 'Buongiorno, Agente. La tua missione, se deciderai di accettarla: affrontare 4 operazioni negli USA per impedire a Brina di mangiare pizza all’ananas. Scegli l’agente giusto per ogni prova e accumula punti!',
+      text: 'Buongiorno, Agente. La tua missione, se deciderai di accettarla: affrontare 4 operazioni negli USA per impedire a Brina di mangiare pizza all’ananas. Scegli l’agente giusto e, prima di ogni prova, decidi se affrontare l’evento con prudenza o rischiare per più punti. Le vittorie riveleranno informazioni utili per il boss!',
       cta: 'Decritta Statistiche ▶',
       visualHtml: `
         <div class="grid grid-cols-3 gap-2">
@@ -53,15 +53,16 @@ function renderBriefing(onComplete) {
           </div>
           <div class="bg-slate-900/90 border border-sky-400/40 rounded-xl p-2.5 text-center">
             <div class="text-lg">🎖️</div>
-            <div class="font-mono font-extrabold text-xs text-sky-300 mt-0.5">4 GRADI</div>
-            <div class="text-[10px] text-slate-400 mt-0.5">Recluta → Leggenda</div>
+            <div class="font-mono font-extrabold text-xs text-sky-300 mt-0.5">5 GRADI</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Da Gattino a Miaestà</div>
           </div>
         </div>
         <div class="bg-slate-900/70 border border-slate-800 rounded-xl px-2.5 py-2 font-mono text-[9.5px] text-slate-300 flex flex-wrap items-center justify-between gap-1">
-          <span>Recluta: <strong class="text-slate-200">&lt;1000</strong></span>
-          <span>Agente: <strong class="text-emerald-300">1000+</strong></span>
-          <span>Scelto: <strong class="text-sky-300">1250+</strong></span>
+          <span>Gattino: <strong class="text-slate-200">&lt;1000</strong></span>
+          <span>Zampante: <strong class="text-emerald-300">1000+</strong></span>
+          <span>Purr-scelto: <strong class="text-sky-300">1250+</strong></span>
           <span>Leggenda: <strong class="text-amber-300">1500+</strong></span>
+          <span>Miaestà: <strong class="text-yellow-200">2000+</strong></span>
         </div>
       `
     },
@@ -79,15 +80,15 @@ function renderBriefing(onComplete) {
           </div>
           <div class="bg-slate-900/90 border border-sky-400/40 rounded-xl p-2.5">
             <div class="font-mono font-extrabold text-[11px] text-sky-300">⚡ VELOCITÀ</div>
-            <p class="text-[10px] text-slate-300 mt-1 leading-snug">Zona verde più larga e barra più stabile nella <strong>Schiacciata in Volo</strong> (Stage 2).</p>
+            <p class="text-[10px] text-slate-300 mt-1 leading-snug">Zona verde più larga e barra più stabile in <strong>Turbolenza Hawaiana</strong> (Stage 2).</p>
           </div>
           <div class="bg-slate-900/90 border border-rose-400/40 rounded-xl p-2.5">
             <div class="font-mono font-extrabold text-[11px] text-rose-300">💪 FORZA / MORSI</div>
-            <p class="text-[10px] text-slate-300 mt-1 leading-snug">Più punti per ogni ananas abbattuto in <strong>Palestra USA</strong> (Stage 3).</p>
+            <p class="text-[10px] text-slate-300 mt-1 leading-snug">Più punti per ogni ananas abbattuto in <strong>Imboscata a Bordo Campo</strong> (Stage 3).</p>
           </div>
           <div class="bg-slate-900/90 border border-purple-400/40 rounded-xl p-2.5">
             <div class="font-mono font-extrabold text-[11px] text-purple-300">😈 CARISMA / SOFFIO</div>
-            <p class="text-[10px] text-slate-300 mt-1 leading-snug">Barra più veloce nel <strong>Grande Blocco</strong> (Stage 4) e bersagli più lenti in Stage 3.</p>
+            <p class="text-[10px] text-slate-300 mt-1 leading-snug">Barra più veloce ne <strong>Il Morso Proibito</strong> (Stage 4) e bersagli più lenti in Stage 3.</p>
           </div>
         </div>
       `
@@ -102,12 +103,12 @@ function renderBriefing(onComplete) {
         <div class="grid grid-cols-2 gap-2">
           ${miniAgentCard(
             gigio,
-            'Rallenta il tempo (+10s Bagagli, +1.5s Blocco, volo lento) e ×1.5 punti se vince!',
-            'Velocità 1 e Forza 2: fatica nelle prove di riflessi puri (na volta nessun Geko gli scappava, ora gli dormono in parte).'
+            'Rallenta il tempo (+10s Bagagli, +1.5s Blocco, volo lento) e può ottenere ×1.5 punti.',
+            'Velocità 1 e Forza 2: fatica nelle prove di riflessi puri (una volta nessun Geco gli scappava, ora gli dormono in parte).'
           )}
           ${miniAgentCard(
             niko,
-            'Velocità 5: riflessi lampo, imbattibile nella Schiacciata in Volo.',
+            'Velocità 5: riflessi lampo, imbattibile in Turbolenza Hawaiana.',
             'Saggezza 2 e ×1.1 punti: meno tempo nel controllo Bagagli, ma tutto il giorno per giocare.'
           )}
         </div>
@@ -123,7 +124,7 @@ function renderBriefing(onComplete) {
         <div class="grid grid-cols-2 gap-2">
           ${miniAgentCard(
             morga,
-            'Carisma 5, +3s in Palestra USA e ×1.3 punti: seconda solo al Boss.',
+            'Carisma 5, +3s in Palestra USA e può ottenere ×1.3 punti.',
             'Statistiche medie su Saggezza e Velocità (3): nessun picco rapido, ma ti soffia anche solo per salutarti.'
           )}
           ${miniAgentCard(
@@ -138,14 +139,14 @@ function renderBriefing(onComplete) {
       code: 'FILE 05 // STRATEGIA',
       title: 'BONUS RISCHIO & MOLTIPLICATORI',
       prompt: '> CALCOLO PROBABILITÀ DI SUCCESSO...',
-      text: 'Vuoi puntare al grado Leggenda? Osa! Se mandi in campo un agente con statistica bassa per quella missione, la prova è più dura ma in caso di vittoria incassi un ricco BONUS RISCHIO — moltiplicato anche dal tratto dell’agente!',
+      text: 'Con un agente ideale (statistica 4–5) la prova è più facile, ma non ricevi bonus rischio né moltiplicatore. Con statistica 1–3, se vinci ottieni il bonus rischio e il moltiplicatore dell’agente. Nel boss il moltiplicatore si applica normalmente.',
       cta: 'Ultimo Messaggio ▶',
       visualHtml: `
         <div class="space-y-2">
           <div class="flex items-center justify-between bg-slate-900/90 border border-emerald-500/40 rounded-xl px-3 py-2">
             <div>
               <div class="font-mono font-bold text-xs text-emerald-300">STAT 4–5 • SCELTA SICURA</div>
-              <div class="text-[10px] text-slate-400">Missione più facile, nessun rischio</div>
+              <div class="text-[10px] text-slate-400">Nessun bonus rischio, moltiplicatore ×1.0</div>
             </div>
             <span class="font-mono font-black text-xs text-slate-400">+0 PTS</span>
           </div>
@@ -420,18 +421,22 @@ function renderBriefing(onComplete) {
 
   prevBtn.addEventListener('click', goPrev);
   nextBtn.addEventListener('click', advance);
-  terminalEl.addEventListener('click', advance);
+  terminalEl.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-dialogue-avatar]')) advance();
+  });
 
   // Swipe laterale mobile per andare avanti/indietro nei file del Briefing
   let brTouchX = 0;
   let brTouchY = 0;
+  let brTouchOnAvatar = false;
   terminalEl.addEventListener('touchstart', (e) => {
     if (!e.touches.length) return;
+    brTouchOnAvatar = Boolean(e.target.closest('[data-dialogue-avatar]'));
     brTouchX = e.touches[0].clientX;
     brTouchY = e.touches[0].clientY;
   }, { passive: true });
   terminalEl.addEventListener('touchend', (e) => {
-    if (!e.changedTouches.length || isSelfDestructing) return;
+    if (!e.changedTouches.length || isSelfDestructing || brTouchOnAvatar) return;
     const dx = e.changedTouches[0].clientX - brTouchX;
     const dy = e.changedTouches[0].clientY - brTouchY;
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {

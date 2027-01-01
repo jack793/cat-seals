@@ -80,8 +80,46 @@ const AudioEngine = (() => {
     src.stop(now + dur + 0.02);
   }
 
+  // "E4 . G#2" -> frequenze in Hz ('.' = pausa)
+  function notes(score) {
+    const semitones = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 };
+    return score.trim().split(/\s+/).map(n => {
+      if (n === '.') return 0;
+      const shift = n[1] === '#' ? 1 : n[1] === 'b' ? -1 : 0;
+      const octave = Number(n[n.length - 1]);
+      return 440 * Math.pow(2, (semitones[n[0]] + shift) / 12 + octave - 4);
+    });
+  }
+
+  function meow(gain) {
+    tone(620, 0.2, { type: 'triangle', gain, slideTo: 1000 });
+    tone(1000, 0.4, { type: 'triangle', gain, delay: 0.17, slideTo: 480 });
+  }
+
   // Pattern musicali (frequenze in Hz, 0 = pausa)
   const TRACKS = {
+    // Titoli di coda: swing felino in Do, basso che cammina e miagolio a fine frase
+    credits: {
+      tempoMs: 210,
+      swing: 0.3,
+      meows: [62, 126],
+      bass: notes(`
+        C2 . E2 . G2 . A2 .   A2 . C3 . E3 . C#3 .   D3 . F2 . A2 . Ab2 .   G2 . B2 . D3 . B2 .
+        C2 . E2 . G2 . A2 .   A2 . C3 . E3 . C#3 .   D3 . A2 . G2 . B2 .    C3 . G2 . C2 . . .
+        F2 . A2 . C3 . A2 .   F2 . Ab2 . C3 . Ab2 .  E2 . G2 . C3 . G2 .    A2 . C#3 . E3 . C#3 .
+        D2 . F#2 . A2 . C3 .  G2 . B2 . D3 . F3 .    C3 . A2 . D3 . G2 .    C3 . G2 . C2 . . .
+      `),
+      lead: notes(`
+        E5 . G5 A5 . G5 E5 .   C5 . E5 . A4 . . .    D5 . F5 A5 . F5 D5 .   G5 F#5 G5 . B4 . . .
+        E5 . G5 A5 . C6 A5 .   G5 . E5 . C5 . . .    D5 E5 F5 . D5 . B4 .   C5 . . . . . . .
+        A5 . . F5 A5 . C6 .    Ab5 . . F5 Ab5 . C6 . G5 . . E5 G5 . C6 .    A5 G5 E5 . C#5 . . .
+        D5 . F#5 . A5 . C6 .   B5 . G5 . F5 . D5 .   E5 G5 A5 . F5 . D5 .   C5 . E5 . C6 . . .
+      `),
+      bassGain: 0.075,
+      leadGain: 0.038,
+      bassType: 'triangle',
+      leadType: 'triangle'
+    },
     // Home / Base Segreta CAT-SEALs: Spy-Noir sotterraneo, basso caldo + ping radar
     menu: {
       tempoMs: 310,
@@ -139,6 +177,15 @@ const AudioEngine = (() => {
       bassType: 'sawtooth',
       leadType: 'triangle'
     },
+    signal: {
+      tempoMs: 205,
+      bass: [82.4, 0, 123.5, 0, 98, 0, 110, 0, 82.4, 0, 123.5, 0, 146.8, 0, 110, 0],
+      lead: [329.6, 0, 392, 0, 440, 392, 0, 329.6, 293.7, 0, 349.2, 0, 440, 392, 329.6, 0],
+      bassGain: 0.045,
+      leadGain: 0.025,
+      bassType: 'triangle',
+      leadType: 'sine'
+    },
     boss: {
       tempoMs: 150,
       bass: [92.5, 92.5, 110, 92.5, 123.5, 92.5, 138.6, 123.5, 92.5, 92.5, 110, 123.5, 146.8, 138.6, 123.5, 110],
@@ -174,12 +221,17 @@ const AudioEngine = (() => {
       const b = tr.bass[stepIdx % tr.bass.length];
       const l = tr.lead[stepIdx % tr.lead.length];
       if (b) tone(b, tr.tempoMs / 1000 * 0.88, { type: tr.bassType || 'sawtooth', gain: tr.bassGain });
-      if (l) tone(l, tr.tempoMs / 1000 * 0.82, { type: tr.leadType || 'square', gain: tr.leadGain });
+      // Swing: le note in levare arrivano un filo in ritardo
+      const delay = tr.swing && stepIdx % 2 ? tr.tempoMs / 1000 * tr.swing : 0;
+      if (l) tone(l, tr.tempoMs / 1000 * 0.82, { type: tr.leadType || 'square', gain: tr.leadGain, delay });
+      if (tr.meows?.includes(stepIdx % tr.lead.length)) meow(tr.leadGain);
       stepIdx++;
     }, tr.tempoMs);
   }
 
   function playMusic(trackName) {
+    // null = silenzio (nessun brano da riavviare al prossimo tocco)
+    if (!trackName) stopMusic();
     if (currentTrack === trackName && musicTimer) return;
     currentTrack = trackName;
     stepIdx = 0;
@@ -282,6 +334,22 @@ const AudioEngine = (() => {
       g2.connect(c.destination);
       src2.start(now);
       src2.stop(now + dur + 0.02);
+    } else if (kind === 'heartbeat') {
+      tone(72, 0.16, { type: 'sine', gain: 0.3, slideTo: 40 });
+      tone(62, 0.2, { type: 'sine', gain: 0.24, delay: 0.24, slideTo: 34 });
+    } else if (kind === 'missionStart') {
+      // Entrata in missione: rotore che accelera, due colpi di tamburo e squillo tattico
+      [0, 0.09, 0.17, 0.24, 0.3, 0.35].forEach((delay, i) => {
+        noiseBurst(0.05, { gain: 0.05 + i * 0.012, delay, filterFreq: 500 + i * 180 });
+      });
+      tone(180, 0.6, { type: 'sawtooth', gain: 0.05, slideTo: 720 });
+      [0.5, 0.74].forEach(delay => {
+        tone(120, 0.3, { type: 'triangle', gain: 0.28, delay, slideTo: 38 });
+        noiseBurst(0.18, { gain: 0.16, delay, filterFreq: 380 });
+      });
+      [392, 587.3, 784].forEach((f, i) => {
+        tone(f, 0.75, { type: 'sawtooth', gain: 0.045, delay: 0.98 + i * 0.05 });
+      });
     } else if (kind === 'bossLaugh') {
       // Risata malefica MUA-HA-HA-HA di Cat-President Trumper!
       const notes = [295, 255, 225, 190, 155];
@@ -299,6 +367,7 @@ const AudioEngine = (() => {
 
   function isMuted() { return muted; }
   function isMusicMuted() { return musicMuted; }
+  function getTrack() { return currentTrack; }
 
   function toggleMute() {
     muted = !muted;
@@ -326,7 +395,7 @@ const AudioEngine = (() => {
     return musicMuted;
   }
 
-  return { playMusic, stopMusic, playSfx, toggleMute, isMuted, toggleMusicMute, isMusicMuted, unlockFromGesture };
+  return { playMusic, stopMusic, getTrack, playSfx, toggleMute, isMuted, toggleMusicMute, isMusicMuted, unlockFromGesture };
 })();
 
 function sfx(kind) {

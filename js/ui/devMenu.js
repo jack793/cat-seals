@@ -1,16 +1,17 @@
 /*************************************************************************
  * UI DEV MENU — Profilo Agente-DEV (ADMIN) Sandbox Test (Zero salvataggi)
  *************************************************************************/
-const DEV_ADMIN_CODE = '99999';
+const DEV_ADMIN_CODE = '9999';
 
 function pickRandomAgent() {
   return ROSTER[Math.floor(Math.random() * ROSTER.length)];
 }
 
 function enterDevAdmin() {
+  if (!requireRegisteredCaptain(enterDevAdmin)) return;
   clearLoops();
   state.devMode = true;
-  state.inMission = false;
+  setMissionActive(false);
   state.score = 0;
   updateHUD();
   showToast('🛠️ Accesso Agente-DEV (ADMIN) attivo — Nessun dato salvato', 'gold');
@@ -20,16 +21,17 @@ function enterDevAdmin() {
 function exitDevAdmin() {
   clearLoops();
   state.devMode = false;
-  state.inMission = false;
+  setMissionActive(false);
   state.score = 0;
   updateHUD();
   renderHome();
 }
 
 function launchDevStage(stage) {
+  if (!requireRegisteredCaptain(() => launchDevStage(stage))) return;
   clearLoops();
   state.devMode = true;
-  state.inMission = true;
+  setMissionActive(true);
   state.actId = 'act1';
   state.seedStr = generateSeedCode();
   state.rng = mulberry32(xmur3(state.seedStr)());
@@ -39,9 +41,9 @@ function launchDevStage(stage) {
 
   const onDevFinish = (rawScore, success, summaryText) => {
     clearLoops();
-    state.inMission = false;
+    setMissionActive(false);
     const riskBonus = success ? getRiskBonus(agent, stage) : 0;
-    const mult = success ? agent.scoreMultiplier : 1;
+    const mult = getStageScoreMultiplier(agent, stage, success);
     const simulatedPoints = Math.round((rawScore + riskBonus) * mult);
 
     screenEl.innerHTML = `
@@ -92,9 +94,10 @@ function launchDevStage(stage) {
 }
 
 function launchDevBoss() {
+  if (!requireRegisteredCaptain(launchDevBoss)) return;
   clearLoops();
   state.devMode = true;
-  state.inMission = true;
+  setMissionActive(true);
   state.banishedBossAgentId = null;
   state.actId = 'act1';
   state.seedStr = generateSeedCode();
@@ -105,7 +108,7 @@ function launchDevBoss() {
 function renderDevMenu() {
   clearLoops();
   state.devMode = true;
-  state.inMission = false;
+  setMissionActive(false);
   closeExitModal();
 
   const act = ACTS[0];
@@ -140,7 +143,7 @@ function renderDevMenu() {
       <!-- Tutti i Livelli Giocabili -->
       <div class="bg-cardDark border border-slate-800 rounded-2xl p-3.5 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="font-mono text-xs font-bold text-emerald-300 uppercase">🎮 Minigiochi &amp; Boss (Agente Random 🎲)</span>
+          <span class="font-mono text-xs font-bold text-emerald-300 uppercase">🎮 Test livelli (Agente Random 🎲)</span>
           <span class="font-mono text-[10px] text-slate-500">5 livelli</span>
         </div>
 
@@ -159,7 +162,7 @@ function renderDevMenu() {
 
           <button id="btn-dev-boss" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-red-950/50 hover:bg-red-950/80 active:scale-[0.99] transition border border-red-500/50">
             <div class="min-w-0">
-              <div class="font-mono font-bold text-xs text-red-200 truncate">🔥 Stage 5 (Boss Completo): ${act.secretBoss.name}</div>
+              <div class="font-mono font-bold text-xs text-red-200 truncate">🔥 Stage 5: ${act.secretBoss.title}</div>
               <div class="font-mono text-[10px] text-red-300/80">4 Fasi: 🚀 Cannone • 💣 Puzzle 5×5 • 🐍 Snake • ⚔️ RPG</div>
             </div>
             <span class="shrink-0 px-2.5 py-1 rounded-lg bg-red-500/25 border border-red-400/60 text-red-200 font-mono text-[10px] font-extrabold uppercase">
@@ -189,6 +192,9 @@ function renderDevMenu() {
           <button id="btn-dev-briefing" class="py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 font-mono text-[10px] font-bold uppercase">
             📟 Briefing
           </button>
+          <button id="btn-dev-credits" class="py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold uppercase">
+            🎬 Credits
+          </button>
           ${storyKeys.map(k => `
             <button data-dev-story="${k}" class="py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[10px] font-bold uppercase">
               📖 ${k}
@@ -210,23 +216,27 @@ function renderDevMenu() {
 
   document.getElementById('btn-dev-boss').addEventListener('click', launchDevBoss);
   document.getElementById('btn-dev-bomb').addEventListener('click', () => {
-    state.devMode = true; state.inMission = true; state.rng = mulberry32(xmur3(generateSeedCode())());
+    if (!requireRegisteredCaptain(renderDevMenu)) return;
+    state.devMode = true; setMissionActive(true); state.rng = mulberry32(xmur3(generateSeedCode())());
     const a = pickRandomAgent();
     showToast(`🎲 Test Fase 2 con ${a.name}`, 'gold');
     runBossBombPuzzlePhase(a, 440, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
   });
   document.getElementById('btn-dev-snake').addEventListener('click', () => {
-    state.devMode = true; state.inMission = true; state.rng = mulberry32(xmur3(generateSeedCode())());
+    if (!requireRegisteredCaptain(renderDevMenu)) return;
+    state.devMode = true; setMissionActive(true); state.rng = mulberry32(xmur3(generateSeedCode())());
     const a = pickRandomAgent();
     showToast(`🎲 Test Fase 3 con ${a.name}`, 'gold');
     runBossSnakePhase(a, 380, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
   });
   document.getElementById('btn-dev-rpg').addEventListener('click', () => {
-    state.devMode = true; state.inMission = true; state.rng = mulberry32(xmur3(generateSeedCode())());
+    if (!requireRegisteredCaptain(renderDevMenu)) return;
+    state.devMode = true; setMissionActive(true); state.rng = mulberry32(xmur3(generateSeedCode())());
     const a = pickRandomAgent();
     showToast(`🎲 Test Fase 4 RPG con Comandante ${a.name}`, 'gold');
     runBossRpgPhase(a, 320, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
   });
+  document.getElementById('btn-dev-credits').addEventListener('click', () => renderCredits(() => {}));
   document.getElementById('btn-dev-briefing').addEventListener('click', () => renderBriefing(renderDevMenu));
 
   document.querySelectorAll('[data-dev-story]').forEach(btn => {

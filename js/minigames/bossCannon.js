@@ -58,21 +58,35 @@ function getTrumperMiniSvg(sizeClass = 'w-12 h-12') {
     <div class="${sizeClass} rounded-xl border-2 border-red-500/80 bg-slate-950 overflow-hidden shrink-0">
       <svg viewBox="0 0 64 64" class="w-full h-full block" aria-label="Cat-President Trumper">
         <rect width="64" height="64" fill="#1e1b4b"/>
-        <rect x="0" y="0" width="64" height="6" fill="#dc2626" opacity="0.7"/>
-        <rect x="0" y="10" width="64" height="4" fill="#dc2626" opacity="0.45"/>
-        <polygon points="14,28 19,11 29,22" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/>
-        <polygon points="50,28 45,11 35,22" fill="#f59e0b" stroke="#78350f" stroke-width="1.5"/>
-        <rect x="14" y="20" width="36" height="27" rx="8" fill="#fb923c" stroke="#78350f" stroke-width="1.5"/>
-        <path d="M12 22 C16 8, 42 7, 53 19 C44 18, 30 22, 12 22 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
-        <line x1="20" y1="29" x2="28" y2="32" stroke="#451a03" stroke-width="2.2" stroke-linecap="round"/>
-        <line x1="44" y1="29" x2="36" y2="32" stroke="#451a03" stroke-width="2.2" stroke-linecap="round"/>
-        <circle cx="24" cy="34" r="2.6" fill="#0f172a"/>
-        <circle cx="40" cy="34" r="2.6" fill="#0f172a"/>
-        <polygon points="29,38 35,38 32,41" fill="#f43f5e"/>
-        <path d="M27 43 Q32 40 37 43" fill="none" stroke="#451a03" stroke-width="1.8" stroke-linecap="round"/>
-        <rect x="10" y="47" width="44" height="17" rx="4" fill="#1e3a8a" stroke="#ef4444" stroke-width="1.5"/>
-        <polygon points="25,47 39,47 32,57" fill="#f8fafc"/>
-        <polygon points="30,48 34,48 35,64 29,64" fill="#ef4444"/>
+        <rect width="64" height="5" fill="#dc2626" opacity="0.7"/>
+        <rect y="9" width="64" height="4" fill="#dc2626" opacity="0.45"/>
+        <!-- Giacca, camicia e cravattona -->
+        <path d="M8 64 Q10 47 24 46 L40 46 Q54 47 56 64 Z" fill="#1e3a8a"/>
+        <polygon points="24,46 40,46 32,58" fill="#f8fafc"/>
+        <polygon points="30,51 34,51 36,64 28,64" fill="#ef4444"/>
+        <!-- Orecchie a punta -->
+        <path d="M10 30 L9 5 L28 18 Z" fill="#fb923c" stroke="#7c2d12" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M54 30 L55 5 L36 18 Z" fill="#fb923c" stroke="#7c2d12" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M13 23 L12.5 11 L22 18 Z" fill="#fda4af"/>
+        <path d="M51 23 L51.500 11 L42 18 Z" fill="#fda4af"/>
+        <!-- Muso tondo con guance pelose -->
+        <path d="M32 16 C47 16 53 26 52 35 L57 38 L51 40 L55 44 L47 44 C43 49 38 51 32 51 C26 51 21 49 17 44 L9 44 L13 40 L7 38 L12 35 C11 26 17 16 32 16 Z" fill="#fb923c" stroke="#7c2d12" stroke-width="1.5" stroke-linejoin="round"/>
+        <!-- Ciuffo presidenziale -->
+        <path d="M13 25 C12 10 34 6 46 12 C52 14 56 20 55 25 C48 19 40 19 33 21 C26 23 19 22 13 25 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.3"/>
+        <path d="M20 17 C28 11 40 12 50 19" fill="none" stroke="#ca8a04" stroke-width="1"/>
+        <!-- Occhi felini con pupilla verticale -->
+        <path d="M17 29 Q23 27 29 33 Q22 37 17 29 Z" fill="#bef264" stroke="#431407" stroke-width="1.2"/>
+        <path d="M47 29 Q41 27 35 33 Q42 37 47 29 Z" fill="#bef264" stroke="#431407" stroke-width="1.2"/>
+        <ellipse cx="23" cy="32" rx="1.1" ry="2.8" fill="#0f172a"/>
+        <ellipse cx="41" cy="32" rx="1.1" ry="2.8" fill="#0f172a"/>
+        <!-- Musetto, nasino, ghigno e zannette -->
+        <ellipse cx="27.500" cy="42" rx="6" ry="4.500" fill="#fff7ed"/>
+        <ellipse cx="36.500" cy="42" rx="6" ry="4.500" fill="#fff7ed"/>
+        <path d="M29 37.500 L35 37.500 L32 41 Z" fill="#f43f5e"/>
+        <path d="M32 41 V43 M25 44 Q29 47 32 43 Q35 47 39 44" fill="none" stroke="#431407" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M27 45.500 L28.500 49 L30 45.500 Z M34 45.500 L35.500 49 L37 45.500 Z" fill="#fff"/>
+        <!-- Baffi -->
+        <path d="M22 40 L4 35 M22 42 L3 43 M23 44 L6 50 M42 40 L60 35 M42 42 L61 43 M41 44 L58 50" stroke="#fef3c7" stroke-width="0.9" stroke-linecap="round"/>
       </svg>
     </div>
   `;
@@ -80,19 +94,22 @@ function getTrumperMiniSvg(sizeClass = 'w-12 h-12') {
 
 function renderSecretBoss() {
   clearLoops();
-  state.inMission = true;
+  setMissionActive(true);
+  state.inBoss = true;
   if (typeof setMusic === 'function') setMusic('boss');
   if (typeof sfx === 'function') sfx('bossLaugh');
-  if (!state.devMode) {
+  if (!state.devMode && !Number.isFinite(state.preBossScore)) {
     state.preBossScore = state.score;
   }
 
   const act = getCurrentAct();
   const boss = act.secretBoss;
-  const BOSS_TOTAL_HP = 500;
-  let phase = 0; // 0..3 (4 fasi totali)
-  let decreeHp = BOSS_TOTAL_HP;
-  const usedAgents = {}; // { gigio: 'ok' | 'hit' }
+  const BOSS_TOTAL_HP = state.challengeMode && state.challengeRule?.id === 'allarme' ? 560 : 500;
+  let phase = state.bossProgress?.phase || 0;
+  let decreeHp = state.bossProgress?.decreeHp ?? BOSS_TOTAL_HP;
+  const usedAgents = { ...(state.bossProgress?.usedAgents || {}) };
+  state.bossProgress = { phase, decreeHp, usedAgents };
+  saveActiveMission();
 
   const BOSS_PHASES = [
     {
@@ -122,14 +139,22 @@ function renderSecretBoss() {
   ];
 
   function handlePhaseComplete(agent, result) {
-    decreeHp = Math.max(0, decreeHp - result.dmg);
+    const intelStageId = ['s2', 's1', 's3', 's4'][phase];
+    const intel = state.missionIntel[intelStageId];
+    const maxDamage = phase === 3 && !result.cleared ? decreeHp - 1 : decreeHp;
+    const phaseDamage = Math.min(result.dmg, maxDamage);
+    const intelBonus = intel?.success ? Math.min(20, maxDamage - phaseDamage) : 0;
+    const totalDamage = phaseDamage + intelBonus;
+    decreeHp = Math.max(0, decreeHp - totalDamage);
     usedAgents[agent.id] = result.cleared ? 'ok' : 'hit';
     if (!state.devMode) {
       state.score += result.pts;
       updateHUD();
     }
-    showToast(result.toast, result.cleared ? 'emerald' : 'red');
+    showToast(`${result.toast}${intelBonus ? ` Intel: +${intelBonus} danni!` : ''}`, result.cleared ? 'emerald' : 'red');
     phase++;
+    state.bossProgress = { phase, decreeHp, usedAgents };
+    saveActiveMission();
     state.activeSubTimer = setTimeout(renderTurnPicker, 900);
   }
 
@@ -173,6 +198,12 @@ function renderSecretBoss() {
             <span class="text-[10px] font-mono text-emerald-300 font-bold shrink-0">Scegli chi mandare!</span>
           </div>
           <p class="text-[11px] text-slate-200 leading-relaxed">${currentPhase.subtitle}</p>
+          ${state.missionIntel[['s2', 's1', 's3', 's4'][phase]]?.success
+            ? '<div class="font-mono text-[10px] text-emerald-300 font-bold">📡 INTEL DALLA MISSIONE: vulnerabilità identificata • +20 danni in questa fase</div>'
+            : '<div class="font-mono text-[10px] text-amber-200">TRUMPER: “Non avete raccolto abbastanza informazioni su questa fase!”</div>'}
+          ${state.secretEndingUnlocked && phase === 3
+            ? '<div class="font-mono text-[10px] text-purple-200 font-bold">🐾 PROTOCOLLO SEGRETO: i dossier CAT-SEALs hanno trovato una falla nel decreto!</div>'
+            : ''}
           ${reopenSurvivors ? `<div class="pt-1 font-mono text-[10px] text-purple-300 font-bold">⚡ Squadra ridotta a 3: scegli chi dei superstiti guida l’assalto finale!</div>` : ''}
         </div>
 
@@ -247,12 +278,14 @@ function renderSecretBoss() {
       if (typeof sfx === 'function') sfx('hit');
       const done = (res) => handlePhaseComplete(agent, res);
       const startBossPhase = () => {
+        state.bossProgress.phaseRngStartCalls = state.rngCalls;
+        saveActiveMission();
         if (currentPhase.id === 'cannon') return runCannonTurn(agent);
         if (currentPhase.id === 'bomb') return runBossBombPuzzlePhase(agent, decreeHp, done);
         if (currentPhase.id === 'snake') return runBossSnakePhase(agent, decreeHp, done);
         if (currentPhase.id === 'rpg') return runBossRpgPhase(agent, decreeHp, done);
       };
-      if (typeof renderMinigameTutorial === 'function') {
+      if (currentPhase.id !== 'rpg' && typeof renderMinigameTutorial === 'function') {
         return renderMinigameTutorial(currentPhase.id, agent, startBossPhase);
       }
       return startBossPhase();
@@ -436,24 +469,16 @@ function renderSecretBoss() {
       clearLoops();
 
       const dmg = cleared ? 60 : Math.min(48, hits * 12);
-      decreeHp = Math.max(0, decreeHp - dmg);
-      usedAgents[agent.id] = cleared ? 'ok' : 'hit';
-
       const turnPts = Math.round((hits * 24 + (cleared ? 50 + ammo * 8 : 0)) * agent.scoreMultiplier);
-      if (!state.devMode) {
-        state.score += turnPts;
-        updateHUD();
-      }
-
-      if (cleared) {
-        showToast(`🎯 ${agent.name} sfonda il Decreto! -${dmg} HP (+${turnPts} pt)`, 'emerald');
-      } else {
-        wrapEl.classList.add('shake');
-        showToast(`💥 Colpi esauriti per ${agent.name}! Danno parziale: -${dmg} HP`, 'red');
-      }
-
-      phase++;
-      state.activeSubTimer = setTimeout(renderTurnPicker, 900);
+      if (!cleared) wrapEl.classList.add('shake');
+      handlePhaseComplete(agent, {
+        dmg,
+        pts: turnPts,
+        cleared,
+        toast: cleared
+          ? `🎯 ${agent.name} sfonda il Decreto! -${dmg} HP (+${turnPts} pt)`
+          : `💥 Colpi esauriti per ${agent.name}! Danno parziale: -${dmg} HP`
+      });
     }
 
     function drawAimLine() {

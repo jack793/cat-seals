@@ -5,7 +5,7 @@ const MINIGAME_TUTORIALS = {
   memory: {
     icon: '🎒',
     badge: 'TUTORIAL • STAGE 1',
-    title: 'Controllo Bagagli (8×4)',
+    title: 'Controllo Bagagli',
     steps: [
       'Tocca 2 carte coperte nel borsone per scoprirle e cercare le coppie uguali.',
       'Trova tutte le <strong>16 coppie</strong> prima che il timer arrivi a 0s.',
@@ -16,18 +16,19 @@ const MINIGAME_TUTORIALS = {
   volley_tap: {
     icon: '🏐',
     badge: 'TUTORIAL • STAGE 2',
-    title: 'La Schiacciata in Volo',
+    title: 'Turbolenza Hawaiana',
     steps: [
       'Osserva il cursore laser bianco che scorre avanti e indietro sulla barra.',
       'Premi <strong>MURATA / SCHIACCIA!</strong> quando passa sulla zona <strong>★ ORO (+44 pt)</strong> o <strong>VERDE (+30 pt)</strong>.',
-      'Metti a segno <strong>10 colpi vincenti</strong>: la velocità aumenta a ogni murata!'
+      'Metti a segno <strong>10 colpi vincenti</strong>: la velocità aumenta a ogni murata!',
+      '⏱ <strong>Bonus velocità</strong>: fino a <strong>+150 pt</strong> se chiudi entro 10 secondi, zero oltre i 30.'
     ],
     tip: '⚠️ Attenzione: ogni colpo fuori zona (Miss) toglie <strong>-50 punti</strong>!'
   },
   catch: {
     icon: '🍕',
     badge: 'TUTORIAL • STAGE 3',
-    title: 'Imboscata in Palestra USA',
+    title: 'Imboscata a Bordo Campo',
     steps: [
       'Gli ananas <strong>🍍</strong> e i Super-Ananas <strong>👑🍍</strong> piovono dall’alto verso la Margherita di Brina.',
       'Toccali al volo per distruggerli prima che tocchino la pizza in fondo!',
@@ -38,7 +39,7 @@ const MINIGAME_TUTORIALS = {
   qte: {
     icon: '😈',
     badge: 'TUTORIAL • STAGE 4',
-    title: 'Sequenza di Persuasione Felina',
+    title: 'Il Morso Proibito',
     steps: [
       'La fetta di pizza avanza verso Brina: replica la <strong>Sequenza Tattica</strong> premendo le 4 mosse feline nell’ordine esatto.',
       'Completa tutte e <strong>5 le ondate</strong> per far cadere la fetta prima che la barra arrivi al 100%.',
@@ -84,12 +85,19 @@ const MINIGAME_TUTORIALS = {
     badge: 'TUTORIAL • BOSS FASE 4',
     title: 'Battaglia RPG Finale',
     steps: [
-      'Prima di combattere, <strong>trascina le icone dei 4 gatti</strong> tra <strong>Avanguardia</strong> (davanti, +20% danno) e <strong>Retroguardia</strong> (dietro, -35% danni subiti).',
+      'La formazione è pronta: <strong>Avanguardia</strong> infligge +20% danno, la <strong>Retroguardia</strong> ne subisce -35%. Trumper ha uno scudo e un’armatura che riduce i danni del 25%.',
       'Scegli i poteri a turno: attenzione, <strong>Trumper contrattacca dopo OGNI singolo gatto</strong> con abilità e malus a sorpresa!',
       'Carica la barra <strong>🌟 ULTIMATE al 100%</strong> per scatenare <strong>CAT-SEALs ASSEMBLE!</strong> e azzerare gli HP di Trumper!'
     ],
     tip: '🛡️ Usa il Pisolino Curativo di Gigio per curare HP, alzare scudi e rimuovere i malus!'
   }
+};
+
+const AGENT_READY_LABELS = {
+  gigio: 'Operativo!',
+  niko: "All'attacco!",
+  morga: 'Fffffhhhhh!',
+  sami: 'Caricaa!'
 };
 
 function renderMinigameTutorial(tutorialKey, agent, onReady) {
@@ -102,7 +110,7 @@ function renderMinigameTutorial(tutorialKey, agent, onReady) {
   clearLoops();
 
   screenEl.innerHTML = `
-    <div class="flex-1 flex flex-col justify-between gap-3 pop-in">
+    <div class="tutorial-screen flex-1 min-h-0 flex flex-col justify-between gap-3 pop-in">
       <!-- Top bar Tutorial -->
       <div class="flex items-center justify-between gap-2 px-1">
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/50 text-amber-300 font-mono text-[10px] font-extrabold uppercase tracking-wider">
@@ -115,7 +123,7 @@ function renderMinigameTutorial(tutorialKey, agent, onReady) {
       </div>
 
       <!-- Scheda Istruzioni a Passi -->
-      <div id="tut-card" class="flex-1 flex flex-col justify-center gap-4 terminal-screen border-2 ${agent.borderClass} rounded-3xl p-4 sm:p-5 shadow-2xl">
+      <div id="tut-card" class="tutorial-card flex-1 min-h-0 flex flex-col justify-center gap-4 terminal-screen border-2 ${agent.borderClass} rounded-3xl p-4 sm:p-5 shadow-2xl">
         <div class="text-center">
           <div class="text-4xl mb-1.5">${tut.icon}</div>
           <h2 class="font-mono font-black text-lg sm:text-xl text-white uppercase tracking-wide">
@@ -142,9 +150,9 @@ function renderMinigameTutorial(tutorialKey, agent, onReady) {
         </div>
       </div>
 
-      <!-- Bottone I'M READY! -->
-      <button id="btn-tut-ready" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:brightness-110 active:scale-[0.98] transition text-slate-950 font-mono font-black text-base uppercase tracking-widest shadow-lg shadow-emerald-500/25 select-pulse cursor-pointer">
-        🔥 I'M READY!
+      <!-- Bottone di avvio, con il grido dell'agente -->
+      <button id="btn-tut-ready" type="button" class="tutorial-ready w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:brightness-110 active:scale-[0.98] transition text-slate-950 font-mono font-black text-base uppercase tracking-widest shadow-lg shadow-emerald-500/25 select-pulse cursor-pointer">
+        🔥 ${AGENT_READY_LABELS[agent.id]}
       </button>
     </div>
   `;

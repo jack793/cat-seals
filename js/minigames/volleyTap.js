@@ -1,11 +1,16 @@
 /*************************************************************************
- * STAGE 2 — LA SCHIACCIATA IN VOLO (10 colpi vincenti • Zone simmetriche + Oro)
+ * STAGE 2 — TURBOLENZA HAWAIANA (10 colpi vincenti • Zone simmetriche + Oro)
  *************************************************************************/
 function runVolleyTapGame(stage, agent, onFinish) {
   const TARGET_HITS = 10;
   const PERFECT_PTS = 44;
   const GOOD_PTS = 30;
   const MISS_PENALTY = 50;
+  // Bonus velocità: pieno entro 10s, cala fino a zero a 30s
+  const TIME_BONUS_MAX = 150;
+  const TIME_FAST = 10;
+  const TIME_SLOW = 30;
+  let elapsed = 0;
 
   let hits = 0;
   let perfects = 0;
@@ -27,7 +32,7 @@ function runVolleyTapGame(stage, agent, onFinish) {
   let zoneCenter = 50;
 
   // Velocità base in % al secondo (delta-time: identica su 60Hz e 120Hz)
-  const baseSpeedPct = agent.id === 'gigio' ? 72 : 108 - agent.stats.speed * 5;
+  const baseSpeedPct = (agent.id === 'gigio' ? 72 : 108 - agent.stats.speed * 5) * getStagePaceMultiplier();
 
   function pickNextZone() {
     const halfGood = goodWidth / 2;
@@ -158,6 +163,7 @@ function runVolleyTapGame(stage, agent, onFinish) {
         <div class="text-right shrink-0">
           <div class="font-mono font-bold text-xs text-slate-300">Colpi <span id="vt-hits" class="text-emerald-400">0/${TARGET_HITS}</span></div>
           <div id="vt-pts" class="font-mono font-black text-sm text-tacticalGold">+0 pt</div>
+          <div class="font-mono text-[10px] text-sky-300">⏱ <span id="vt-time">0.0s</span> • bonus <span id="vt-bonus">+${TIME_BONUS_MAX}</span></div>
         </div>
       </div>
 
@@ -228,6 +234,13 @@ function runVolleyTapGame(stage, agent, onFinish) {
   updateHeaderStats();
   const cursorEl = document.getElementById('vt-cursor');
   cursorEl.style.left = `${pos}%`;
+  const timeEl = document.getElementById('vt-time');
+  const bonusEl = document.getElementById('vt-bonus');
+
+  function getTimeBonus() {
+    const ratio = (TIME_SLOW - elapsed) / (TIME_SLOW - TIME_FAST);
+    return Math.round(TIME_BONUS_MAX * Math.max(0, Math.min(1, ratio)));
+  }
 
   function loop(now) {
     if (finished) return;
@@ -242,6 +255,10 @@ function runVolleyTapGame(stage, agent, onFinish) {
       if (pos >= 97) { pos = 97; dir = -1; }
       if (pos <= 3) { pos = 3; dir = 1; }
       cursorEl.style.left = `${pos}%`;
+
+      elapsed += dt;
+      if (timeEl) timeEl.textContent = `${elapsed.toFixed(1)}s`;
+      if (bonusEl) bonusEl.textContent = `+${getTimeBonus()}`;
     }
     state.activeRaf = requestAnimationFrame(loop);
   }
@@ -289,9 +306,10 @@ function runVolleyTapGame(stage, agent, onFinish) {
       clearLoops();
       if (perfects >= 8 && typeof unlockPremietto === 'function') unlockPremietto('volley_gold_5');
       if (misses === 0 && typeof unlockPremietto === 'function') unlockPremietto('volley_zero_miss');
-      const finalRaw = Math.max(0, stagePoints);
       const victory = stagePoints >= 100;
-      const summary = `${agent.name} ha chiuso ${TARGET_HITS} murate (${perfects} ★ Perfette, ${misses} errori, combo max ×${maxCombo})!`;
+      const timeBonus = victory ? getTimeBonus() : 0;
+      const finalRaw = Math.max(0, stagePoints) + timeBonus;
+      const summary = `${agent.name} ha chiuso ${TARGET_HITS} murate in ${elapsed.toFixed(1)}s (${perfects} ★ Perfette, ${misses} errori, combo max ×${maxCombo}, bonus velocità +${timeBonus} pt)!`;
       state.activeSubTimer = setTimeout(() => {
         onFinish(finalRaw, victory, summary);
       }, 420);
