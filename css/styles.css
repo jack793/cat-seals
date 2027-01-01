@@ -30,8 +30,26 @@ html, body {
   flex: 0 0 auto;
 }
 
-.stage-confirm-button {
-  flex-shrink: 0;
+.hold-card {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hold-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 185, 129, 0.35);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.15s ease-out;
+  pointer-events: none;
+}
+
+/* La durata coincide con HOLD_MS in renderStageSelect */
+.hold-card.is-holding .hold-fill {
+  transform: scaleY(1);
+  transition: transform 0.9s linear;
 }
 
 @media (max-height: 760px) {
@@ -122,12 +140,6 @@ html, body {
   .stage-select-screen [data-agent-info] {
     top: 0.5rem;
     left: 0.5rem;
-  }
-
-  .stage-confirm-button {
-    min-height: 2.9rem;
-    padding-top: 0.55rem;
-    padding-bottom: 0.55rem;
   }
 }
 

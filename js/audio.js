@@ -230,6 +230,8 @@ const AudioEngine = (() => {
   }
 
   function playMusic(trackName) {
+    // null = silenzio (nessun brano da riavviare al prossimo tocco)
+    if (!trackName) stopMusic();
     if (currentTrack === trackName && musicTimer) return;
     currentTrack = trackName;
     stepIdx = 0;
@@ -332,6 +334,22 @@ const AudioEngine = (() => {
       g2.connect(c.destination);
       src2.start(now);
       src2.stop(now + dur + 0.02);
+    } else if (kind === 'heartbeat') {
+      tone(72, 0.16, { type: 'sine', gain: 0.3, slideTo: 40 });
+      tone(62, 0.2, { type: 'sine', gain: 0.24, delay: 0.24, slideTo: 34 });
+    } else if (kind === 'missionStart') {
+      // Entrata in missione: rotore che accelera, due colpi di tamburo e squillo tattico
+      [0, 0.09, 0.17, 0.24, 0.3, 0.35].forEach((delay, i) => {
+        noiseBurst(0.05, { gain: 0.05 + i * 0.012, delay, filterFreq: 500 + i * 180 });
+      });
+      tone(180, 0.6, { type: 'sawtooth', gain: 0.05, slideTo: 720 });
+      [0.5, 0.74].forEach(delay => {
+        tone(120, 0.3, { type: 'triangle', gain: 0.28, delay, slideTo: 38 });
+        noiseBurst(0.18, { gain: 0.16, delay, filterFreq: 380 });
+      });
+      [392, 587.3, 784].forEach((f, i) => {
+        tone(f, 0.75, { type: 'sawtooth', gain: 0.045, delay: 0.98 + i * 0.05 });
+      });
     } else if (kind === 'bossLaugh') {
       // Risata malefica MUA-HA-HA-HA di Cat-President Trumper!
       const notes = [295, 255, 225, 190, 155];

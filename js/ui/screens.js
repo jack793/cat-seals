@@ -516,6 +516,8 @@ function renderHome() {
 
 function renderMissionIntro(number, title, onComplete) {
   clearLoops();
+  if (typeof setMusic === 'function') setMusic(null);
+  if (typeof sfx === 'function') sfx('missionStart');
   screenEl.innerHTML = `
     <div class="mission-intro flex-1 flex flex-col items-center justify-center text-center" role="status">
       <div class="font-mono font-black text-4xl sm:text-5xl text-white uppercase tracking-wider">MISSIONE ${number}</div>
@@ -611,7 +613,7 @@ function renderStageSelect() {
         ${state.challengeMode ? `<div class="mt-2 text-[10px] font-mono text-sky-200">REGOLA SFIDA: ${state.challengeRule.desc}</div>` : ''}
       </div>
 
-      <!-- Griglia selezione 4 CAT-SEALs (pulsa in attesa della selezione + conferma) -->
+      <!-- Griglia selezione 4 CAT-SEALs (tocco per scegliere, pressione prolungata per schierare) -->
       <div id="stage-select-prompt" class="text-center text-[11px] font-mono text-amber-300 font-bold uppercase tracking-wider mt-0.5 animate-pulse">
         👆 Scegli l’agente da mandare in campo:
       </div>
@@ -623,7 +625,8 @@ function renderStageSelect() {
           const unavailable = state.challengeMode && state.challengeRule.id === 'staffetta' && deployedIds.has(a.id);
           return `
             <div class="agent-card relative bg-cardDark border-2 ${a.borderClass} rounded-2xl shadow-md ${unavailable ? '' : 'select-pulse'}">
-            <button data-agent="${a.id}" type="button" ${unavailable ? 'disabled' : ''} class="w-full h-full text-left hover:bg-slate-800/90 active:scale-[0.98] transition rounded-2xl p-2.5 flex flex-col ${unavailable ? 'opacity-35 cursor-not-allowed' : ''}">
+            <button data-agent="${a.id}" type="button" ${unavailable ? 'disabled' : ''} class="hold-card relative overflow-hidden w-full h-full text-left hover:bg-slate-800/90 active:scale-[0.98] transition rounded-2xl p-2.5 flex flex-col ${unavailable ? 'opacity-35 cursor-not-allowed' : ''}">
+              <span class="hold-fill" aria-hidden="true"></span>
               <div class="flex items-center gap-2">
                 <span class="w-12 h-12 shrink-0" aria-hidden="true"></span>
                 <div class="min-w-0 flex-1">
@@ -648,10 +651,6 @@ function renderStageSelect() {
         }).join('')}
       </div>
 
-      <!-- Pulsante Conferma Schieramento -->
-      <button id="btn-confirm-agent" type="button" disabled class="stage-confirm-button w-full py-3.5 rounded-2xl bg-slate-900 border-2 border-slate-800 text-slate-500 font-mono font-black text-xs sm:text-sm uppercase tracking-wider transition cursor-not-allowed">
-        👆 Seleziona un agente per iniziare
-      </button>
       <div id="agent-info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="agent-info-title">
         <div class="w-full max-w-sm max-h-[85dvh] overflow-y-auto bg-cardDark border-2 border-emerald-500/60 rounded-3xl p-4 shadow-2xl">
           <div class="flex items-center justify-between gap-2">
@@ -666,7 +665,6 @@ function renderStageSelect() {
 
   const promptEl = document.getElementById('stage-select-prompt');
   const comboPromptEl = document.getElementById('squad-combo-prompt');
-  const confirmBtn = document.getElementById('btn-confirm-agent');
   const cards = document.querySelectorAll('[data-agent]');
   const infoModal = document.getElementById('agent-info-modal');
   const infoClose = document.getElementById('btn-agent-info-close');
@@ -762,7 +760,7 @@ function renderStageSelect() {
       if (promptEl) {
         promptEl.classList.remove('animate-pulse', 'text-amber-300');
         promptEl.classList.add('text-emerald-300');
-        promptEl.textContent = `✓ ${ag.name} pronto! Conferma per partire:`;
+        promptEl.textContent = `✓ ${ag.name} pronto! Tieni premuto per schierarlo`;
       }
       if (comboPromptEl && combo) {
         comboPromptEl.textContent = `🤝 STAFFETTA: ${combo.text} (+${combo.points} pt se vinci)`;
@@ -770,16 +768,36 @@ function renderStageSelect() {
       } else if (comboPromptEl) {
         comboPromptEl.classList.add('hidden');
       }
-
-      confirmBtn.disabled = false;
-      confirmBtn.className = 'w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 hover:brightness-110 active:scale-[0.98] transition text-slate-950 font-mono font-black text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/25 select-pulse cursor-pointer';
-      confirmBtn.textContent = `▶ CONFERMA E SCHIERA ${ag.name.toUpperCase()}!`;
     });
+    enableHoldToDeploy(btn);
   });
 
-  confirmBtn.addEventListener('click', () => {
-    if (!state.selectedAgentId) return;
-    if (typeof sfx === 'function') sfx('hit');
-    launchMinigame(stage, getAgent(state.selectedAgentId));
-  });
+  // Sulla carta già scelta, una pressione prolungata conferma lo schieramento
+  function enableHoldToDeploy(btn) {
+    const HOLD_MS = 900;
+    let timer = null;
+    const cancel = () => {
+      clearTimeout(timer);
+      timer = null;
+      btn.classList.remove('is-holding');
+    };
+    const start = () => {
+      const id = btn.dataset.agent;
+      if (timer || btn.disabled || state.selectedAgentId !== id) return;
+      btn.classList.add('is-holding');
+      timer = setTimeout(() => {
+        cancel();
+        if (!btn.isConnected || state.paused) return;
+        if (typeof sfx === 'function') sfx('hit');
+        haptic('hit');
+        launchMinigame(stage, getAgent(id));
+      }, HOLD_MS);
+    };
+    btn.addEventListener('pointerdown', (e) => { if (e.button === 0) start(); });
+    ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur'].forEach(type => btn.addEventListener(type, cancel));
+    btn.addEventListener('keydown', (e) => {
+      if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) start();
+    });
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
 }

@@ -1,11 +1,67 @@
 /*************************************************************************
  * RESOCONTO MISSIONE & BOSS SEGRETO (CAT-PRESIDENT TRUMPER)
  *************************************************************************/
+// Finta chiusura della missione che si trasforma in allarme, prima di svelare lo Stage 5
+function renderSecretSuspense(onDone) {
+  const steps = [
+    { at: 0, icon: '🐾📊', text: 'Calcolo Esito Missione...', sub: 'Conteggio croccantini e decrittazione punteggi.', bar: 55, sound: 'tick' },
+    { at: 2200, icon: '🏠😴', text: 'Tutto tranquillo...', sub: 'La squadra può rientrare alla base. Brina è al sicuro.', bar: 96, sound: 'tick' },
+    { at: 4600, icon: '📡', text: '...aspetta.', sub: 'Interferenza sul canale sicuro.', bar: 96, sound: 'heartbeat', alarm: true },
+    { at: 6400, icon: '🔐', text: 'Messaggio criptato in arrivo', sub: 'Decrittazione in corso...', bar: 12, sound: 'heartbeat', alarm: true },
+    { at: 7600, icon: '🔐', text: 'Messaggio criptato in arrivo', sub: 'Mittente: CASA ███████', bar: 64, sound: 'heartbeat', alarm: true },
+    { at: 8600, icon: '👁️', text: '. . .', sub: '', bar: 99, sound: 'heartbeat', alarm: true },
+    { at: 10000, icon: '🚨', text: 'SEGNALE INTERCETTATO', sub: 'CASA BIANCA', bar: 100, sound: 'bossLaugh', alarm: true }
+  ];
+  const duration = 11800;
+
+  screenEl.innerHTML = `
+    <div class="flex-1 flex flex-col justify-center">
+      <div id="suspense-card" class="terminal-screen border-2 border-emerald-500/50 rounded-3xl p-5 text-center shadow-2xl space-y-4 min-h-[260px] flex flex-col justify-center" role="status">
+        <div id="suspense-icon" class="text-5xl"></div>
+        <h2 id="suspense-title" class="font-mono font-black text-lg text-white uppercase tracking-wide"></h2>
+        <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-emerald-500/30">
+          <div id="suspense-bar" class="h-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-1000" style="width:4%"></div>
+        </div>
+        <p id="suspense-sub" class="text-xs text-slate-300 min-h-[32px]"></p>
+      </div>
+    </div>
+  `;
+  const card = document.getElementById('suspense-card');
+
+  let elapsed = 0;
+  let next = 0;
+  let lastTick = performance.now();
+  state.activeTimer = setInterval(() => {
+    const now = performance.now();
+    if (!state.paused) elapsed += now - lastTick;
+    lastTick = now;
+    if (next < steps.length && elapsed >= steps[next].at) {
+      const step = steps[next++];
+      document.getElementById('suspense-icon').textContent = step.icon;
+      document.getElementById('suspense-title').textContent = step.text;
+      document.getElementById('suspense-sub').textContent = step.sub;
+      document.getElementById('suspense-bar').style.width = `${step.bar}%`;
+      if (step.alarm) {
+        card.classList.remove('border-emerald-500/50', 'shake');
+        void card.offsetWidth;
+        card.classList.add('border-red-500/80', 'alarm-glow', 'shake');
+      }
+      if (typeof sfx === 'function') sfx(step.sound);
+      haptic(step.alarm ? 'error' : 'hit');
+    }
+    if (elapsed >= duration) {
+      clearLoops();
+      onDone();
+    }
+  }, 50);
+}
+
 function renderSummary(skipCalcScreen = false) {
   clearLoops();
   const act = getCurrentAct();
   const unlockedSecret = state.score >= act.secretUnlockScore;
-  if (unlockedSecret && typeof setMusic === 'function') setMusic('signal');
+  const playSuspense = unlockedSecret && !skipCalcScreen && !state.summaryRecorded;
+  if (unlockedSecret && typeof setMusic === 'function') setMusic(playSuspense ? null : 'signal');
   setMissionActive(unlockedSecret);
   if (unlockedSecret) saveActiveMission();
   else clearActiveMission();
@@ -53,6 +109,11 @@ function renderSummary(skipCalcScreen = false) {
       if (uniqueAgents.size >= 4) unlockPremietto('all_four_squad');
       const allWon = state.stageResults && state.stageResults.length >= 4 && state.stageResults.every(r => r.success);
       if (allWon && state.score >= 1600) unlockPremietto('rank_scelto_clean');
+    }
+
+    if (playSuspense) {
+      renderSecretSuspense(() => renderSummary(true));
+      return;
     }
 
     // Se sotto la soglia 2.000 pt, mostra prima lo schermo "Calcolo Missione -> Rientro in Base per Addestramento"

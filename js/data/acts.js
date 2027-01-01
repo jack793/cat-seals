@@ -33,7 +33,7 @@ const ACTS = [
         id: 's2',
         type: 'volley_tap',
         title: 'Stage 2: Turbolenza Hawaiana',
-        objective: 'Sul volo verso gli USA servono pizza hawaiana! Metti a segno 10 murate centrando la zona dorata ★ o verde. Ogni errore costa -50 pt!',
+        objective: 'Sul volo verso gli USA servono pizza hawaiana! Metti a segno 10 murate centrando la zona dorata ★ o verde. Più sei veloce, più punti fai. Ogni errore costa -50 pt!',
         bestStat: 'speed',
         bestStatLabel: 'Velocità',
         basePoints: 220

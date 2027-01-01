@@ -20,7 +20,8 @@ const MINIGAME_TUTORIALS = {
     steps: [
       'Osserva il cursore laser bianco che scorre avanti e indietro sulla barra.',
       'Premi <strong>MURATA / SCHIACCIA!</strong> quando passa sulla zona <strong>★ ORO (+44 pt)</strong> o <strong>VERDE (+30 pt)</strong>.',
-      'Metti a segno <strong>10 colpi vincenti</strong>: la velocità aumenta a ogni murata!'
+      'Metti a segno <strong>10 colpi vincenti</strong>: la velocità aumenta a ogni murata!',
+      '⏱ <strong>Bonus velocità</strong>: fino a <strong>+150 pt</strong> se chiudi entro 10 secondi, zero oltre i 30.'
     ],
     tip: '⚠️ Attenzione: ogni colpo fuori zona (Miss) toglie <strong>-50 punti</strong>!'
   },
