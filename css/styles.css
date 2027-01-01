@@ -236,6 +236,37 @@ html, body {
   border-radius: 4px;
 }
 
+.credits-emoji {
+  position: absolute;
+  top: -4.5rem;
+  font-size: clamp(3.5rem, 14vw, 6rem);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transform: scale(0.4) rotate(var(--tilt, 0deg));
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.credits-emoji.is-visible {
+  opacity: 0.35;
+  transform: scale(1) rotate(var(--tilt, 0deg));
+}
+
+.credits-fade {
+  animation: creditsFade 1.4s ease-in both;
+}
+
+/* Il finale è un unico pulsante a tutto schermo: il bordo di focus non serve */
+#credits-finale:focus-visible {
+  outline: none;
+}
+
+@keyframes creditsFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 /* La durata coincide con BANNER_MS */
 @keyframes koAlert {
   0% { opacity: 0; transform: scale(1.4); }
@@ -252,6 +283,7 @@ html, body {
   .mission-intro { animation: none; }
   .captain-slide-in { animation: none; }
   .premietti-slide-in { animation: none; }
+  .credits-emoji { transition: none; }
   .footer-ticker { overflow-x: auto; }
   .footer-ticker-track { animation: none; padding-left: 0; }
 }

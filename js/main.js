@@ -94,6 +94,7 @@ const settingsButton = document.getElementById('btn-settings');
 const settingsPanel = document.getElementById('audio-settings-panel');
 const musicToggleBtn = document.getElementById('btn-music-toggle');
 const audioToggleBtn = document.getElementById('btn-audio-toggle');
+const creditsBtn = document.getElementById('btn-settings-credits');
 function closeAudioSettings() {
   settingsPanel.classList.add('hidden');
   settingsButton.setAttribute('aria-expanded', 'false');
@@ -102,6 +103,13 @@ settingsButton.addEventListener('click', () => {
   const opening = settingsPanel.classList.contains('hidden');
   settingsPanel.classList.toggle('hidden', !opening);
   settingsButton.setAttribute('aria-expanded', String(opening));
+  // Premio per chi ha battuto Trumper; nascosto in missione per non coprire i minigiochi
+  creditsBtn.classList.toggle('hidden', state.inMission || !loadSave().secretCleared);
+});
+creditsBtn.addEventListener('click', () => {
+  closeAudioSettings();
+  const previousTrack = AudioEngine.getTrack();
+  renderCredits(() => setMusic(previousTrack));
 });
 document.addEventListener('click', (e) => {
   if (!audioSettings.contains(e.target)) closeAudioSettings();
@@ -158,7 +166,7 @@ document.addEventListener('pointerdown', (e) => {
   }
 }, { passive: true });
 
-// Easter-egg Admin: 7 tap in 2 secondi sulla zampa 🐾
+// Easter-egg Admin: 5 tap in 2 secondi sulla zampa 🐾
 (function initPawAdminTrigger() {
   const pawEl = document.getElementById('btn-paw-secret');
   const modal = document.getElementById('dev-auth-modal');
@@ -189,7 +197,7 @@ document.addEventListener('pointerdown', (e) => {
     const now = Date.now();
     taps = taps.filter(t => now - t <= 2000);
     taps.push(now);
-    if (taps.length >= 7) {
+    if (taps.length >= 5) {
       taps = [];
       if (typeof haptic === 'function') haptic('hit');
       openDevAuth();

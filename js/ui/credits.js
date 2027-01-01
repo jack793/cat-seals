@@ -35,6 +35,10 @@ const CREDITS_EXTRAS = [
 
 let creditsImages = null;
 
+const CREDITS_FINAL_PHOTO = 'assets/credits/merry26.jpg';
+
+const CREDITS_EMOJIS = ['🍍', '🍕', '🇮🇹', '🏐'];
+
 function creditsSrc(file) {
   return `assets/credits/web/${file}.jpg`;
 }
@@ -42,14 +46,15 @@ function creditsSrc(file) {
 // Scarica e decodifica tutte le foto una volta sola, prima che servano
 function preloadCredits(onProgress) {
   if (!creditsImages) {
-    creditsImages = CREDITS_PHOTOS.map(photo => {
+    const sources = [...CREDITS_PHOTOS.map(photo => creditsSrc(photo.file)), CREDITS_FINAL_PHOTO];
+    creditsImages = sources.map(src => {
       const img = new Image();
-      const entry = { ...photo, img, done: false };
+      const entry = { img, done: false };
       entry.ready = new Promise(resolve => {
         img.onload = () => (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(resolve);
         img.onerror = resolve;
       }).then(() => { entry.done = true; });
-      img.src = creditsSrc(photo.file);
+      img.src = src;
       return entry;
     });
   }
@@ -69,9 +74,22 @@ function shuffleCredits(list) {
   return out;
 }
 
-function renderCreditsBlock({ file, role, name, line }, idx) {
+// Poche emoji, una ogni 3-5 titoli, in ordine e posizione casuali
+function scatterCreditsEmojis(count) {
+  const icons = shuffleCredits(CREDITS_EMOJIS);
+  const spots = new Map();
+  for (let idx = 1; idx < count; idx += 3 + Math.floor(Math.random() * 3)) {
+    const side = Math.random() < 0.5 ? 'left' : 'right';
+    const style = `${side}:${4 + Math.random() * 20}%;--tilt:${Math.round(Math.random() * 40 - 20)}deg`;
+    spots.set(idx, `<span class="credits-emoji" style="${style}" aria-hidden="true">${icons[spots.size % icons.length]}</span>`);
+  }
+  return spots;
+}
+
+function renderCreditsBlock({ file, role, name, line }, idx, emoji = '') {
   return `
-    <figure class="flex flex-col items-center gap-2 px-4">
+    <figure class="relative flex flex-col items-center gap-2 px-4">
+      ${emoji}
       <div class="font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-amber-400/90">${role}</div>
       <div class="font-black text-2xl uppercase tracking-wide text-white">${name}</div>
       ${file ? `<img src="${creditsSrc(file)}" alt="${name}" class="credits-photo ${idx % 2 ? 'rotate-1' : '-rotate-1'}" onerror="this.remove()" />` : ''}
@@ -110,11 +128,45 @@ function renderCredits(onDone) {
   const syncPause = () => { pauseBtn.textContent = paused ? '▶ Riprendi' : '⏸ Pausa'; };
   syncPause();
   pauseBtn.addEventListener('click', () => { paused = !paused; syncPause(); });
-  skipBtn.addEventListener('click', () => {
+  // Dopo i titoli: foto di auguri, poi il teaser; un click per ogni passaggio
+  const showFinale = () => {
     cancelAnimationFrame(raf);
-    root.remove();
-    if (typeof setMusic === 'function') setMusic('victory');
-    onDone();
+    const finale = document.createElement('button');
+    finale.id = 'credits-finale';
+    finale.type = 'button';
+    finale.className = 'credits-fade absolute inset-0 z-10 w-full bg-black flex flex-col items-center justify-center gap-5 p-4 text-center';
+    finale.innerHTML = `
+      <img src="${CREDITS_FINAL_PHOTO}" alt="I CAT-SEALs vi augurano buon Natale" class="w-full max-w-3xl max-h-[70dvh] object-contain rounded-xl" />
+      <span class="font-mono font-black text-2xl text-amber-300 uppercase">🎁 Buon Secret Santa!</span>
+      <span class="font-mono text-[10px] text-slate-400 uppercase animate-pulse">Tocca per continuare</span>
+    `;
+    root.appendChild(finale);
+    finale.focus();
+
+    let teaser = false;
+    let readyAt = performance.now() + 1500;
+    finale.addEventListener('click', () => {
+      // Evita che un doppio tocco salti la dissolvenza
+      if (performance.now() < readyAt) return;
+      if (!teaser) {
+        teaser = true;
+        // Il titolo dell'atto arriva dopo: dissolvenza (1.4s) + 1s di pausa + dissolvenza
+        readyAt = performance.now() + 3800;
+        const nextAct = typeof ACTS !== 'undefined' && ACTS[1] ? ACTS[1].title : 'Atto 2';
+        finale.innerHTML = `
+          <span class="credits-fade font-mono font-bold text-lg sm:text-2xl text-white uppercase tracking-[0.15em]"><span class="whitespace-nowrap">CAT-SEALs</span> will return in...</span>
+          <span class="credits-fade font-mono font-bold text-sm text-emerald-300 uppercase tracking-widest" style="animation-delay:2.4s">${nextAct}</span>
+        `;
+        return;
+      }
+      root.remove();
+      if (typeof setMusic === 'function') setMusic('victory');
+      onDone();
+    });
+  };
+  skipBtn.addEventListener('click', showFinale, { once: true });
+  scroller.addEventListener('click', () => {
+    if (skipBtn.textContent.startsWith('Continua')) skipBtn.click();
   });
   // Col dito sullo schermo lo scorrimento automatico si ferma
   scroller.addEventListener('pointerdown', () => { touching = true; });
@@ -126,6 +178,7 @@ function renderCredits(onDone) {
     if (!root.isConnected) return;
     const blocks = shuffleCredits(CREDITS_PHOTOS);
     CREDITS_EXTRAS.forEach((extra, i) => blocks.splice((i + 1) * 5 + i, 0, extra));
+    const emojis = scatterCreditsEmojis(blocks.length);
     scroller.innerHTML = `
       <div class="h-full flex flex-col items-center justify-center gap-3 px-4">
         <div class="font-mono text-[10px] uppercase tracking-[0.4em] text-slate-400">Una produzione Croccantini Studios</div>
@@ -134,7 +187,7 @@ function renderCredits(onDone) {
         <p class="text-xs italic text-slate-400">Il cast, nella vita vera</p>
       </div>
       <div class="space-y-16 py-10">
-        ${blocks.map(renderCreditsBlock).join('')}
+        ${blocks.map((block, i) => renderCreditsBlock(block, i, emojis.get(i))).join('')}
         <p class="px-6 text-xs text-slate-400">Nessun ananas è stato maltrattato durante le riprese.<br />Mentiamo: tutti.</p>
       </div>
       <div class="h-full flex flex-col items-center justify-center gap-3">
@@ -143,6 +196,12 @@ function renderCredits(onDone) {
         <p class="text-xs italic text-slate-400">…o almeno fino alla prossima ciotola vuota.</p>
       </div>
     `;
+
+    // Ogni emoji compare quando lo scorrimento la porta in vista
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('is-visible');
+    }), { root: scroller, rootMargin: '0px 0px -15% 0px' });
+    scroller.querySelectorAll('.credits-emoji').forEach(el => observer.observe(el));
 
     let position = 0;
     let last = null;

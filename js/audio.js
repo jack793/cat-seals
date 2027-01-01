@@ -349,6 +349,7 @@ const AudioEngine = (() => {
 
   function isMuted() { return muted; }
   function isMusicMuted() { return musicMuted; }
+  function getTrack() { return currentTrack; }
 
   function toggleMute() {
     muted = !muted;
@@ -376,7 +377,7 @@ const AudioEngine = (() => {
     return musicMuted;
   }
 
-  return { playMusic, stopMusic, playSfx, toggleMute, isMuted, toggleMusicMute, isMusicMuted, unlockFromGesture };
+  return { playMusic, stopMusic, getTrack, playSfx, toggleMute, isMuted, toggleMusicMute, isMusicMuted, unlockFromGesture };
 })();
 
 function sfx(kind) {

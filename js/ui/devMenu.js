@@ -1,7 +1,7 @@
 /*************************************************************************
  * UI DEV MENU — Profilo Agente-DEV (ADMIN) Sandbox Test (Zero salvataggi)
  *************************************************************************/
-const DEV_ADMIN_CODE = '99999';
+const DEV_ADMIN_CODE = '9999';
 
 function pickRandomAgent() {
   return ROSTER[Math.floor(Math.random() * ROSTER.length)];
