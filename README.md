@@ -44,6 +44,8 @@ Il gioco è strutturato per essere scalabile (pronto per futuri **Atti 2 & 3**) 
 
 Vincendo partono i **titoli di coda** 🎬 con le foto vere dei CAT-SEALs e uno swing felino dedicato (traccia `credits` in `js/audio.js`): le copie leggere sono in `assets/credits/web/`, l’elenco e le didascalie in `js/ui/credits.js`. Alla fine, un click mostra in dissolvenza la foto di auguri `assets/credits/merry26.jpg` e un altro il teaser “CAT-SEALs will return in…”. Dopo la prima vittoria su Trumper si possono rivedere da ⚙️ → 🎬 Credits (fuori dalle missioni).
 
+La prima vittoria sblocca anche **🎯 Miciaddestramento** in home: scegli uno dei quattro stage o una fase del boss e il CAT-SEAL con cui esercitarti. L'allenamento non assegna premietti o record e non modifica la missione salvata.
+
 ### 🔁 Eventi, segreti e sfide
 
 * Per iniziare o riprendere una missione, registra un CATpitano o accedi a un profilo esistente.

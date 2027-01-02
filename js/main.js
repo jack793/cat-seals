@@ -61,7 +61,9 @@ document.getElementById('btn-exit-cancel').addEventListener('click', closeExitMo
 document.getElementById('btn-exit-confirm').addEventListener('click', () => {
   saveActiveMission();
   closeExitModal();
-  if (state.devMode) {
+  if (state.trainingMode) {
+    renderTrainingMenu();
+  } else if (state.devMode) {
     renderDevMenu();
   } else {
     renderHome();
@@ -81,6 +83,8 @@ document.addEventListener('keydown', (e) => {
 document.getElementById('btn-home').addEventListener('click', () => {
   if (state.inMission) {
     openExitModal();
+  } else if (state.trainingMode) {
+    exitTraining();
   } else if (state.devMode) {
     exitDevAdmin();
   } else if (!document.getElementById('home-screen')) {

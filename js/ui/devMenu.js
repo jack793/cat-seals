@@ -9,6 +9,7 @@ function pickRandomAgent() {
 
 function enterDevAdmin() {
   if (!requireRegisteredCaptain(enterDevAdmin)) return;
+  if (state.trainingMode) exitTraining();
   clearLoops();
   state.devMode = true;
   setMissionActive(false);
@@ -80,12 +81,7 @@ function launchDevStage(stage) {
     document.getElementById('btn-dev-back').addEventListener('click', renderDevMenu);
   };
 
-  const startDevActual = () => {
-    if (stage.type === 'memory') return runMemoryGame(stage, agent, onDevFinish);
-    if (stage.type === 'volley_tap') return runVolleyTapGame(stage, agent, onDevFinish);
-    if (stage.type === 'catch') return runCatchGame(stage, agent, onDevFinish);
-    if (stage.type === 'qte') return runQteGame(stage, agent, onDevFinish);
-  };
+  const startDevActual = () => startStageMinigame(stage, agent, onDevFinish);
 
   if (typeof renderMinigameTutorial === 'function') {
     return renderMinigameTutorial(stage.type, agent, startDevActual);

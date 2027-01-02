@@ -32,6 +32,7 @@ const state = {
   inMission: false,
   paused: false,
   devMode: false,
+  trainingMode: false,
   seenBriefing: false,
   seenStageIntros: {},
   seenStageBanners: {},

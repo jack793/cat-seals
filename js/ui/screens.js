@@ -9,7 +9,9 @@ function openExitModal() {
   const intro = document.querySelector('.mission-intro');
   if (intro) intro.style.animationPlayState = 'paused';
   saveActiveMission();
-  document.getElementById('exit-modal-text').textContent = !state.devMode && state.stageResults.length === 0
+  document.getElementById('exit-modal-text').textContent = state.trainingMode
+    ? 'Vuoi interrompere l’allenamento e tornare alla scelta dei livelli?'
+    : !state.devMode && state.stageResults.length === 0
     ? 'Il primo stage non viene salvato: uscendo ricomincerai da capo.'
     : 'La missione verrà salvata: potrai riprenderla dalla Base Segreta. Se eri in un minigioco, lo stage ripartirà dall’inizio.';
   exitModalEl.classList.remove('hidden');
@@ -232,24 +234,30 @@ function renderHome() {
 
   screenEl.innerHTML = `
     <div id="home-screen" class="flex-1 flex flex-col justify-between gap-3.5 pop-in">
-      <!-- Barra CATpitano + Bottone Premietti affiancato -->
+      <!-- Barra CATpitano, allenamento e Premietti -->
       <div class="flex items-stretch gap-2">
         <button id="btn-captain-profile" class="flex-1 min-w-0 text-left flex items-center justify-between gap-2 bg-cardDark/90 hover:bg-slate-800/90 border border-emerald-500/35 rounded-2xl px-3 py-2.5 transition shadow">
           <div class="flex items-center gap-2 min-w-0">
-            <div class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-400/50 flex items-center justify-center text-base shrink-0">🪪</div>
+            <div class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-400/50 ${save.secretCleared ? 'hidden sm:flex' : 'flex'} items-center justify-center text-base shrink-0">🪪</div>
             <div class="min-w-0">
-              <div class="font-mono text-[9px] text-emerald-400 uppercase tracking-widest">${captain ? dbGetCaptainTitle(captain) : 'CATpitano/a'}</div>
+              <div class="font-mono text-[9px] text-emerald-400 uppercase tracking-widest truncate">${captain ? dbGetCaptainTitle(captain) : 'CATpitano/a'}</div>
               <div class="font-black text-xs text-white truncate">
                 ${captain ? captain.name : 'Non registrato'}
                 ${captain ? `<span class="font-mono font-bold text-[9px] text-amber-300 ml-1">${captain.code}</span>` : ''}
               </div>
             </div>
           </div>
-          <span class="shrink-0 px-2 py-1 rounded-xl bg-slate-900 border border-slate-700 font-mono text-[9px] font-bold text-slate-300 uppercase">
+          <span class="${save.secretCleared ? 'hidden sm:inline-flex' : ''} shrink-0 px-2 py-1 rounded-xl bg-slate-900 border border-slate-700 font-mono text-[9px] font-bold text-slate-300 uppercase">
             ${captain ? '▾' : '▶'}
           </span>
         </button>
 
+        ${save.secretCleared ? `
+          <button id="btn-training" type="button" aria-label="Miciaddestramento" class="w-20 shrink-0 flex flex-col items-center justify-center px-1 py-2 rounded-2xl bg-sky-400/15 hover:bg-sky-400/25 border border-sky-400/55 transition shadow">
+            <span class="text-base leading-none">🎯</span>
+            <span class="font-mono text-[8px] leading-tight font-extrabold text-sky-300 uppercase mt-0.5">Mici<br/>addestramento</span>
+          </button>
+        ` : ''}
         <button id="btn-premietti" class="shrink-0 flex flex-col items-center justify-center px-3 py-2 rounded-2xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/55 transition shadow relative">
           <span class="text-base leading-none">🍖</span>
           <span class="font-mono text-[9px] font-extrabold text-amber-300 uppercase mt-0.5">Premietti</span>
@@ -456,6 +464,7 @@ function renderHome() {
   document.getElementById('btn-premietti').addEventListener('click', () => {
     if (typeof renderPremietti === 'function') renderPremietti(renderHome);
   });
+  document.getElementById('btn-training')?.addEventListener('click', enterTraining);
   const startButton = document.getElementById('btn-start');
   if (startButton) startButton.addEventListener('click', () => startNewMission('act1'));
   const resumeButton = document.getElementById('btn-resume-mission');

@@ -64,16 +64,19 @@ function launchMinigame(stage, agent) {
     });
   };
 
-  const startActualStage = () => {
-    if (stage.type === 'memory') return runMemoryGame(stage, agent, onFinish);
-    if (stage.type === 'volley_tap') return runVolleyTapGame(stage, agent, onFinish);
-    if (stage.type === 'catch') return runCatchGame(stage, agent, onFinish);
-    if (stage.type === 'qte') return runQteGame(stage, agent, onFinish);
-  };
+  const startActualStage = () => startStageMinigame(stage, agent, onFinish);
 
   saveActiveMission();
   if (typeof renderMinigameTutorial === 'function') {
     return renderMinigameTutorial(stage.type, agent, startActualStage);
   }
   return startActualStage();
+}
+
+function startStageMinigame(stage, agent, onFinish) {
+  if (stage.type === 'memory') return runMemoryGame(stage, agent, onFinish);
+  if (stage.type === 'volley_tap') return runVolleyTapGame(stage, agent, onFinish);
+  if (stage.type === 'catch') return runCatchGame(stage, agent, onFinish);
+  if (stage.type === 'qte') return runQteGame(stage, agent, onFinish);
+  throw new Error(`Minigioco non riconosciuto: ${stage.type}`);
 }

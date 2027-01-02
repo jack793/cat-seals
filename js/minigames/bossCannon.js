@@ -280,7 +280,7 @@ function renderSecretBoss() {
       const startBossPhase = () => {
         state.bossProgress.phaseRngStartCalls = state.rngCalls;
         saveActiveMission();
-        if (currentPhase.id === 'cannon') return runCannonTurn(agent);
+        if (currentPhase.id === 'cannon') return runBossCannonPhase(agent, decreeHp, done);
         if (currentPhase.id === 'bomb') return runBossBombPuzzlePhase(agent, decreeHp, done);
         if (currentPhase.id === 'jet') return runBossJetpackPhase(agent, decreeHp, done);
         if (currentPhase.id === 'rpg') return runBossRpgPhase(agent, decreeHp, done);
@@ -292,7 +292,11 @@ function renderSecretBoss() {
     });
   }
 
-  function runCannonTurn(agent) {
+  renderTurnPicker();
+}
+
+function runBossCannonPhase(agent, decreeHp, onPhaseDone) {
+    const BOSS_TOTAL_HP = state.challengeMode && state.challengeRule?.id === 'allarme' ? 560 : 500;
     clearLoops();
     const power = CANNON_POWERS[agent.id];
     // Adattivo: Portrait allungato su mobile, Landscape ampio su desktop
@@ -471,7 +475,7 @@ function renderSecretBoss() {
       const dmg = cleared ? 60 : Math.min(48, hits * 12);
       const turnPts = Math.round((hits * 24 + (cleared ? 50 + ammo * 8 : 0)) * agent.scoreMultiplier);
       if (!cleared) wrapEl.classList.add('shake');
-      handlePhaseComplete(agent, {
+      onPhaseDone({
         dmg,
         pts: turnPts,
         cleared,
@@ -812,7 +816,4 @@ function renderSecretBoss() {
 
     drawScene();
     state.activeRaf = requestAnimationFrame(loop);
-  }
-
-  renderTurnPicker();
 }
