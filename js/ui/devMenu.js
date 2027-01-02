@@ -163,7 +163,7 @@ function renderDevMenu() {
           <button id="btn-dev-boss" class="w-full text-left flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-red-950/50 hover:bg-red-950/80 active:scale-[0.99] transition border border-red-500/50">
             <div class="min-w-0">
               <div class="font-mono font-bold text-xs text-red-200 truncate">🔥 Stage 5: ${act.secretBoss.title}</div>
-              <div class="font-mono text-[10px] text-red-300/80">4 Fasi: 🚀 Cannone • 💣 Puzzle 5×5 • 🐍 Snake • ⚔️ RPG</div>
+              <div class="font-mono text-[10px] text-red-300/80">4 Fasi: 🚀 Cannone • 💣 Puzzle 5×5 • 🚀 Jetpack • ⚔️ RPG</div>
             </div>
             <span class="shrink-0 px-2.5 py-1 rounded-lg bg-red-500/25 border border-red-400/60 text-red-200 font-mono text-[10px] font-extrabold uppercase">
               ▶ Test
@@ -175,8 +175,8 @@ function renderDevMenu() {
             <button id="btn-dev-bomb" class="py-2 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold uppercase">
               💣 Fase 2
             </button>
-            <button id="btn-dev-snake" class="py-2 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-400/40 text-emerald-300 font-mono text-[10px] font-bold uppercase">
-              🐍 Fase 3
+            <button id="btn-dev-jet" class="py-2 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-400/40 text-emerald-300 font-mono text-[10px] font-bold uppercase">
+              🚀 Fase 3
             </button>
             <button id="btn-dev-rpg" class="py-2 px-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-purple-400/40 text-purple-300 font-mono text-[10px] font-bold uppercase">
               ⚔️ Fase 4
@@ -222,12 +222,12 @@ function renderDevMenu() {
     showToast(`🎲 Test Fase 2 con ${a.name}`, 'gold');
     runBossBombPuzzlePhase(a, 440, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
   });
-  document.getElementById('btn-dev-snake').addEventListener('click', () => {
+  document.getElementById('btn-dev-jet').addEventListener('click', () => {
     if (!requireRegisteredCaptain(renderDevMenu)) return;
     state.devMode = true; setMissionActive(true); state.rng = mulberry32(xmur3(generateSeedCode())());
     const a = pickRandomAgent();
     showToast(`🎲 Test Fase 3 con ${a.name}`, 'gold');
-    runBossSnakePhase(a, 380, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
+    runBossJetpackPhase(a, 380, (r) => { showToast(r.toast, r.cleared ? 'emerald' : 'red'); setTimeout(renderDevMenu, 700); });
   });
   document.getElementById('btn-dev-rpg').addEventListener('click', () => {
     if (!requireRegisteredCaptain(renderDevMenu)) return;

@@ -125,10 +125,10 @@ function renderSecretBoss() {
       powers: BOMB_POWERS
     },
     {
-      id: 'snake',
-      title: '🐍 FASE 3: Cat-Snake Tattico (fino a -60 HP)',
-      subtitle: 'Usa le frecce per guidare il tuo agente nello Studio Ovale: divora tutte le clausole 📜 evitando i muri, la tua coda e i timbri rossi 🚫.',
-      powers: SNAKE_POWERS
+      id: 'jet',
+      title: '🚀 FASE 3: Jetpack col Decreto (fino a -60 HP)',
+      subtitle: 'Ruba il decreto e vola via col jetpack! Tieni premuto per salire, rilascia per scendere e schiva scariche, missili e laser.',
+      powers: JET_POWERS
     },
     {
       id: 'rpg',
@@ -282,7 +282,7 @@ function renderSecretBoss() {
         saveActiveMission();
         if (currentPhase.id === 'cannon') return runCannonTurn(agent);
         if (currentPhase.id === 'bomb') return runBossBombPuzzlePhase(agent, decreeHp, done);
-        if (currentPhase.id === 'snake') return runBossSnakePhase(agent, decreeHp, done);
+        if (currentPhase.id === 'jet') return runBossJetpackPhase(agent, decreeHp, done);
         if (currentPhase.id === 'rpg') return runBossRpgPhase(agent, decreeHp, done);
       };
       if (currentPhase.id !== 'rpg' && typeof renderMinigameTutorial === 'function') {

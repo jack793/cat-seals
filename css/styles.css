@@ -30,6 +30,20 @@ html, body {
   flex: 0 0 auto;
 }
 
+.jet-game {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Proporzione 9:14, grande quanto l'altezza dello schermo permette */
+.jet-canvas {
+  width: min(100%, max(240px, calc((100vh - 200px) * 0.643)));
+  width: min(100%, max(240px, calc((100dvh - 200px) * 0.643)));
+  aspect-ratio: 360 / 560;
+}
+
 .hold-card {
   -webkit-touch-callout: none;
   user-select: none;

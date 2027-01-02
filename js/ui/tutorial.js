@@ -69,16 +69,16 @@ const MINIGAME_TUTORIALS = {
     ],
     tip: '🔒 Le tessere con lucchetto sono già bloccate al posto corretto!'
   },
-  snake: {
-    icon: '🐍',
+  jet: {
+    icon: '🚀',
     badge: 'TUTORIAL • BOSS FASE 3',
-    title: 'Cat-Snake Tattico',
+    title: 'Jetpack col Decreto',
     steps: [
-      'Usa le <strong>frecce direzionali</strong> sullo schermo (o WASD/Frecce su PC) per guidare il tuo agente.',
-      'Divora tutte le <strong>clausole del Decreto 📜</strong> facendo crescere la coda.',
-      'Evita i <strong>timbri rossi 🚫</strong>, la tua coda e i muri esterni (tranne Niko che li attraversa!).'
+      'Hai rubato il decreto e un jetpack! <strong>Tieni premuto</strong> per salire, <strong>rilascia</strong> per scendere (su PC: spazio o ⬆️).',
+      'Schiva le <strong>⚡ scariche elettriche</strong>, i <strong>🚀 missili</strong> (il <strong>!</strong> ti avvisa) e i <strong>laser</strong> (la linea tratteggiata).',
+      'Raccogli le <strong>🍕 pizze</strong>, passa vicino alle scariche per un bonus e prendi il <strong>🐟 TURBO</strong> per diventare invincibile!'
     ],
-    tip: '🛡️ Se schieri Morgatta, il suo Scudo Soffio polverizza il primo timbro rosso!'
+    tip: '❤️ Hai 3 vite: al terzo colpo Trumper ti prende!'
   },
   rpg: {
     icon: '⚔️',

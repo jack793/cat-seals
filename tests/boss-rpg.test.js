@@ -21,7 +21,7 @@ function startFinalPhase(hp) {
     },
     ROSTER: roster,
     BOMB_POWERS: {},
-    SNAKE_POWERS: {},
+    JET_POWERS: {},
     RPG_POWERS: Object.fromEntries(roster.map(({ id }) => [id, { badge: '', desc: '' }])),
     document: {
       getElementById() { return confirm; },

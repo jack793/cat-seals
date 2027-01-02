@@ -39,7 +39,7 @@ Il gioco è strutturato per essere scalabile (pronto per futuri **Atti 2 & 3**) 
 
 1. **Cannone Tattico** — Mira e spara verso il decreto Trumper 5 volte per distruggere il *Pay-Per-Bite*, occhio alle munizioni...
 2. **Bomba all’Ananas** — Disinnesca con artigli precisi una gigantesca bomba all'ananas prima che esploda su tutte le pizze
-3. **Cat-Snake Tattico** — Recupera tutti i decreti senza sbattere il muso attorno alle pareti e agli ostacoli, in stile strisciante
+3. **Jetpack col Decreto** — Volo in stile Jetpack Joyride: tieni premuto per salire e schiva scariche, missili e laser mentre Trumper ti insegue
 4. **Battaglia Finale RPG** — Eccoci alla battaglia finale contro *CAT-President Trumper* : riuscirai a sconfiggerlo schierando la squadra CAT-Seals al completo?
 
 Vincendo partono i **titoli di coda** 🎬 con le foto vere dei CAT-SEALs e uno swing felino dedicato (traccia `credits` in `js/audio.js`): le copie leggere sono in `assets/credits/web/`, l’elenco e le didascalie in `js/ui/credits.js`. Alla fine, un click mostra in dissolvenza la foto di auguri `assets/credits/merry26.jpg` e un altro il teaser “CAT-SEALs will return in…”. Dopo la prima vittoria su Trumper si possono rivedere da ⚙️ → 🎬 Credits (fuori dalle missioni).
