@@ -165,11 +165,28 @@ function renderSecretBoss() {
       return;
     }
 
+    if (phase === 2 && typeof dbPrepareNikoEvent === 'function') {
+      const eventReady = dbPrepareNikoEvent();
+      if (eventReady === null) return;
+      if (eventReady) {
+        renderStory('nikoInfirmary', () => {
+          if (!dbCompleteNikoEvent()) {
+            renderTurnPicker();
+            return;
+          }
+          showToast('🍖 PREMIETTO SBLOCCATO: 🏥 Spese Mediche per Shadow!', 'gold');
+          renderTurnPicker();
+        });
+        return;
+      }
+    }
+
     const currentPhase = BOSS_PHASES[phase];
     const banishedId = state.banishedBossAgentId || null;
-    // Se un agente è scappato (3 disponibili per 4 fasi), alla Fase 4 riapre i 3 agenti superstiti!
-    const availableCount = ROSTER.filter(a => a.id !== banishedId && !usedAgents[a.id]).length;
-    const reopenSurvivors = Boolean(banishedId && availableCount === 0);
+    const nikoInfirmary = typeof dbNikoUnavailable === 'function' && dbNikoUnavailable();
+    const isUnavailable = id => id === banishedId || (id === 'niko' && nikoInfirmary);
+    const availableCount = ROSTER.filter(a => !isUnavailable(a.id) && !usedAgents[a.id]).length;
+    const reopenSurvivors = availableCount === 0;
 
     screenEl.innerHTML = `
       <div class="flex-1 flex flex-col gap-3 pop-in">
@@ -204,7 +221,7 @@ function renderSecretBoss() {
           ${state.secretEndingUnlocked && phase === 3
             ? '<div class="font-mono text-[10px] text-purple-200 font-bold">🐾 PROTOCOLLO SEGRETO: i dossier CAT-SEALs hanno trovato una falla nel decreto!</div>'
             : ''}
-          ${reopenSurvivors ? `<div class="pt-1 font-mono text-[10px] text-purple-300 font-bold">⚡ Squadra ridotta a 3: scegli chi dei superstiti guida l’assalto finale!</div>` : ''}
+          ${reopenSurvivors ? `<div class="pt-1 font-mono text-[10px] text-purple-300 font-bold">⚡ Squadra ridotta: scegli un agente disponibile per il cambio tattico!</div>` : ''}
         </div>
 
         <!-- Griglia scelta Agente per questo turno (pulsa finché non scegli + conferma) -->
@@ -212,12 +229,13 @@ function renderSecretBoss() {
           ${ROSTER.map(a => {
             const p = currentPhase.powers[a.id];
             const isBanished = a.id === banishedId;
+            const inInfirmary = a.id === 'niko' && nikoInfirmary;
             const status = usedAgents[a.id];
-            const disabled = isBanished || (!reopenSurvivors && Boolean(status));
+            const disabled = isUnavailable(a.id) || (!reopenSurvivors && Boolean(status));
             return `
-              <button data-boss-agent="${a.id}" type="button" ${disabled ? 'disabled' : ''} class="boss-agent-card text-left bg-cardDark border-2 ${disabled ? 'border-slate-800 opacity-45 cursor-not-allowed' : `${a.borderClass} select-pulse hover:bg-slate-800/90 active:scale-[0.98]`} rounded-2xl p-2.5 flex flex-col justify-between gap-2 transition shadow-md">
+              <button data-boss-agent="${a.id}" type="button" ${disabled ? 'disabled' : ''} class="boss-agent-card text-left bg-cardDark border-2 ${disabled ? `border-slate-800 cursor-not-allowed ${inInfirmary ? '' : 'opacity-45'}` : `${a.borderClass} select-pulse hover:bg-slate-800/90 active:scale-[0.98]`} rounded-2xl p-2.5 flex flex-col justify-between gap-2 transition shadow-md">
                 <div class="flex items-center gap-2">
-                  ${renderAgentAvatar(a, 'w-11 h-11')}
+                  <span class="${inInfirmary ? 'grayscale opacity-60' : ''}">${renderAgentAvatar(a, 'w-11 h-11')}</span>
                   <div class="min-w-0 flex-1">
                     <div class="font-black text-xs text-white truncate">${a.name}</div>
                     <div class="inline-block text-[8px] font-mono px-1.5 py-0.5 rounded border ${a.badgeClass} mt-0.5 uppercase font-bold">${a.tag}</div>
@@ -227,7 +245,9 @@ function renderSecretBoss() {
                   <div class="font-mono text-[10px] font-extrabold text-amber-300">${p.badge}</div>
                   <p class="text-[10px] text-slate-300 leading-snug">${p.desc}</p>
                 </div>
-                ${isBanished ? `
+                ${inInfirmary ? `
+                  <div class="text-center font-mono text-[10px] font-extrabold uppercase py-1 rounded-lg bg-red-950/80 border border-red-500/50 text-red-300">🏥 INFERMERIA</div>
+                ` : isBanished ? `
                   <div class="text-center font-mono text-[10px] font-extrabold uppercase py-1 rounded-lg bg-red-950/80 border border-red-500/50 text-red-300">
                     😾 SCAPPATO!
                   </div>
@@ -256,7 +276,7 @@ function renderSecretBoss() {
       btn.addEventListener('click', () => {
         const id = btn.dataset.bossAgent;
         const ag = getAgent(id);
-        if (!ag || id === banishedId || (!reopenSurvivors && usedAgents[id])) return;
+        if (!ag || isUnavailable(id) || (!reopenSurvivors && usedAgents[id])) return;
         pickedAgentId = id;
         if (typeof sfx === 'function') sfx('click');
 
@@ -273,7 +293,7 @@ function renderSecretBoss() {
     });
 
     bossConfirmBtn.addEventListener('click', () => {
-      if (!pickedAgentId || pickedAgentId === banishedId || (!reopenSurvivors && usedAgents[pickedAgentId])) return;
+      if (!pickedAgentId || isUnavailable(pickedAgentId) || (!reopenSurvivors && usedAgents[pickedAgentId])) return;
       const agent = getAgent(pickedAgentId);
       if (typeof sfx === 'function') sfx('hit');
       const done = (res) => handlePhaseComplete(agent, res);

@@ -24,6 +24,7 @@ const state = {
   stageIndex: 0,
   score: 0,
   seedStr: '',
+  missionId: '',
   rng: Math.random,
   selectedAgentId: null,
   stageResults: [],
@@ -220,6 +221,7 @@ function saveActiveMission() {
     stageCompletedPending: state.stageCompletedPending,
     score: state.score,
     seedStr: state.seedStr,
+    missionId: state.missionId,
     rngCalls: state.rngCalls,
     stageRngStartCalls: state.stageRngStartCalls,
     stageResults: state.stageResults,
@@ -298,6 +300,7 @@ function resumeActiveMission() {
   state.stageCompletedPending = false;
   state.score = checkpoint.score;
   state.seedStr = checkpoint.seedStr;
+  state.missionId = checkpoint.missionId || `legacy:${checkpoint.seedStr}:${checkpoint.savedAt || ''}`;
   state.stageResults = checkpoint.stageResults;
   state.selectedAgentId = null;
   state.challengeMode = Boolean(checkpoint.challengeMode);
@@ -436,6 +439,7 @@ function startNewMission(actId = 'act1', seedCode = null, challengeMode = false)
   state.seenStageBanners = {};
   state.dossierViewed = new Set();
   state.seedStr = seedCode || generateSeedCode();
+  state.missionId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
   state.challengeMode = Boolean(challengeMode);
   state.challengeRule = state.challengeMode ? getChallengeRule(state.seedStr) : null;
   state.eventApproach = 'steady';
@@ -450,6 +454,9 @@ function startNewMission(actId = 'act1', seedCode = null, challengeMode = false)
   state.summaryRecorded = false;
   createMissionRng(state.seedStr);
   updateHUD();
+  if (typeof dbAnnounceNikoReturn === 'function' && dbAnnounceNikoReturn()) {
+    showToast('🎉 SHADOW è tornato in servizio!', 'emerald');
+  }
   saveActiveMission();
   renderStageSelect();
 }

@@ -6,12 +6,14 @@ function renderPremietti(onBack) {
   setMissionActive(false);
 
   const unlockedMap = dbGetAchievements();
+  const visiblePremietti = getVisiblePremietti(unlockedMap);
   const unlockedCount = Object.keys(unlockedMap).length;
   const redeemedCount = Object.values(unlockedMap).filter(v => v && v.redeemedAt).length;
   const difficultyClass = {
     Facile: 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300',
     Media: 'bg-sky-500/15 border-sky-400/50 text-sky-300',
-    Difficile: 'bg-rose-500/15 border-rose-400/50 text-rose-300'
+    Difficile: 'bg-rose-500/15 border-rose-400/50 text-rose-300',
+    Speciale: 'bg-purple-500/15 border-purple-400/50 text-purple-300'
   };
 
   screenEl.innerHTML = `
@@ -36,7 +38,7 @@ function renderPremietti(onBack) {
             </p>
           </div>
           <div class="text-right font-mono shrink-0">
-            <div class="text-lg font-black text-amber-300">${unlockedCount}/${PREMIETTI.length}</div>
+            <div class="text-lg font-black text-amber-300">${unlockedCount}/${visiblePremietti.length}</div>
             <div class="text-[9px] text-emerald-300 uppercase">Riscossi: ${redeemedCount}</div>
           </div>
         </div>
@@ -44,7 +46,7 @@ function renderPremietti(onBack) {
 
       <!-- Lista Premietti -->
       <div class="space-y-2.5 pb-2">
-        ${PREMIETTI.map(p => {
+        ${visiblePremietti.map(p => {
           const rec = unlockedMap[p.id];
           const isUnlocked = Boolean(rec);
           const isRedeemed = Boolean(rec && rec.redeemedAt);

@@ -195,6 +195,67 @@ function dbGetAchievements() {
   return (c && c.achievements && typeof c.achievements === 'object') ? c.achievements : {};
 }
 
+function dbSaveNikoEvent(db) {
+  try {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+    return true;
+  } catch (error) {
+    console.error('Impossibile salvare il rapporto di infermeria di Niko.', error);
+    if (typeof showToast === 'function') showToast('Impossibile salvare il rapporto di Niko: controlla lo spazio disponibile.', 'red');
+    return false;
+  }
+}
+
+function dbPrepareNikoEvent() {
+  if (state.devMode || !state.missionId) return false;
+  const db = dbLoad();
+  const captain = db.captains[db.activeCaptainCode];
+  if (!captain || !/(brina|niko|bri|rita|rida)/i.test(captain.name || '')) return false;
+  if (captain.nikoEvent) return Boolean(captain.nikoEvent.pending);
+  captain.nikoEvent = { pending: true, startRunId: null, completedRuns: [], returnAnnounced: false };
+  return dbSaveNikoEvent(db) ? true : null;
+}
+
+function dbCompleteNikoEvent() {
+  if (state.devMode || !state.missionId) return false;
+  const db = dbLoad();
+  const captain = db.captains[db.activeCaptainCode];
+  if (!captain?.nikoEvent?.pending) return false;
+  captain.nikoEvent.pending = false;
+  captain.nikoEvent.startRunId = state.missionId;
+  captain.achievements ||= {};
+  captain.achievements.niko_coccola ||= { unlockedAt: new Date().toISOString(), redeemedAt: null };
+  return dbSaveNikoEvent(db);
+}
+
+function dbNikoUnavailable() {
+  if (state.devMode) return false;
+  const event = dbGetActiveCaptain()?.nikoEvent;
+  if (!event || event.pending) return false;
+  const completed = Array.isArray(event.completedRuns) ? event.completedRuns : [];
+  return completed.length < 3 || (state.inMission && completed.includes(state.missionId));
+}
+
+function dbRecordNikoMission() {
+  if (state.devMode || !state.missionId) return false;
+  const db = dbLoad();
+  const event = db.captains[db.activeCaptainCode]?.nikoEvent;
+  if (!event || event.pending) return false;
+  event.completedRuns ||= [];
+  if (event.completedRuns.length >= 3 || event.completedRuns.includes(state.missionId)) return false;
+  event.completedRuns.push(state.missionId);
+  return dbSaveNikoEvent(db);
+}
+
+function dbAnnounceNikoReturn() {
+  if (state.devMode) return false;
+  const db = dbLoad();
+  const event = db.captains[db.activeCaptainCode]?.nikoEvent;
+  if (!event || event.pending || event.returnAnnounced || (event.completedRuns || []).length < 3) return false;
+  event.returnAnnounced = true;
+  return dbSaveNikoEvent(db);
+}
+
 function dbUnlockAchievement(achId) {
   if (state && state.devMode) return false;
   const db = dbLoad();
@@ -290,7 +351,8 @@ function dbExportCaptainToken(captain) {
     p: captain.plays || 0,
     u: captain.act1Unlocked ? 1 : 0,
     a: compactAch,
-    h: compactHist
+    h: compactHist,
+    ni: captain.nikoEvent || null
   };
   try {
     return 'CSB2-' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
@@ -372,6 +434,18 @@ function dbImportCaptainToken(rawToken) {
         achievements: mergedAch,
         challengeRecords: existing?.challengeRecords || {}
       };
+      const localEvent = existing?.nikoEvent;
+      const importedEvent = p.ni && typeof p.ni === 'object' ? p.ni : null;
+      if (localEvent || importedEvent) {
+        const events = [localEvent, importedEvent].filter(Boolean);
+        const started = events.find(event => !event.pending) || events[0];
+        captain.nikoEvent = {
+          pending: events.every(event => Boolean(event.pending)),
+          startRunId: started.startRunId || null,
+          completedRuns: [...new Set(events.flatMap(event => Array.isArray(event.completedRuns) ? event.completedRuns.filter(id => typeof id === 'string') : []))].slice(0, 3),
+          returnAnnounced: events.some(event => Boolean(event.returnAnnounced))
+        };
+      }
       db.captains[captain.code] = captain;
       db.activeCaptainCode = captain.code;
       dbSave(db);

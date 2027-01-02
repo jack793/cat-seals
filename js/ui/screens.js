@@ -231,6 +231,9 @@ function renderHome() {
   const achMap = typeof dbGetAchievements === 'function' ? dbGetAchievements() : {};
   const unredeemed = Object.values(achMap).filter(v => v && !v.redeemedAt).length;
   const totalUnlocked = Object.keys(achMap).length;
+  if (!activeMission && typeof dbAnnounceNikoReturn === 'function' && dbAnnounceNikoReturn()) {
+    showToast('🎉 SHADOW è tornato in servizio!', 'emerald');
+  }
 
   screenEl.innerHTML = `
     <div id="home-screen" class="flex-1 flex flex-col justify-between gap-3.5 pop-in">
@@ -261,7 +264,7 @@ function renderHome() {
         <button id="btn-premietti" class="shrink-0 flex flex-col items-center justify-center px-3 py-2 rounded-2xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/55 transition shadow relative">
           <span class="text-base leading-none">🍖</span>
           <span class="font-mono text-[9px] font-extrabold text-amber-300 uppercase mt-0.5">Premietti</span>
-          <span class="font-mono text-[8px] text-amber-200/80">${totalUnlocked}/${typeof PREMIETTI !== 'undefined' ? PREMIETTI.length : 10}</span>
+          <span class="font-mono text-[8px] text-amber-200/80">${totalUnlocked}/${typeof PREMIETTI !== 'undefined' ? getVisiblePremietti(achMap).length : 10}</span>
           ${unredeemed > 0 ? `<span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white font-mono text-[9px] font-black flex items-center justify-center shadow">${unredeemed}</span>` : ''}
         </button>
       </div>
@@ -528,17 +531,41 @@ function renderMissionIntro(number, title, onComplete) {
   if (typeof setMusic === 'function') setMusic(null);
   if (typeof sfx === 'function') sfx('missionStart');
   screenEl.innerHTML = `
-    <div class="mission-intro flex-1 flex flex-col items-center justify-center text-center" role="status">
-      <div class="font-mono font-black text-4xl sm:text-5xl text-white uppercase tracking-wider">MISSIONE ${number}</div>
-      <div class="mt-3 px-4 font-mono font-bold text-sm sm:text-lg text-emerald-300 uppercase">${title}</div>
+    <div id="mission-intro" class="mission-intro flex-1 flex flex-col items-center justify-center text-center" role="status">
+      <div aria-hidden="true" class="font-mono font-black text-4xl sm:text-5xl text-white uppercase tracking-wider"><span id="mission-intro-number"></span><span id="mission-intro-number-cursor" class="type-cursor text-emerald-400">█</span></div>
+      <div aria-hidden="true" class="mt-3 px-4 font-mono font-bold text-sm sm:text-lg text-emerald-300 uppercase"><span id="mission-intro-title"></span><span id="mission-intro-title-cursor" class="type-cursor text-emerald-400" style="display:none">█</span></div>
     </div>
   `;
-  let remaining = 2000;
+  const heading = Array.from(`MISSIONE ${number}`);
+  const subtitle = Array.from(title);
+  const introEl = document.getElementById('mission-intro');
+  const headingEl = document.getElementById('mission-intro-number');
+  const titleEl = document.getElementById('mission-intro-title');
+  const headingCursor = document.getElementById('mission-intro-number-cursor');
+  const titleCursor = document.getElementById('mission-intro-title-cursor');
+  introEl.setAttribute('aria-label', `${heading.join('')}: ${title}`);
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const durationMs = 3000;
+  const typingMs = Math.min(60, 2000 / (heading.length + subtitle.length));
+  if (reducedMotion) {
+    headingEl.textContent = heading.join('');
+    titleEl.textContent = subtitle.join('');
+    headingCursor.style.display = 'none';
+  }
+  let remaining = durationMs;
   let lastTick = performance.now();
   state.activeTimer = setInterval(() => {
     const now = performance.now();
     if (!state.paused) remaining -= now - lastTick;
     lastTick = now;
+    if (!reducedMotion) {
+      const visible = Math.floor((durationMs - remaining) / typingMs);
+      headingEl.textContent = heading.slice(0, visible).join('');
+      titleEl.textContent = subtitle.slice(0, Math.max(0, visible - heading.length)).join('');
+      const writingTitle = visible >= heading.length && visible < heading.length + subtitle.length;
+      headingCursor.style.display = visible >= heading.length ? 'none' : 'inline-block';
+      titleCursor.style.display = writingTitle ? 'inline-block' : 'none';
+    }
     if (remaining <= 0) {
       clearLoops();
       onComplete();
@@ -586,6 +613,9 @@ function renderStageSelect() {
   state.selectedAgentId = null;
   const previousResult = state.stageResults[state.stageResults.length - 1];
   const deployedIds = new Set(state.stageResults.map(result => result.agentId).filter(Boolean));
+  const nikoInfirmary = typeof dbNikoUnavailable === 'function' && dbNikoUnavailable();
+  const relay = state.challengeMode && state.challengeRule.id === 'staffetta';
+  const reopenRelay = relay && nikoInfirmary && !ROSTER.some(a => a.id !== 'niko' && !deployedIds.has(a.id));
   saveActiveMission();
 
   screenEl.innerHTML = `
@@ -627,14 +657,16 @@ function renderStageSelect() {
         👆 Scegli l’agente da mandare in campo:
       </div>
       <div id="squad-combo-prompt" class="hidden text-center text-[11px] font-mono text-sky-200 bg-sky-500/10 border border-sky-400/30 rounded-xl px-3 py-2"></div>
+      ${reopenRelay ? '<div class="text-center text-[10px] font-mono text-amber-300">🏥 Squadra ridotta: puoi schierare di nuovo un agente disponibile.</div>' : ''}
 
       <div class="grid grid-cols-2 gap-2.5">
         ${ROSTER.map(a => {
           const risk = getRiskBonus(a, stage);
-          const unavailable = state.challengeMode && state.challengeRule.id === 'staffetta' && deployedIds.has(a.id);
+          const inInfirmary = a.id === 'niko' && nikoInfirmary;
+          const unavailable = inInfirmary || (relay && !reopenRelay && deployedIds.has(a.id));
           return `
             <div class="agent-card relative bg-cardDark border-2 ${a.borderClass} rounded-2xl shadow-md ${unavailable ? '' : 'select-pulse'}">
-            <button data-agent="${a.id}" type="button" ${unavailable ? 'disabled' : ''} class="hold-card relative overflow-hidden w-full h-full text-left hover:bg-slate-800/90 active:scale-[0.98] transition rounded-2xl p-2.5 flex flex-col ${unavailable ? 'opacity-35 cursor-not-allowed' : ''}">
+            <button data-agent="${a.id}" type="button" ${unavailable ? 'disabled' : ''} class="hold-card relative overflow-hidden w-full h-full text-left hover:bg-slate-800/90 active:scale-[0.98] transition rounded-2xl p-2.5 flex flex-col ${inInfirmary ? 'grayscale pb-9' : ''} ${unavailable ? 'opacity-35 cursor-not-allowed' : ''}">
               <span class="hold-fill" aria-hidden="true"></span>
               <div class="flex items-center gap-2">
                 <span class="w-12 h-12 shrink-0" aria-hidden="true"></span>
@@ -645,16 +677,17 @@ function renderStageSelect() {
                 </div>
               </div>
               ${renderStatBars(a.stats)}
-              ${unavailable ? '<div class="mt-2 text-[9px] font-mono text-slate-500">✓ GIÀ SCHIERATO</div>' : ''}
+              ${unavailable && !inInfirmary ? '<div class="mt-2 text-[9px] font-mono text-slate-500">✓ GIÀ SCHIERATO</div>' : ''}
               <div class="mt-2 pt-1.5 border-t border-slate-800/80">
                 <div class="text-[9px] font-bold text-slate-200 truncate">✨ ${a.traitName}</div>
                 ${risk > 0 ? `<div class="text-[9px] font-mono text-amber-300 mt-0.5">🎲 Bonus Rischio: +${risk} pt</div>` : `<div class="text-[9px] font-mono text-emerald-400 mt-0.5">✓ Agente Ideale</div>`}
               </div>
             </button>
-            <button data-agent-info="${a.id}" type="button" aria-label="Dettagli di ${a.name} per questa missione" class="absolute top-2.5 left-2.5 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300">
+            <button data-agent-info="${a.id}" type="button" aria-label="Dettagli di ${a.name} per questa missione" class="absolute top-2.5 left-2.5 rounded-xl ${inInfirmary ? 'grayscale opacity-50' : ''} focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300">
               ${renderAgentAvatar(a, 'w-12 h-12')}
               <span aria-hidden="true" class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-slate-950 border border-emerald-400/70 flex items-center justify-center text-[10px] shadow">📋</span>
             </button>
+            ${inInfirmary ? '<div class="absolute bottom-1 right-1 px-2 py-1 rounded-lg bg-red-700 border border-red-300 text-white text-[9px] font-mono font-black">🏥 INFERMERIA</div>' : ''}
             </div>
           `;
         }).join('')}

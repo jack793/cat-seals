@@ -74,6 +74,7 @@ function renderSummary(skipCalcScreen = false) {
     result.stageId,
     { success: result.success, agentId: result.agentId }
   ]));
+  if (typeof dbRecordNikoMission === 'function') dbRecordNikoMission();
 
   // Salva record, storico e Premietti una sola volta, anche se la run è ripresa da qui
   if (!state.summaryRecorded) {
@@ -482,6 +483,7 @@ function launchVictoryFireworks() {
 
 function renderBossEnding(victory, skipEndingStory = false) {
   clearLoops();
+  if (typeof dbRecordNikoMission === 'function') dbRecordNikoMission();
   const oldParty = document.getElementById('victory-party-canvas');
   if (oldParty) oldParty.remove();
   setMissionActive(false);

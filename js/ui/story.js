@@ -150,6 +150,14 @@ function renderStory(sceneId, onComplete) {
     const panel = scene.panels[panelIndex];
     const panelText = getCaptainAwarePanelText(panel);
     const meta = getSpeakerMeta(panel.speaker);
+    if (splashImgEl) {
+      const splash = panel.splash || scene.splash;
+      if (splashImgEl.getAttribute('src') !== splash) {
+        splashImgEl.classList.remove('hidden');
+        splashPhEl.classList.add('hidden');
+        splashImgEl.setAttribute('src', splash);
+      }
+    }
     const isLast = panelIndex + 1 >= scene.panels.length;
     charIndex = 0;
     isTyping = true;

@@ -8,6 +8,37 @@
  *     text: battuta nella nuvoletta
  *************************************************************************/
 const STORY_SCENES = {
+  nikoInfirmary: {
+    chapter: 'RAPPORTO SPECIALE • INFERMERIA',
+    title: 'Operazione Zampetta',
+    splash: 'assets/story/niko-special-event/niko-rooftop.jpg',
+    ctaLabel: 'Cambio tattico ▶',
+    panels: [
+      {
+        speaker: 'narrator',
+        sfx: '📡 RAPPORTO',
+        text: 'Stamattina l’agente NIKO è uscito in ricognizione sui tetti per testare il visore notturno. Ha avvistato un uccellino e tentato un’intercettazione aerea non autorizzata...'
+      },
+      {
+        speaker: 'narrator',
+        splash: 'assets/story/niko-special-event/niko-roof-fall.jpg',
+        sfx: '⚠️ CRACK!',
+        text: 'Ma il tetto malridotto cede sotto le sue zampe! Shadow perde l’equilibrio mentre l’uccellino vola via...'
+      },
+      {
+        speaker: 'narrator',
+        splash: 'assets/story/niko-special-event/niko-infirmary.jpg',
+        sfx: '🏥 INFERMERIA',
+        text: 'Dopo la caduta, diagnosi: zampetta posteriore destra slogata. Prognosi: gesso e riposo per 3 missioni consecutive, compresa questa. Shadow è al sicuro e ha bisogno di coccole!'
+      },
+      {
+        speaker: 'gigio',
+        splash: 'assets/story/niko-special-event/niko-team.jpg',
+        sfx: '🐾 CAMBIO TATTICO',
+        text: 'Niko, riposati: qui ci pensiamo noi! CATpitano, scegli un sostituto tra gli agenti disponibili. La squadra si dà il cambio finché Shadow non torna in servizio.'
+      }
+    ]
+  },
   intro: {
     chapter: 'PROLOGO • BASE SEGRETA CAT-SEALs',
     title: 'Allarme Rosso: Operazione Anti-Ananas',

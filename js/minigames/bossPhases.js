@@ -524,10 +524,10 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
   const BOSS_TOTAL_HP = state.challengeMode && state.challengeRule?.id === 'allarme' ? 560 : 500;
   const startBossHp = Math.min(BOSS_TOTAL_HP, decreeHp);
   const banishedId = state.banishedBossAgentId || null;
+  const nikoInfirmary = typeof dbNikoUnavailable === 'function' && dbNikoUnavailable();
 
   // Formazione: [0,1] = Avanguardia (davanti), [2,3] = Retroguardia (dietro)
-  // Se un agente è scappato per il compromesso con Morgatta, il suo slot resta vuoto (null)
-  let formation = ['gigio', 'sami', 'niko', 'morga'].map(id => (id === banishedId ? null : id));
+  let formation = ['gigio', 'sami', 'niko', 'morga'].map(id => (id === banishedId || (id === 'niko' && nikoInfirmary) ? null : id));
   let tapSelected = null;
 
   function renderFormationPrep() {
@@ -600,7 +600,7 @@ function runBossRpgPhase(commanderAgent, decreeHp, onPhaseDone) {
         return `
           <div data-drop-slot="${slot}" class="rpg-drop-slot relative rounded-2xl border-2 border-dashed ${isSel ? 'border-amber-300 bg-slate-800/70' : 'border-slate-700/80 bg-slate-950/60'} p-2.5 flex flex-col items-center justify-center gap-1 transition min-h-[112px] touch-none opacity-75">
             <span class="text-2xl pointer-events-none">🐾</span>
-            <div class="font-mono text-[9px] text-slate-400 font-bold uppercase text-center pointer-events-none">POSTO VUOTO<br/>(SCAPPATO)</div>
+            <div class="font-mono text-[9px] text-slate-400 font-bold uppercase text-center pointer-events-none">POSTO VUOTO<br/>(NON DISPONIBILE)</div>
           </div>
         `;
       }

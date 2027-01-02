@@ -52,7 +52,7 @@ La prima vittoria sblocca anche **🎯 Miciaddestramento** in home: scegli uno d
 * Prima di ogni stage scegli un approccio **prudente** (prova più gestibile) o **audace** (prova più difficile, bonus punti se riesci).
 * Nella selezione agente, tocca un avatar per consultare gli effetti delle sue statistiche, il bonus rischio e il moltiplicatore per la missione; seleziona invece la scheda per schierarlo. Negli stage, un agente ideale (statistica 4–5) non riceve bonus rischio né moltiplicatore; con statistica 1–3 entrambi si applicano in caso di vittoria. Nel boss il moltiplicatore resta invariato.
 * Le vittorie rivelano informazioni utili: lo stage collegato a una fase del boss permette di infliggere danni extra in quella fase.
-* Schierare agenti diversi di seguito attiva una battuta di squadra e un piccolo bonus; nelle sfide **Staffetta Obbligata** non puoi riutilizzare lo stesso agente.
+* Schierare agenti diversi di seguito attiva una battuta di squadra e un piccolo bonus; nelle sfide **Staffetta Obbligata** non puoi riutilizzare lo stesso agente, salvo quando un evento riduce la squadra e non restano agenti disponibili.
 * Completa tutti gli stage senza sconfitte, schiera i quattro agenti e consulta tutti i dossier per sbloccare l’epilogo segreto.
 * Da **Gioca / Condividi una Sfida** puoi generare o inserire un codice `CS-XXXXXX`. Il codice riproduce eventi e regola speciale; condividi poi il risultato per confrontarti con gli amici. I record restano locali al profilo/dispositivo, senza classifica online.
 * In fase di registrazione scegli **castrato (CATpitano)** o **sterilizzata (CATpitana)**; puoi modificare la forma di appellativo in qualsiasi momento dal profilo CAT-SEALs.

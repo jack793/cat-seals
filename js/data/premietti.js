@@ -4,6 +4,16 @@
  *************************************************************************/
 const PREMIETTI = [
   {
+    id: 'niko_coccola',
+    icon: '🏥',
+    title: 'Spese Mediche per Shadow',
+    difficulty: 'Speciale',
+    secret: true,
+    condition: 'Ricevi il rapporto speciale su Niko.',
+    reward: 'Hai vinto l’onore di pagare le spese mediche per la pronta guarigione dell’agente Niko: ci serve al più presto di nuovo in campo!',
+    who: 'Per Niko'
+  },
+  {
     id: 'first_mission',
     icon: '🐾',
     title: 'Battesimo del Micio',
@@ -185,6 +195,10 @@ const PREMIETTI = [
     who: 'Con Fratello Jack'
   }
 ];
+
+function getVisiblePremietti(unlockedMap) {
+  return PREMIETTI.filter(p => !p.secret || unlockedMap[p.id]);
+}
 
 function unlockPremietto(achId) {
   if (typeof dbUnlockAchievement !== 'function') return;
