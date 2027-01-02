@@ -119,6 +119,50 @@ function dbUpdateCaptainGender(code, gender) {
   return true;
 }
 
+function dbDeleteCaptain(code) {
+  let checkpointRaw = null;
+  let checkpointRemoved = false;
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    const db = raw ? JSON.parse(raw) : null;
+    if (!db || !db.captains || typeof db.captains !== 'object' || Array.isArray(db.captains)) {
+      throw new Error('Database profili non disponibile o non valido');
+    }
+    if (!Object.prototype.hasOwnProperty.call(db.captains, code)) {
+      return { ok: false, error: 'Profilo non trovato su questo dispositivo.' };
+    }
+
+    checkpointRaw = localStorage.getItem(ACTIVE_MISSION_KEY);
+    if (checkpointRaw) {
+      const checkpoint = JSON.parse(checkpointRaw);
+      if (!checkpoint || typeof checkpoint !== 'object' || Array.isArray(checkpoint) ||
+          (checkpoint.captainCode != null && typeof checkpoint.captainCode !== 'string')) {
+        throw new Error('Impossibile verificare il proprietario della missione salvata');
+      }
+      if (checkpoint.captainCode === code) {
+        localStorage.removeItem(ACTIVE_MISSION_KEY);
+        checkpointRemoved = true;
+      }
+    }
+
+    delete db.captains[code];
+    if (db.activeCaptainCode === code) db.activeCaptainCode = null;
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+    return { ok: true };
+  } catch (error) {
+    console.error('Impossibile eliminare il profilo CAT-SEALs.', error);
+    if (checkpointRemoved) {
+      try {
+        localStorage.setItem(ACTIVE_MISSION_KEY, checkpointRaw);
+      } catch (restoreError) {
+        console.error('Impossibile ripristinare la missione salvata.', restoreError);
+        return { ok: false, error: 'Eliminazione non riuscita e missione non ripristinata: verifica i dati salvati.' };
+      }
+    }
+    return { ok: false, error: 'Impossibile eliminare il profilo. Controlla i dati e lo spazio disponibile.' };
+  }
+}
+
 function dbRecordMatch(entry) {
   if (state && state.devMode) return;
   const db = dbLoad();

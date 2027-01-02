@@ -56,6 +56,7 @@ La prima vittoria sblocca anche **🎯 Miciaddestramento** in home: scegli uno d
 * Completa tutti gli stage senza sconfitte, schiera i quattro agenti e consulta tutti i dossier per sbloccare l’epilogo segreto.
 * Da **Gioca / Condividi una Sfida** puoi generare o inserire un codice `CS-XXXXXX`. Il codice riproduce eventi e regola speciale; condividi poi il risultato per confrontarti con gli amici. I record restano locali al profilo/dispositivo, senza classifica online.
 * In fase di registrazione scegli **castrato (CATpitano)** o **sterilizzata (CATpitana)**; puoi modificare la forma di appellativo in qualsiasi momento dal profilo CAT-SEALs.
+* Dal dossier CATpitani puoi selezionare un profilo ed eliminarlo con conferma: vengono rimossi i suoi dati e l'eventuale missione salvata associata, non gli altri profili. I backup già esportati rimangono utilizzabili.
 * La missione in corso viene salvata automaticamente dopo aver completato il primo stage, quando esci o metti l’app in background. Dalla Base Segreta puoi riprendere punteggio, squadra, seed e progresso del boss; se eri dentro un minigioco, lo stage riparte dall’inizio.
 * Raggiungi **2.000 punti** per sbloccare lo stage segreto; il grado più alto dipende dal punteggio e il titolo speciale da boss sconfitto è riservato alla vittoria finale.
 

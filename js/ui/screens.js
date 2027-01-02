@@ -458,7 +458,7 @@ function renderHome() {
   });
 
   document.getElementById('btn-captain-profile').addEventListener('click', () => {
-    if (dbGetActiveCaptain()) {
+    if (dbGetActiveCaptain() || dbListCaptains().length) {
       renderCaptainManager(renderHome);
     } else {
       renderCaptainSetup(renderHome);

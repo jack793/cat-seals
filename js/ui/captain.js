@@ -232,6 +232,9 @@ function renderCaptainManager(onBack) {
               📤 Copia Backup
             </button>
           </div>
+          <button id="btn-delete-captain" type="button" class="w-full mt-3 py-2.5 rounded-xl bg-red-950/40 hover:bg-red-950/70 border border-red-500/50 text-red-300 font-mono text-[10px] font-bold uppercase">
+            🗑️ Elimina questo profilo
+          </button>
         </div>
       ` : ''}
 
@@ -284,11 +287,65 @@ function renderCaptainManager(onBack) {
         </form>
       </div>
     </div>
+    ${active ? `
+      <div id="delete-captain-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="delete-captain-title" aria-describedby="delete-captain-desc">
+        <div class="w-full max-w-sm bg-cardDark border-2 border-red-500/70 rounded-3xl p-5 text-center shadow-2xl">
+          <div class="text-4xl">⚠️</div>
+          <h2 id="delete-captain-title" class="font-mono font-black text-base text-red-300 uppercase mt-2">Eliminare il profilo?</h2>
+          <p id="delete-captain-name" class="font-mono font-bold text-sm text-white mt-2 break-all"></p>
+          <p id="delete-captain-desc" class="text-xs text-slate-300 leading-relaxed mt-2">
+            Verranno cancellati definitivamente da questo dispositivo record, partite, premietti, sblocchi e l’eventuale missione salvata associata. Gli altri profili e le missioni senza proprietario non saranno modificati. I backup già esportati restano recuperabili.
+          </p>
+          <div class="grid grid-cols-2 gap-2 mt-4">
+            <button id="btn-delete-captain-cancel" type="button" class="py-3 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-mono font-bold text-xs uppercase">Annulla</button>
+            <button id="btn-delete-captain-confirm" type="button" class="py-3 rounded-xl bg-red-700 hover:bg-red-600 text-white font-mono font-bold text-xs uppercase">Elimina</button>
+          </div>
+        </div>
+      </div>
+    ` : ''}
   `;
 
   document.getElementById('btn-captain-back').addEventListener('click', onBack);
 
   if (active) {
+    const deleteModal = document.getElementById('delete-captain-modal');
+    const deleteButton = document.getElementById('btn-delete-captain');
+    const deleteCancel = document.getElementById('btn-delete-captain-cancel');
+    const deleteConfirm = document.getElementById('btn-delete-captain-confirm');
+    const closeDeleteModal = () => {
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+      deleteButton.focus();
+    };
+    deleteButton.addEventListener('click', () => {
+      document.getElementById('delete-captain-name').textContent = `${active.name} • ${active.code}`;
+      deleteModal.classList.remove('hidden');
+      deleteModal.classList.add('flex');
+      deleteCancel.focus();
+    });
+    deleteCancel.addEventListener('click', closeDeleteModal);
+    deleteModal.addEventListener('click', (e) => {
+      if (e.target === deleteModal) closeDeleteModal();
+    });
+    deleteModal.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        closeDeleteModal();
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        (document.activeElement === deleteCancel ? deleteConfirm : deleteCancel).focus();
+      }
+    });
+    deleteConfirm.addEventListener('click', () => {
+      const result = dbDeleteCaptain(active.code);
+      if (!result.ok) {
+        showToast(result.error, 'red');
+        return;
+      }
+      showToast('🗑️ Profilo eliminato da questo dispositivo.', 'emerald');
+      renderCaptainManager(onBack);
+      document.getElementById('btn-captain-back').focus();
+    });
     document.getElementById('btn-copy-code').addEventListener('click', () => {
       copyToClipboard(active.code, `Codice ${active.code} copiato!`);
     });
